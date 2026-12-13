@@ -152,10 +152,17 @@ build()
     PKG_CONFIG_PATH="$POSTPROC_PREFIX/lib/pkgconfig${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}" \
     ../configure --prefix="$PREFIX" --with-contrib="$CONTRIB_PREFIX" \
         "${brand[@]}" "${extra[@]}" \
-        || { tail -n 80 config.log; exit 1; }
+        || { echo "::group::config.log tail (configure failed)"; tail -n 150 config.log; echo "::endgroup::"; exit 1; }
     grep -E "^(#define VLC_BRAND_PUBLIC|#define BRAND_VERSION)" config.h || true
-    # configure can succeed yet config.status fail while bootstrapping the depfiles fragments;
-    # the reason only lives in config.log, so show its tail when the build trips right after
+    # configure can exit non-zero from config.status's depfiles bootstrap, but the runner's log
+    # only shows config.status's generic message; the real reason is the last lines of config.log.
+    # Dump them whenever the build dir has no Makefile yet (i.e. configure did not finish).
+    if [ ! -f Makefile ]; then
+        echo "::group::config.log tail (no Makefile - configure did not finish)"
+        tail -n 150 config.log
+        echo "::endgroup::"
+        exit 1
+    fi
     make -j"$NCPU" || { echo "::group::config.log tail (build failed)"; tail -n 120 config.log; echo "::endgroup::"; exit 1; }
     rm -rf "$STAGE"
     make install DESTDIR="$STAGE"
