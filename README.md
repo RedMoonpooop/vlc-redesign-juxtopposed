@@ -1,19 +1,16 @@
+<!-- Linux-only fork: https://github.com/RedMoonpooop/vlc-redesign-juxtopposed -->
 <p align="center">
   <img src="docs/images/cone-player-icon.png" width="96" height="96" alt="Cone Player">
 </p>
 
-<h1 align="center">Cone Player</h1>
+<h1 align="center">Cone Player — Linux</h1>
 
-<p align="center"><strong>Juxtopposed's VLC redesign, built on a real VLC 4 fork. Not a skin.</strong></p>
+<p align="center"><strong>Juxtopposed's VLC redesign, built on a real VLC 4 fork. Not a skin. Linux-only build of this fork.</strong></p>
 
 <p align="center">
-  <a href="https://github.com/StickyGonzales/vlc-redesign-juxtopposed/releases/latest"><img src="https://img.shields.io/github/v/release/StickyGonzales/vlc-redesign-juxtopposed?label=release&color=D37918" alt="Latest release"></a>
-  <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4" alt="Windows 10 and 11">
-  <a href="#linux-beta"><img src="https://img.shields.io/badge/Linux-beta-E95420" alt="Linux beta"></a>
-  <a href="#macos-experimental-preview"><img src="https://img.shields.io/badge/macOS-preview-999999" alt="macOS experimental preview"></a>
+  <a href="https://github.com/RedMoonpooop/vlc-redesign-juxtopposed/releases"><img src="https://img.shields.io/badge/Linux-only-D37918" alt="Linux only"></a>
   <a href="COPYING"><img src="https://img.shields.io/badge/license-GPL--2.0--or--later-blue" alt="License: GPL-2.0 or later"></a>
   <a href="https://creativecommons.org/licenses/by/4.0/"><img src="https://img.shields.io/badge/design-CC%20BY%204.0-lightgrey" alt="Design: CC BY 4.0"></a>
-  <img src="https://img.shields.io/badge/status-active-2ea44f" alt="Status: active">
 </p>
 
 <p align="center"><img src="docs/images/hero.png" alt="Cone Player playing Sintel"></p>
@@ -26,7 +23,7 @@
 ## Why Cone Player
 
 - **A real VLC 4 fork.** VLC's own engine, codecs and formats, with a new interface. Not a skin or a theme.
-- **Her whole design, checked.** Every screen and control is built from Juxtopposed's Figma file and video, and compared with them side by side on Windows.
+- **Her whole design, checked.** Every screen and control is built from Juxtopposed's Figma file and video, and compared with them side by side.
 - **Fixes bugs in VLC 4 itself**, such as the time jumping ahead after a pause at a changed speed, a start-up freeze with some MKV files and a crash when picking the Spectrometer visualizer.
 - **Installs next to your VLC** instead of replacing it: its own settings, its own file associations, and your VLC stays as it is.
 
@@ -36,41 +33,19 @@ Dark and light themes and nine accent colors: the default orange and eight more,
 
 <p align="center"><img src="docs/images/cone-accents.png" alt="Cone Player in its nine accent colors"></p>
 
-## Download
+## Download (Linux)
 
-Get it from the [latest release](https://github.com/StickyGonzales/vlc-redesign-juxtopposed/releases/latest) (Windows 10 and 11, 64-bit). What changed: [release notes](https://github.com/StickyGonzales/vlc-redesign-juxtopposed/releases/latest).
-
-| Download | File | How |
-|---|---|---|
-| **Installer** (recommended) | `coneplayer-1.5.2-win64.exe` | Run it and follow the pages. Adds a Start menu entry, "Open with" for your media and an uninstaller in Settings > Apps. |
-| **Portable zip** | `ConePlayer-1.5.2-win64.zip` | Unzip it anywhere and run `Cone.exe`. Nothing is installed, and settings stay in the `portable` folder next to `Cone.exe`. |
-
-[Code signing policy](CODE_SIGNING_POLICY.md): free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org) (applied for; until then the Windows files are unsigned).
-
-### Linux (beta)
-
-Cone Player for Linux comes from its own [Linux releases](https://github.com/StickyGonzales/vlc-redesign-juxtopposed/releases?q=linux-v&expanded=true); the newest is [1.5.2 beta 8](https://github.com/StickyGonzales/vlc-redesign-juxtopposed/releases/tag/linux-v1.5.2-beta8). It needs 64-bit x86 and glibc 2.35 or newer: Ubuntu 22.04, Linux Mint 21, Debian 12, Fedora 36 or newer. It installs next to VLC and never replaces it: it has its own name, menu entry and settings (`~/.config/Cone`).
+Get it from the [releases page](https://github.com/RedMoonpooop/vlc-redesign-juxtopposed/releases). It needs 64-bit x86 and glibc 2.35 or newer: Ubuntu 22.04, Linux Mint 21, Debian 12, Fedora 36 or newer. It installs next to VLC and never replaces it: it has its own name, menu entry and settings (`~/.config/Cone`).
 
 | Download | How |
 |---|---|
-| **Debian / Ubuntu package** `cone-player_1.5.2-beta8_amd64.deb` | `sudo apt install ./cone-player_1.5.2-beta8_amd64.deb`. Installs into `/opt/cone-player` with the command `cone-player`, a menu entry and "Open with" for videos, music and subtitles. Remove it with `sudo apt remove cone-player`. |
-| **AppImage** `Cone-1.5.2-beta8-x86_64.AppImage` | `chmod +x` it and start it. AppImageLauncher or Gear Lever can add it to the menu with its icon. |
-| **Tarball** `Cone-1.5.2-beta8-linux-x86_64.tar.xz` | Unpack it and start `./cone`, or run `./install.sh` to install it for your user without sudo (`~/.local`, menu entry, icons, "Open with"). Remove it with `~/.local/share/cone-player/uninstall.sh`. |
+| **AppImage** `Cone-*-x86_64.AppImage` | `chmod +x` it and start it. AppImageLauncher or Gear Lever can add it to the menu with its icon. |
+| **Debian / Ubuntu package** `cone-player_*_amd64.deb` | `sudo apt install ./cone-player_*_amd64.deb`. Installs into `/opt/cone-player` with the command `cone-player`, a menu entry and "Open with" for videos, music and subtitles. Remove it with `sudo apt remove cone-player`. |
+| **Tarball** `Cone-*-linux-x86_64.tar.xz` | Unpack it and start `./cone`, or run `./install.sh` to install it for your user without sudo (`~/.local`, menu entry, icons, "Open with"). Remove it with `~/.local/share/cone-player/uninstall.sh`. |
 
 None of them makes Cone your default player: pick it in "Open with", or set it as the default in your desktop's settings. A file you open while Cone Player runs plays in its window. A folder named `portable` next to the AppImage or `./cone` keeps settings and the library there.
 
-Each Linux build is checked on GitHub: it plays H.264 and HEVC with subtitles, seeks, opens Settings and the menu, hides the pointer while playing, opens a file in the running window, quits, installs and uninstalls. Real sound and GPU video on real hardware still need testing by people: please [report](https://github.com/StickyGonzales/vlc-redesign-juxtopposed/issues) what you find.
-
-### macOS (experimental preview)
-
-For testers: a [preview of 1.5.2](https://github.com/StickyGonzales/vlc-redesign-juxtopposed/releases/tag/macos-v1.5.2) for Apple Silicon (`Cone-1.5.2-macos-arm64.dmg`) and Intel Macs (`Cone-1.5.2-macos-x86_64.dmg`), macOS 12 or later. It isn't signed by Apple, so the first start needs right-click > **Open**. It hasn't been tried on a real Mac yet, so please [report](https://github.com/StickyGonzales/vlc-redesign-juxtopposed/issues) what you find.
-
-<details>
-<summary>Windows says "Windows protected your PC"</summary>
-
-The files are not code-signed yet (see the [code signing policy](CODE_SIGNING_POLICY.md)), so Windows SmartScreen may warn the first time you run them. Choose **More info**, then **Run anyway**. Each release lists the SHA-256 of both files, so you can check a download with `Get-FileHash` in PowerShell.
-
-</details>
+Each Linux build is checked on GitHub: it plays H.264 and HEVC with subtitles, seeks, opens Settings and the menu, hides the pointer while playing, opens a file in the running window, quits, installs and uninstalls. Real sound and GPU video on real hardware still need testing by people: please [report](https://github.com/RedMoonpooop/vlc-redesign-juxtopposed/issues) what you find.
 
 ## Features
 
@@ -103,7 +78,6 @@ The files are not code-signed yet (see the [code signing policy](CODE_SIGNING_PO
 - **Per-show presets.** One preset per show keeps its subtitle, audio, video and playback settings.
 - **A new Settings window** with plain categories, search and short explanations behind the info icons.
 - **Dark and light themes** and 9 accent colors plus a custom one, picked during the first start and changed live.
-- **Update notice** (a Cone extra). A small notice when a newer Cone Player is out, with Download, Later and **Skip this version**; Settings > General can undo a skip.
 
 **Customize**
 - **Customize Player.** Drag buttons into, out of and around the bars.
@@ -145,16 +119,14 @@ Every shortcut can be changed in the Keyboard Shortcuts window (main menu).
 
 **Does it replace my VLC?** No. Both run side by side, each with its own settings. Cone Player never takes a file type away from VLC: you choose in "Open with".
 
-**Does it update itself?** No, but it tells you. Once a day Cone Player asks GitHub for the latest release and shows a small notice when a newer one is out, which you can postpone or skip for that version (Settings > General > Check for updates turns it off). New versions are on the [Releases page](https://github.com/StickyGonzales/vlc-redesign-juxtopposed/releases). A newer installer updates an installed Cone Player and keeps its settings.
+**How do I remove it?** `sudo apt remove cone-player` for the .deb, or run `~/.local/share/cone-player/uninstall.sh` for the tarball install. For the AppImage, just delete the file.
 
-**How do I remove it?** Settings > Apps > Cone Player > Uninstall. It asks before deleting your settings. For the zip, delete its folder.
-
-**How do I build it?** Fork this repository, enable Actions and run the **build-windows** workflow with the brand set to `public`. It uses VideoLAN's own Windows toolchain image and build script.
+**How do I build it?** Fork this repository, enable Actions and run the **build-linux** workflow. It builds in an Ubuntu 22.04 image with Qt 6.8.3 and produces the AppImage, the tarball and the .deb.
 
 </details>
 
 <details>
-<summary>Known issues (1.5.2)</summary>
+<summary>Known issues</summary>
 
 - On a few HEVC files with many B-frames, switching the audio track can still stall the video, and quitting can then take 5 seconds before Cone Player ends itself. Settings and the resume position are kept.
 - YouTube links (with your own yt-dlp) play without sound: YouTube sends the sound of its HD videos as a separate stream, and the VLC 4 engine can't play the two together yet.
@@ -163,8 +135,7 @@ Every shortcut can be changed in the Keyboard Shortcuts window (main menu).
 - Clean show names drop a year at the end of a name: a folder "Class.of.2009" shows as "Class of".
 - The Subtitle Duration Factor slider is still hidden: in this VLC 4 engine it made ASS / SSA subtitles disappear.
 - New Cone Player texts are in English in every language for now.
-- The portable zip doesn't show up in Windows' "Open with" menu. Use the installer for that, or drag files onto Cone Player.
-- The Linux version is a beta and the macOS version a preview, each with its own release.
+- The Linux version is a beta, with its own release.
 
 </details>
 
@@ -181,168 +152,20 @@ Cone Player is built from Juxtopposed's [VLC Redesign Figma file](https://www.fi
 
 ## Coming next
 
-- **macOS**: the experimental preview needs testers on real Macs before it becomes a beta.
 - **Linux**: tests on real hardware (sound, GPU video) before the beta label goes.
 
-Found a bug? Open an [issue](https://github.com/StickyGonzales/vlc-redesign-juxtopposed/issues).
+Found a bug? Open an [issue](https://github.com/RedMoonpooop/vlc-redesign-juxtopposed/issues).
 
 ## Credits
 
 - **Design:** ["VLC Redesign" by Juxtopposed](https://www.figma.com/community/file/1691465999134370980/vlc-redesign) ([video](https://youtu.be/ERFeOgqk324)), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Changes were made to fit it to VLC.
-- **Based on [VLC media player](https://www.videolan.org/vlc/)** by VideoLAN and its contributors. Cone Player is GPLv2 or later like VLC (libVLC LGPLv2.1 or later), and all its source is here.
+- **Based on [VLC media player](https://www.videolan.org/vlc/)** by VideoLAN and its contributors. Cone Player is GPLv2 or later like VLC (libVLC LGPLv2.1 or later), and all its source is here. See [CREDITS.md](CREDITS.md) and the upstream [VLC README](https://code.videolan.org/videolan/vlc/-/blob/master/README.md) for the full project notes.
 - **Fonts:** Inter and DM Mono, SIL Open Font License.
 - **Films in the screenshots** (Blender Foundation open movies, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)):
   - *Sintel*, © copyright Blender Foundation | [durian.blender.org](https://durian.blender.org/)
   - *Big Buck Bunny*, © copyright 2008, Blender Foundation | [www.bigbuckbunny.org](https://peach.blender.org/)
   - *Tears of Steel*, (CC) Blender Foundation | [mango.blender.org](https://mango.blender.org/)
-- **Code signing:** free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org) ([code signing policy](CODE_SIGNING_POLICY.md)).
-- **Built by [StickyGonzales](https://github.com/StickyGonzales)** with [Claude](https://claude.ai/code).
+- **Original project by [StickyGonzales](https://github.com/StickyGonzales)** with [Claude](https://claude.ai/code); this fork carries the Linux builds only.
 
 Cone Player is an independent project, not affiliated with or endorsed by VideoLAN or Juxtopposed. VLC, VLC media player and VideoLAN are trademarks of the VideoLAN non-profit. Details in [CREDITS.md](CREDITS.md).
 
----
-
-# About VLC
-
-*VideoLAN's original README follows.*
-
-# VLC media player
-
-**VLC** is a libre and open source **media player** and **multimedia engine**,
-focused on **playing everything**, and **running everywhere**.
-
-**VLC** can play most multimedia files, discs, streams, devices and is also able to
-convert, encode, **stream** and manipulate streams into numerous formats.
-
-VLC is used by many over the world, on numerous platforms, for very different use cases.
-
-The **engine of VLC** can be embedded into 3rd party applications, and is called *libVLC*.
-
-**VLC** is part of the [VideoLAN project](https://videolan.org) and
-is developed and supported by a community of volunteers.
-
-The VideoLAN project was started at [École Centrale Paris](https://www.centralesupelec.fr/) who
-relicensed VLC under the GPLv2 license in February 2001. Since then, VLC has
-been downloaded **billions** of times.
-
-## License
-
-**VLC** is released under the GPLv2 *(or later)* license.
-*On some platforms, it is de facto GPLv3, because of the licenses of dependencies*.
-
-**libVLC**, the engine is released under the LGPLv2 *(or later)* license. \
-This allows embedding the engine in 3rd party applications, while letting them to be licensed under other licenses.
-
-# Platforms
-
-VLC is available for the following platforms:
-- [Windows] *(from 7 and later, including UWP platforms and all versions of Windows 10)*
-- [macOS] *(10.10 and later)*
-- [GNU/Linux] and affiliated
-- [BSD] and affiliated
-- [Android] *(4.2 and later)*, including Android TV and Android Auto
-- [iOS] *(9 and later)*, including AppleTV and iPadOS
-- Haiku, OS/2 and a few others.
-
-[Windows]: https://www.videolan.org/vlc/download-windows.html
-[macOS]: https://www.videolan.org/vlc/download-macosx.html
-[GNU/Linux]: https://www.videolan.org/vlc/#download
-[BSD]: https://www.videolan.org/vlc/download-freebsd.html
-[Android]: https://www.videolan.org/vlc/download-android.html
-[iOS]: https://www.videolan.org/vlc/download-ios.html
-
-Not all platforms receive the same amount of care, due to our limited resources.
-
-**Nota Bene**: The [Android app](https://code.videolan.org/videolan/vlc-android/) and
-the [iOS app](https://code.videolan.org/videolan/vlc-ios/) are located in different repositories
-than the main one.
-
-# Contributing & Community
-
-**VLC** is maintained by a community of people, and VideoLAN is not paying any of them.\
-The community is composed of developers, helpers, maintainers, designers and writers that want
-this open source project to thrive.
-
-The main development of VLC is done in the C language, but this repository also contains
-plenty of C++, Obj-C, asm and Rust.
-
-Other repositories linked to vlc are done in languages including Kotlin/Java [(Android)](https://code.videolan.org/videolan/vlc-android/),
-Swift [(iOS)](https://code.videolan.org/videolan/vlc-ios/), and C# [(libVLCSharp)](https://code.videolan.org/videolan/libvlcsharp/).
-
-We need help with the following tasks:
-- Coding
-- Packaging for Windows, macOS and Linux distributions
-- Technical writing for the documentation
-- Design
-- Support
-- Community management and communication.
-
-Please contribute :)
-
-We are on IRC. You can find us on the **#videolan** channel on *[Libera.chat]*.
-
-[Libera.chat]: https://libera.chat
-
-## Contributions
-
-Contributions are now done through Merge Requests on our [GitLab repository](https://code.videolan.org/videolan/vlc/).
-
-CI and discussions should be resolved before a Merge Request can be merged.
-
-# libVLC
-
-**libVLC** is an embeddable engine for 3rd party applications and frameworks.
-
-It runs on the same platforms as VLC *(and sometimes on more)* and can provide playback,
-streaming and conversion of multimedia files and streams.
-
-
-**libVLC** has numerous bindings for other languages, such as C++, Python and C#.
-
-# Support
-
-## Links
-
-Some useful links that might help you:
-
-- [VLC web site](https://www.videolan.org/vlc/)
-- [Support](https://www.videolan.org/support/)
-- [Forums](https://forum.videolan.org/)
-- [Wiki](https://wiki.videolan.org/)
-- [Developer's Corner](https://wiki.videolan.org/Developers_Corner)
-- [VLC hacking guide](https://wiki.videolan.org/Hacker_Guide)
-- [Bugtracker](https://code.videolan.org/videolan/vlc/-/issues)
-- [VideoLAN web site](https://www.videolan.org/)
-
-## Source Code sitemap
-```
-ABOUT-NLS          - Notes on the Free Translation Project.
-AUTHORS            - VLC authors.
-COPYING            - The GPL license.
-COPYING.LIB        - The LGPL license.
-INSTALL            - Installation and building instructions.
-NEWS               - Important modifications between the releases.
-README             - Project summary.
-THANKS             - VLC contributors.
-
-bin/               - VLC binaries.
-bindings/          - libVLC bindings to other languages.
-compat/            - compatibility library for operating systems missing
-                     essential functionalities.
-contrib/           - Facilities for retrieving external libraries and building
-                     them for systems that don't have the right versions.
-doc/               - Miscellaneous documentation.
-extras/analyser    - Code analyser and editor specific files.
-extras/buildsystem - Different build system specific files.
-extras/misc        - Files that don't fit in the other extras/ categories.
-extras/package     - VLC packaging specific files such as spec files.
-extras/tools/      - Facilities for retrieving external building tools needed
-                     for systems that don't have the right versions.
-include/           - Header files.
-lib/               - libVLC source code.
-modules/           - VLC plugins and modules. Most of the code is here.
-po/                - VLC translations.
-share/             - Common resource files.
-src/               - libvlccore source code.
-test/              - Testing system.
-```
