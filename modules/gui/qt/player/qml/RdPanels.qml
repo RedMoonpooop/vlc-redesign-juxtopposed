@@ -88,7 +88,7 @@ QtObject {
     // (RdProfileNotice) keep clear of it.
     property real controlBarHeight: 0
 
-    // Cone extra (Up Next): how far above the window's bottom the Up Next card's top is while it
+    // SlopCone extra (Up Next): how far above the window's bottom the Up Next card's top is while it
     // shows, 0 otherwise, set by Player.qml; the update notice keeps clear of it
     property real upNextCardTop: 0
 

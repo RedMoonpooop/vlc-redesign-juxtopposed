@@ -124,7 +124,7 @@ T.Popup {
 
     // the player takes the keyboard focus when its media starts, which can be after the onboarding
     // opened (first start with a file): the keys (Enter, Escape) stay here while it is open
-    // the custom color editor (Cone extra) while it is open: a popup of its own, whose field
+    // the custom color editor (SlopCone extra) while it is open: a popup of its own, whose field
     // keeps the focus
     property var _openEditor: null
 
@@ -578,7 +578,7 @@ T.Popup {
         }
 
         property color swatchColor
-        // the Custom swatch before a custom color exists: the spectrum (Cone extra)
+        // the Custom swatch before a custom color exists: the spectrum (SlopCone extra)
         property bool spectrum: false
 
         implicitWidth: VLCStyle.dp(64, VLCStyle.scale)
@@ -711,7 +711,7 @@ T.Popup {
             }
 
             // the 9 accent colors (Decision 15): 64 x 64 from x 41, y 655; Figma's 16 px gaps are
-            // 13 here, so the Custom swatch after them (Cone extra, CUSTOM_ACCENT_NOTES.md) still
+            // 13 here, so the Custom swatch after them (SlopCone extra, CUSTOM_ACCENT_NOTES.md) still
             // ends 20 px before Back (x 820)
             Row {
                 x: root.dp(41)
@@ -750,7 +750,7 @@ T.Popup {
                     }
                 }
 
-                // Cone extra: the custom color, as in Settings (SettingsAccentPicker)
+                // SlopCone extra: the custom color, as in Settings (SettingsAccentPicker)
                 Swatch {
                     id: customSwatch
 

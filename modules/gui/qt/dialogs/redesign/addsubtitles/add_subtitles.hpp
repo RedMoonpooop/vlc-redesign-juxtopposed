@@ -93,7 +93,7 @@ class AddSubtitles : public QObject
     Q_PROPERTY(QString apiKey READ apiKey WRITE setApiKey NOTIFY accountChanged FINAL)
     Q_PROPERTY(QString username READ username WRITE setUsername NOTIFY accountChanged FINAL)
     Q_PROPERTY(QString password READ password WRITE setPassword NOTIFY accountChanged FINAL)
-    // redesign (Cone build, SUBTITLE_AUTO_SYNC_NOTES.md): a file downloaded from OpenSubtitles
+    // redesign (SlopCone build, SUBTITLE_AUTO_SYNC_NOTES.md): a file downloaded from OpenSubtitles
     // for the video playing is auto-synced to its speech (off by default)
     Q_PROPERTY(bool autoSyncDownloads READ autoSyncDownloads WRITE setAutoSyncDownloads NOTIFY autoSyncDownloadsChanged FINAL)
 
@@ -166,7 +166,7 @@ public:
     // the dialog closed without saving: stops what is still running
     Q_INVOKABLE void cancel();
 
-    // Cone's own data kept tidy (STORAGE_CLEANUP_NOTES.md): each download is registered with
+    // SlopCone's own data kept tidy (STORAGE_CLEANUP_NOTES.md): each download is registered with
     // its video; a show or movie found at another place takes its links along; a forgotten one
     // drops them; deleted downloads leave every link
     void setStorage(RdStorage* storage);

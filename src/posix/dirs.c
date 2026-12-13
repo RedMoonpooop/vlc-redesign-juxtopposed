@@ -35,12 +35,12 @@
 #include <assert.h>
 #include <limits.h>
 
-/* redesign (brand layer, public profile): Cone keeps its settings, media library, art cache
- * and data in its own XDG folders (~/.config/Cone, ~/.local/share/Cone, ~/.cache/Cone), apart
+/* redesign (brand layer, public profile): SlopCone keeps its settings, media library, art cache
+ * and data in its own XDG folders (~/.config/SlopCone, ~/.local/share/SlopCone, ~/.cache/SlopCone), apart
  * from an installed VLC's; the Qt interface settings sit next to vlcrc (QSettings organization
- * "Cone", modules/gui/qt/util/brand.hpp) as with VLC (redesign/LINUX_NOTES.md) */
+ * "SlopCone", modules/gui/qt/util/brand.hpp) as with VLC (redesign/LINUX_NOTES.md) */
 #ifdef VLC_BRAND_PUBLIC
-# define APP_DIR_NAME "Cone"
+# define APP_DIR_NAME "SlopCone"
 #else
 # define APP_DIR_NAME "vlc"
 #endif

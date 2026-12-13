@@ -53,7 +53,7 @@ Item {
     // cells between the window buttons)
     property real topBarIconPadding: VLCStyle.dp(2)
 
-    // Decision 74 (Cone build): an empty zone takes no room (the top bar's right zone, between
+    // Decision 74 (SlopCone build): an empty zone takes no room (the top bar's right zone, between
     // the window buttons: Figma "Player - customize-6" closes the gap Fullscreen leaves);
     // `dropHover` opens a slot there while a drag is over the window buttons (CustomizeTopBar)
     property bool collapseWhenEmpty: false
@@ -64,7 +64,7 @@ Item {
 
     readonly property real _minimumSlotWidth: VLCStyle.rd_playButtonWidth
     readonly property bool _collapses: collapseWhenEmpty && Brand.isPublic
-    // Decision 74 (Cone build): the top bar shows its empty slots only as drop targets, while a
+    // Decision 74 (SlopCone build): the top bar shows its empty slots only as drop targets, while a
     // control is dragged (Figma draws none in its free room)
     readonly property bool _quietSlots: topBar && Brand.isPublic
 

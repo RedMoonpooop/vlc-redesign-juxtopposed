@@ -38,7 +38,7 @@ namespace {
 // how many "(n)" names downloadFile() tries before it gives up
 constexpr int kMaxNumberedNames = 99;
 
-// the OpenSubtitles file ids Cone put in front of its downloads before 1.5.0 have this many digits
+// the OpenSubtitles file ids SlopCone put in front of its downloads before 1.5.0 have this many digits
 // or more (a name such as "24-S01E01.eng.srt" keeps its number)
 constexpr qsizetype kMinDownloadIdDigits = 4;
 

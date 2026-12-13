@@ -58,7 +58,7 @@ const QSet<QByteArray>& liveOptions()
         "qt-autoplay-next", "qt-autoplay-countdown", "qt-autoplay-credits-lead",
         "qt-autoplay-still-watching",
         "mouse-hide-timeout",
-        // read for every on-screen message (src/video_output/video_text.c, Cone build)
+        // read for every on-screen message (src/video_output/video_text.c, SlopCone build)
         "osd-duration",
     };
     return names;

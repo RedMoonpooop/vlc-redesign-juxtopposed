@@ -480,7 +480,7 @@ Item {
         // file or after a restart, over every view
         RdProfileNotice { }
 
-        // redesign: "Cone Player X.Y.Z is available" (public brand only), over every view
+        // redesign: "SlopCone Player X.Y.Z is available" (public brand only), over every view
         Loader {
             active: Brand.isPublic
             sourceComponent: Component {

@@ -21,7 +21,7 @@
 // Show Subtitle Timeline on Seekbar, Show Waveform on Seekbar, Show Metadata, Show Statistics,
 // Sleep Timer, Audio Visualizer, Speed. The subtitle timeline and waveform toggles come with
 // their seek bar modes (P3-16, P6-06); Reverse is postponed (Decision 29) and has no row. The
-// Cone extra "Autoplay this show" (Decision 71) sits under Sleep Timer while a show plays.
+// SlopCone extra "Autoplay this show" (Decision 71) sits under Sleep Timer while a show plays.
 import QtQuick
 import QtQuick.Layouts
 
@@ -138,7 +138,7 @@ RdSidePanelPage {
             }
         }
 
-        // Cone extra (Decision 71, UP_NEXT_PLAN.md 5.2): "Autoplay this show", only while a
+        // SlopCone extra (Decision 71, UP_NEXT_PLAN.md 5.2): "Autoplay this show", only while a
         // detected show plays and autoplay is not Off. The 62 px row of the design: the label,
         // the show name with the tv icon under it (Inter 12 FG/A4), the 68x32 toggle. A guard
         // that keeps autoplay away (repeat one, shuffle ...) dims the label and the toggle and
@@ -210,7 +210,7 @@ RdSidePanelPage {
             }
         }
 
-        // Cone extra (UP_NEXT_CREDITS_SCAN_NOTES.md section 2): where the Up Next card shows for
+        // SlopCone extra (UP_NEXT_CREDITS_SCAN_NOTES.md section 2): where the Up Next card shows for
         // the show playing (all its seasons). Automatic names the point in use and where it comes
         // from; Fixed takes a time before the end, pre-filled with the current point, and always
         // wins for the show; Automatic again (or Reset) drops it. Styled like the Flip row

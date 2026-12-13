@@ -18,7 +18,7 @@
 #ifndef RD_CREDITS_SCANNER_HPP
 #define RD_CREDITS_SCANNER_HPP
 
-// redesign (Cone extra, Up Next, UP_NEXT_CREDITS_SCAN_NOTES.md section 6): one read of a stretch
+// redesign (SlopCone extra, Up Next, UP_NEXT_CREDITS_SCAN_NOTES.md section 6): one read of a stretch
 // of an episode file in its own demuxer and decoders, never through the player: the audio
 // becomes a fingerprint (rd_credits_audio), a few small samples of the picture a second tell how
 // dark it is (black frames), and the packets of an embedded text subtitle track give its lines.

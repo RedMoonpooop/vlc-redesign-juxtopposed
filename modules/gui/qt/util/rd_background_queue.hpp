@@ -18,14 +18,14 @@
 #ifndef RD_BACKGROUND_QUEUE_HPP
 #define RD_BACKGROUND_QUEUE_HPP
 
-// Cone's one queue for background work (redesign/STORAGE_CLEANUP_NOTES.md): show detection,
+// SlopCone's one queue for background work (redesign/STORAGE_CLEANUP_NOTES.md): show detection,
 // fingerprint matching, credits scans, waveforms, Up Next pictures, the update check and the
 // storage cleanup run one at a time, at low priority, instead of in parallel.
 // - one job at a time: a long job that can pause (a credits scan, a waveform) pauses when a more
 //   urgent one comes (show detection) and goes on after it; nothing else ever runs beside it. An
 //   async job (a request answered later: the update check, an Up Next picture) holds the slot
 //   against jobs of its priority or lower; a more urgent one may start while it waits
-// - nothing heavy in the first minute after Cone opens (light jobs may: the update check is one
+// - nothing heavy in the first minute after SlopCone opens (light jobs may: the update check is one
 //   small request, show detection one folder listing)
 // - paused while the user seeks, hovers or drags the seek bar, or opens a file (hold()): no job
 //   starts, a running one waits at its gate; only an urgent light job (show detection: one folder

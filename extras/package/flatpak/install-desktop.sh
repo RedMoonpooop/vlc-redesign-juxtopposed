@@ -1,11 +1,11 @@
 #!/bin/sh
-# Cone Player's desktop integration in its Flatpak (io.github.StickyGonzales.ConePlayer.yml):
+# SlopCone Player's desktop integration in its Flatpak (io.github.StickyGonzales.SlopConePlayer.yml):
 # the launcher, the menu entry with the file types (the same list as the other Linux packages,
 # .github/scripts/linux-package.sh), the icons and the AppStream file. Run from the source tree
 # after "make install", with the install prefix (/app).
 set -e
 PREFIX=${1:?usage: $0 <prefix>}
-ID=io.github.StickyGonzales.ConePlayer
+ID=io.github.StickyGonzales.SlopConePlayer
 # where the launcher and the AppStream file are (the manifest brings them in as cone-flatpak/)
 HERE=${CONE_FLATPAK_DIR:-extras/package/flatpak}
 
@@ -28,7 +28,7 @@ cat > "$PREFIX/share/applications/$ID.desktop" <<DESKTOP
 [Desktop Entry]
 Type=Application
 Version=1.0
-Name=Cone Player
+Name=SlopCone Player
 GenericName=Media Player
 Comment=Play your videos and music (based on VLC media player)
 Exec=cone --started-from-file %U

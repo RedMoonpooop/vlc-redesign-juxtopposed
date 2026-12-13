@@ -16,7 +16,7 @@
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston MA 02110-1301, USA.
  *****************************************************************************/
 
-// Cone extra (Up Next, UP_NEXT_PLAN.md 5.4): where the credits start. QtCore only.
+// SlopCone extra (Up Next, UP_NEXT_PLAN.md 5.4): where the credits start. QtCore only.
 
 #ifdef HAVE_CONFIG_H
 # include "config.h"

@@ -1,8 +1,8 @@
 #!/bin/sh
 # Release file names that GitHub keeps exactly as they are (redesign/FIX_DEB_ASSET_NAME_NOTES.md).
 # GitHub renames an uploaded release file whose name has other characters than letters, digits,
-# ".", "-" and "_", or starts or ends with ".": "cone-player_1.1.2~beta2_amd64.deb" was stored as
-# "cone-player_1.1.2.beta2_amd64.deb", and SHA256SUMS.txt named a file that did not exist.
+# ".", "-" and "_", or starts or ends with ".": "slopcone-player_1.1.2~beta2_amd64.deb" was stored as
+# "slopcone-player_1.1.2.beta2_amd64.deb", and SHA256SUMS.txt named a file that did not exist.
 #   release-asset-names.sh check <file>...         fails for a name GitHub would change
 #   release-asset-names.sh verify <tag> <file>...  after the upload: every file is on the release
 #                                                  under its own name and size, and every line of

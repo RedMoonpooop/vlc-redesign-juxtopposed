@@ -62,10 +62,10 @@ void system_Init(void)
  *****************************************************************************/
 
 /* Must be same as in modules/control/win_msg.c */
-/* redesign (brand layer, public profile): Cone's own single-instance identity (mutex and IPC
+/* redesign (brand layer, public profile): SlopCone's own single-instance identity (mutex and IPC
  * window name), so "allow only one instance" never hands files to a running VLC */
 #ifdef VLC_BRAND_PUBLIC
-# define IPC_NAME L"Cone ipc " TEXT(VERSION)
+# define IPC_NAME L"SlopCone ipc " TEXT(VERSION)
 #else
 # define IPC_NAME L"VLC ipc " TEXT(VERSION)
 #endif
@@ -85,7 +85,7 @@ void system_Configure( libvlc_int_t *p_this, int i_argc, const char *const ppsz_
      || ( var_InheritBool( p_this, "one-instance-when-started-from-file" )
        && var_InheritBool( p_this, "started-from-file" ) );
 #ifdef VLC_BRAND_PUBLIC
-    /* redesign (redesign/FIX_OPEN_IN_RUNNING_WINDOW_NOTES.md): the first Cone always takes the
+    /* redesign (redesign/FIX_OPEN_IN_RUNNING_WINDOW_NOTES.md): the first SlopCone always takes the
      * files opened from Explorer later, also when it was started from the Start menu; a later
      * start that does not hand its files over (no file, no one-instance) opens its own window as
      * before */

@@ -18,13 +18,13 @@
 #ifndef RD_STORAGE_HPP
 #define RD_STORAGE_HPP
 
-// Cone's own data per show and movie, kept tidy (redesign/STORAGE_CLEANUP_NOTES.md). The rules
-// are in rd_storage_model.*; this applies them inside Cone while it is open:
-// - a show or movie Cone has no data for is compared with the saved ones by its fingerprint;
+// SlopCone's own data per show and movie, kept tidy (redesign/STORAGE_CLEANUP_NOTES.md). The rules
+// are in rd_storage_model.*; this applies them inside SlopCone while it is open:
+// - a show or movie SlopCone has no data for is compared with the saved ones by its fingerprint;
 //   a match carries its data over (Up Next's answer, track choice and credits, the subtitle
 //   links, the pictures and waveforms)
 // - the daily check (at most once a day, never on battery saver, never in the first minute,
-//   only on drives Cone read this session): folders gone, drives that never come back,
+//   only on drives SlopCone read this session): folders gone, drives that never come back,
 //   downloaded subtitles unused for 30 days, the caps
 // - a video that closes: its downloaded subtitles that were never selected
 // - Forget all: also the pictures and the downloaded subtitles
@@ -53,7 +53,7 @@ public:
     // the interface's (set while it exists)
     static RdStorage* instance();
 
-    // Cone's folders of its own files (only files in them are ever deleted)
+    // SlopCone's folders of its own files (only files in them are ever deleted)
     static QString picturesDir();
     static QString waveformsDir();
     static QString downloadsDir();
@@ -71,7 +71,7 @@ public:
     struct Seen
     {
         rdstorage::Entry entry;
-        // where its volume is mounted now (the drives Cone read this session)
+        // where its volume is mounted now (the drives SlopCone read this session)
         QString volumeRoot;
     };
     static Seen describeShow(const QString& root, const QStringList& episodes);
@@ -82,7 +82,7 @@ public:
     // entries from before the fingerprints (Up Next's shows): by their path only, until played
     void importLegacy(const QStringList& paths, rdstorage::Kind kind, qint64 lastPlayed);
 
-    // Cone's files that belong to a video
+    // SlopCone's files that belong to a video
     void pictureWritten(const QString& file, const QString& videoPath);
     void waveformUsed(const QString& file, const QString& videoPath);
     void downloadWritten(const QString& file, const QString& videoPath);
@@ -119,7 +119,7 @@ private:
     rdstorage::Model m_model;
     bool m_loaded = false;
     QVector<std::function<void()>> m_beforeLoad;
-    // the volumes Cone read from this session (the system's among them), and where they are
+    // the volumes SlopCone read from this session (the system's among them), and where they are
     QSet<QString> m_sessionVolumes;
     QStringList m_sessionRoots;
     QString m_currentMedia;

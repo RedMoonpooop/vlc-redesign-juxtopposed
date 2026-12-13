@@ -18,7 +18,7 @@
 #ifndef RD_SUB_SYNC_HPP
 #define RD_SUB_SYNC_HPP
 
-// redesign (Cone build, redesign/SUBTITLE_AUTO_SYNC_NOTES.md): "Auto-sync" in the settings
+// redesign (SlopCone build, redesign/SUBTITLE_AUTO_SYNC_NOTES.md): "Auto-sync" in the settings
 // sidebar's Subtitles tab. The selected subtitle track is lined up with the speech in the
 // audio, or with another subtitle track of the file, and moved with the subtitle delay (and,
 // for an external file timed for another frame rate, the subtitle speed); Undo puts both back.
@@ -91,7 +91,7 @@ signals:
     void notice(const QString& text);
     // the subtitles were moved (the delay is now delayMs): the player's message shows label and
     // value ("Auto-sync", "Moved -2.3 s"; "Undone" after Undo); notice is the line for the
-    // player's notification where Cone's message is not used (an automatic sync), empty otherwise
+    // player's notification where SlopCone's message is not used (an automatic sync), empty otherwise
     void synced(const QString& label, const QString& value, int delayMs, const QString& notice);
 
 private:

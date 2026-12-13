@@ -18,11 +18,11 @@
 #ifndef RD_SYNC_MATH_HPP
 #define RD_SYNC_MATH_HPP
 
-// redesign (Cone build, redesign/SUBTITLE_AUTO_SYNC_NOTES.md): the arithmetic of the automatic
+// redesign (SlopCone build, redesign/SUBTITLE_AUTO_SYNC_NOTES.md): the arithmetic of the automatic
 // subtitle sync, without VLC: the speech found in the audio and the subtitle lines both become
 // a timeline of 20 ms frames, and the shift (and frame-rate scale) that lines them up best is
 // the peak of their cross-correlation. The same approach as ffsubsync and alass, written for
-// Cone (no code of either is used).
+// SlopCone (no code of either is used).
 
 #include <cstddef>
 #include <cstdint>

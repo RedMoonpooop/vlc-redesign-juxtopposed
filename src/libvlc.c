@@ -120,7 +120,7 @@ static void libvlc_AddInterfaces(libvlc_int_t *libvlc, const char *varname)
 }
 
 #ifdef VLC_BRAND_PUBLIC
-/* Decision 63 / 66: the options of the skins interface, which Cone does not have (the parser
+/* Decision 63 / 66: the options of the skins interface, which SlopCone does not have (the parser
  * would stop on them), as bin/winvlc.c drops them from the real command line */
 static bool libvlc_IsSkinsOption(const char *arg)
 {
@@ -142,7 +142,7 @@ static bool libvlc_IsSkinsOption(const char *arg)
  * not options (file names) are ignored. The real command line is read again afterwards, so it
  * wins where both set the same option, and the options that print help or the version and quit
  * are cleared first, so they never stop the program from starting. Options that change or
- * remove Cone's interface (Decision 66: --intf / -I, --extraintf, the skins interface's options)
+ * remove SlopCone's interface (Decision 66: --intf / -I, --extraintf, the skins interface's options)
  * are ignored here; the real command line can still set them.
  */
 static void libvlc_LoadExtraOptions(libvlc_int_t *libvlc, int argc,

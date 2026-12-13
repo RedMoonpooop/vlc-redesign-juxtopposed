@@ -50,13 +50,13 @@ struct vlc_preparser_t;
 struct vlc_preparser_req;
 
 /**
- * Cone extra (Decision 71, redesign/UP_NEXT_PLAN.md): "Autoplay next episode", a QML singleton
+ * SlopCone extra (Decision 71, redesign/UP_NEXT_PLAN.md): "Autoplay next episode", a QML singleton
  * ("RdUpNext").
  *
  * When the file playing is an episode of a show folder (rd_episode_parser, strict), the next
  * episode is put in the queue right after it as the "autoplay item", so Next, the queue and the
  * mini queue show it; near the end an Up Next card counts down, and the queue moves on to it by
- * itself (or at once with Play now). Only a queue Cone made is ever filled: the single file the
+ * itself (or at once with Play now). Only a queue SlopCone made is ever filled: the single file the
  * user opened plus autoplay items. Anything the user adds, removes or reorders makes the queue
  * theirs and autoplay steps back (UP_NEXT_PLAN.md 4.2). The guards of the conflict matrix
  * (shuffle, repeat one, a stop or quit at the end, pause on the last frame, an A-B loop, the
@@ -110,7 +110,7 @@ class RdUpNext : public QObject
     // the autoplay item waiting in the queue (its row's "Autoplay" label, the library's "Up
     // next" tag), empty when none
     Q_PROPERTY(QUrl queuedUrl READ queuedUrl NOTIFY queuedChanged FINAL)
-    // the show has an episode before the one playing and the queue is Cone's: Previous goes to it
+    // the show has an episode before the one playing and the queue is SlopCone's: Previous goes to it
     // when the queue holds nothing before the episode (a fresh session)
     Q_PROPERTY(bool hasPrevious READ hasPrevious NOTIFY stateChanged FINAL)
 
@@ -206,7 +206,7 @@ public:
     // (RdBackgroundQueue) waits while any is (seek previews stay fast)
     Q_INVOKABLE void setSeekBarBusy(bool busy);
 
-    // Cone's own data kept tidy (STORAGE_CLEANUP_NOTES.md): a show found at another place
+    // SlopCone's own data kept tidy (STORAGE_CLEANUP_NOTES.md): a show found at another place
     // takes its answer, credits and track choice along; a forgotten one drops them
     void setStorage(RdStorage* storage);
 
@@ -230,7 +230,7 @@ protected:
     bool eventFilter(QObject* watched, QEvent* event) override;
 
 private:
-    // an item Cone inserted: the options it was queued with, queued paused or not
+    // an item SlopCone inserted: the options it was queued with, queued paused or not
     struct OwnItem
     {
         SharedInputItem item;
@@ -295,7 +295,7 @@ private:
     bool queuedPresent() const;
     // forgets the autoplay item (it left the queue, or it is the media playing now)
     void clearQueued();
-    // an item Cone put in the queue (the waiting one or one already played)
+    // an item SlopCone put in the queue (the waiting one or one already played)
     bool isOwn(input_item_t* input) const;
     const OwnItem* ownItem(input_item_t* input) const;
     void pruneOwnItems();
@@ -362,7 +362,7 @@ private:
     QUrl m_queuedUrl;
     bool m_queuedPaused = false;
     int m_ownRemovals = 0;
-    // every item Cone inserted that may still be in the queue (held, so no address is reused)
+    // every item SlopCone inserted that may still be in the queue (held, so no address is reused)
     QVector<OwnItem> m_ownItems;
     // the media playing came from the autoplay item, and how many in a row without the user
     bool m_currentIsAutoplay = false;

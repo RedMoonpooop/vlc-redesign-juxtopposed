@@ -5,7 +5,7 @@
 
 ; redesign: brand layer, the BRAND values come from configure --with-brand (vlc / public)
 !define PRODUCT_NAME "@BRAND_PRODUCT_NAME@"
-; the product's version: Cone's own in the public profile (Decision 58), VLC's in the vlc profile;
+; the product's version: SlopCone's own in the public profile (Decision 58), VLC's in the vlc profile;
 ; VLC_VERSION is the engine's
 !define VERSION @BRAND_VERSION@
 !define PRODUCT_VERSION @BRAND_VERSION@
@@ -14,8 +14,8 @@
 !define PRODUCT_PUBLISHER "@BRAND_COMPANY@"
 !define PRODUCT_WEB_SITE "@BRAND_WEBSITE@"
 !define PRODUCT_DIR_REGKEY "@BRAND_REGKEY@"
-; redesign: brand layer, the Settings > Apps key keeps the identity name ("Cone" in the public
-; profile, redesign/RENAME_CONE_PLAYER.md R4), so an upgrade from a Cone beta finds and replaces its
+; redesign: brand layer, the Settings > Apps key keeps the identity name ("SlopCone" in the public
+; profile, redesign/RENAME_CONE_PLAYER.md R4), so an upgrade from a SlopCone beta finds and replaces its
 ; entry, the shown name being DisplayName
 !if "@BRAND_PROGID@" == "VLC"
 !define PRODUCT_UNINST_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\${PRODUCT_NAME}"
@@ -27,7 +27,7 @@
 !define PRODUCT_EXE "@BRAND_EXE@"
 !define PRODUCT_INSTALL_DIR "@BRAND_INSTALL_DIR@"
 ; prefix of the ProgIDs, shell verbs, autoplay handlers and default programs entry the installer
-; registers ("VLC" or "Cone"): Cone's are its own, so installing or removing it never touches an
+; registers ("VLC" or "SlopCone"): SlopCone's are its own, so installing or removing it never touches an
 ; installed VLC's (redesign/CONE_RELEASE_NOTES.md)
 !define PRODUCT_PROGID "@BRAND_PROGID@"
 !if "${PRODUCT_PROGID}" == "VLC"
@@ -45,16 +45,16 @@
   !define PRODUCT_SHORT_NAME "${PRODUCT_NAME}"
   !define PRODUCT_DESCRIPTION "${PRODUCT_NAME}, a media player based on VLC media player"
   ; the user settings folder in %APPDATA%: the identity name, the ProgID prefix
-  ; "Cone", which the rename keeps (src/win32/dirs.c APP_DIR_NAME, RENAME_CONE_PLAYER.md R4)
+  ; "SlopCone", which the rename keeps (src/win32/dirs.c APP_DIR_NAME, RENAME_CONE_PLAYER.md R4)
   !define PRODUCT_APPDATA_DIR "${PRODUCT_PROGID}"
   ; the name of the 0.x betas: an upgrade removes their shortcuts and website link
-  !define PRODUCT_BETA_NAME "Cone"
+  !define PRODUCT_BETA_NAME "SlopCone"
   ; the project page holds the documentation; no skins (Decision 63): no skins link
   !define PRODUCT_DOC_URL "${PRODUCT_WEB_SITE}#readme"
   !define PRODUCT_WEBSITE_LINK "${PRODUCT_NAME} Website"
-  ; Decision 58: "Cone Player 1.0.0" in the window title and on the welcome and finish pages,
+  ; Decision 58: "SlopCone Player 1.0.0" in the window title and on the welcome and finish pages,
   ; "based on VLC <major version>" under every page ("based on VLC 4", not the engine's
-  ; development version "4.0.0-dev"); the Windows Apps list shows "Cone Player" and its version
+  ; development version "4.0.0-dev"); the Windows Apps list shows "SlopCone Player" and its version
   !searchparse "${VLC_VERSION}" "" VLC_VERSION_MAJOR "."
   !define PRODUCT_BRANDING_TEXT "based on VLC ${VLC_VERSION_MAJOR}"
   !define PRODUCT_TITLE "${PRODUCT_NAME} ${PRODUCT_VERSION}"
@@ -101,12 +101,12 @@ Name "${PRODUCT_TITLE}"
 @HAVE_WIN64_TRUE@ @HAVE_ARM64_FALSE@ OutFile ..\@BRAND_INSTALLER_NAME@-${VERSION}-win64.exe
 @HAVE_WIN64_TRUE@ @HAVE_ARM64_TRUE@  OutFile ..\@BRAND_INSTALLER_NAME@-${VERSION}-winarm64.exe
 ; redesign: release signing (CODE_SIGNING_POLICY.md): the installer's own version information, with
-; the product name and version SignPath checks on every signed file (the same as Cone.exe's); the
+; the product name and version SignPath checks on every signed file (the same as SlopCone.exe's); the
 ; public profile's version is always X.Y.Z (build-windows.yml), VLC's "4.0.0-dev" is not a number
 !if "${PRODUCT_PROGID}" != "VLC"
 VIProductVersion "${PRODUCT_VERSION}.0"
 VIFileVersion "${PRODUCT_VERSION}.0"
-; the version strings exactly as Cone.exe writes its ProductVersion ("1,4,0,0", bin/vlc_win32_rc.rc.in)
+; the version strings exactly as SlopCone.exe writes its ProductVersion ("1,4,0,0", bin/vlc_win32_rc.rc.in)
 !searchreplace PRODUCT_VERSION_RC "${PRODUCT_VERSION}.0" "." ","
 VIAddVersionKey /LANG=1033 "ProductName" "${PRODUCT_NAME}"
 VIAddVersionKey /LANG=1033 "ProductVersion" "${PRODUCT_VERSION_RC}"
@@ -157,7 +157,7 @@ RequestExecutionLevel admin
   ; Banner for uninstaller
 @BRAND_NSIS_BITMAP_TRUE@  !define MUI_UNWELCOMEFINISHPAGE_BITMAP "NSIS/vlc_branding.bmp"
 !if "${PRODUCT_PROGID}" != "VLC"
-  ; redesign: brand layer, Cone's side image (welcome and finish pages of the installer and
+  ; redesign: brand layer, SlopCone's side image (welcome and finish pages of the installer and
   ; uninstaller) and page header image (extras/package/win32/brand/public, installer-art.js)
   !define MUI_WELCOMEFINISHPAGE_BITMAP "NSIS/nsis-welcome.bmp"
   !define MUI_UNWELCOMEFINISHPAGE_BITMAP "NSIS/nsis-welcome.bmp"
@@ -387,7 +387,7 @@ skip_uninstall32_cleanup:
 
 !if "${PRODUCT_PROGID}" != "VLC"
 !if "${PRODUCT_BETA_NAME}" != "${PRODUCT_NAME}"
-  ; redesign: brand layer, an upgrade from a Cone 0.x beta (redesign/RENAME_CONE_PLAYER.md): its
+  ; redesign: brand layer, an upgrade from a SlopCone 0.x beta (redesign/RENAME_CONE_PLAYER.md): its
   ; shortcuts and website link carry the old name; they go whichever sections are picked now
   Delete "$SMPROGRAMS\${PRODUCT_PUBLISHER}\${PRODUCT_BETA_NAME}.lnk"
   Delete "$SMPROGRAMS\${PRODUCT_PUBLISHER}\${PRODUCT_BETA_NAME} skinned.lnk"
@@ -489,7 +489,7 @@ ${MementoSection} "$(Name_Section02a)" SEC02a
   CreateShortCut "$SMPROGRAMS\${PRODUCT_PUBLISHER}\${PRODUCT_NAME} skinned.lnk" \
     "$INSTDIR\${PRODUCT_EXE}" "-Iskins"
 !else
-  ; redesign: brand layer (Decision 63), Cone has no skins interface; an earlier test install's
+  ; redesign: brand layer (Decision 63), SlopCone has no skins interface; an earlier test install's
   ; skinned shortcut goes away on upgrade
   Delete "$SMPROGRAMS\${PRODUCT_PUBLISHER}\${PRODUCT_NAME} skinned.lnk"
 !endif
@@ -710,7 +710,7 @@ WinOk:
 !if "${PRODUCT_PROGID}" != "VLC"
   ; redesign: brand layer, on an upgrade or reinstall "Create a desktop shortcut" (the Desktop
   ; shortcut component) starts in the state of the install as it is now: ticked only while a
-  ; Cone Player desktop shortcut exists (#73). Memento restores the choice of the last install,
+  ; SlopCone Player desktop shortcut exists (#73). Memento restores the choice of the last install,
   ; so a shortcut the user deleted since came back on every upgrade, the silent one (/S)
   ; included. A fresh install is ticked, also when Memento still holds the choice of an install
   ; whose folder was deleted by hand (no previous version then, ReadPreviousVersion)
@@ -900,7 +900,7 @@ FunctionEnd
 !if "${PRODUCT_PROGID}" != "VLC"
 ; redesign: brand layer, pushes 1 when the installer's desktop shortcut exists, else 0 (#73): on
 ; the all-users desktop, where the installer puts it and the uninstaller removes it (a copy on the
-; user's own desktop is the user's, never counted or touched); a 0.x beta's "Cone" shortcut
+; user's own desktop is the user's, never counted or touched); a 0.x beta's "SlopCone" shortcut
 ; counts, the install replaces it with the new name
 Function DesktopShortcutExists
   Push $1
@@ -1007,7 +1007,7 @@ Section "un.$(Name_Section91)" SEC91
   ; redesign: brand layer, exactly the registry keys and values the installer recorded
   ; (helpers/registry.nsh, INSTALLER_NOTES.md section 7); no key is removed by name
   Call un.ConeRegRemove
-  ; then the values older Cone installers left without a record (never a key): Open with, the
+  ; then the values older SlopCone installers left without a record (never a key): Open with, the
   ; AutoPlay events and Default apps
   !insertmacro MacroAllExtensions UnRegisterExtensionSection
   !insertmacro MacroSkinExtensions UnRegisterExtensionSection

@@ -963,7 +963,7 @@ void CaptureOpenPanel::initialize()
 
     /* Pace */
 #ifdef VLC_BRAND_PUBLIC
-    jackPace = new QCheckBox(qtr( "Use Cone pace" ));
+    jackPace = new QCheckBox(qtr( "Use SlopCone pace" ));
 #else
     jackPace = new QCheckBox(qtr( "Use VLC pace" ));
 #endif

@@ -9,7 +9,7 @@
 # Used by unit-tests.yml; locally: .github/scripts/ytdl-tests.sh <out dir>
 # SANITIZE=1: with AddressSanitizer and UndefinedBehaviorSanitizer.
 set -eu
-OUT="${1:-/tmp/cone-ytdl-tests}"
+OUT="${1:-/tmp/slopcone-ytdl-tests}"
 mkdir -p "$OUT"
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 J="$ROOT/modules/demux/json"

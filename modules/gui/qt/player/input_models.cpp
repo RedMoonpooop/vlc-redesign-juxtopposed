@@ -106,7 +106,7 @@ QVariant TrackListModel::data(const QModelIndex &index, int role) const
                 // the row shows the file's name (Figma "Frame 67"), not VLC's "Track 2 - [English]"
                 // one lookup asked at a time: the row repaints many times at once (a selected
                 // track), which used up every lookup before the file was listed (1.5.0
-                // retest: "Track 11 - English" for a download Cone had just selected)
+                // retest: "Track 11 - English" for a download SlopCone had just selected)
                 if (track.m_fileName.isEmpty() && !track.m_fileNameLookupPending
                     && track.m_fileNameLookups < kFileNameLookups)
                 {

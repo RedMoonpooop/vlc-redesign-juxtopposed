@@ -329,7 +329,7 @@ SettingsPage {
     SettingsSection {
         title: qsTr("On-Screen Messages")
 
-        // VLC's on-screen messages; in the Cone build a message caused by a shortcut also names
+        // VLC's on-screen messages; in the SlopCone build a message caused by a shortcut also names
         // the key ("Pressed C", modules/control/hotkeys.c, video 15:23-15:28)
         SettingsOption {
             option: "osd"
@@ -337,7 +337,7 @@ SettingsPage {
         }
 
         // Figma "Frame 146": 0.5 s to 5 s, ten ticks; the messages' time on the video (a core
-        // option of the Cone build, src/video_output/video_text.c)
+        // option of the SlopCone build, src/video_output/video_text.c)
         SettingsOption {
             option: "osd-duration"
             text: qsTr("Show feedback for")

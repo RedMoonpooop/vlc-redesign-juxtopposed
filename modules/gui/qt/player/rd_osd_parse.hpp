@@ -26,7 +26,7 @@
 
 /**
  * redesign (redesign/OSD_INVENTORY.md "Final style"): sorts a message of VLC's core ("Volume:
- * 80%", "Audio track: English", "Next chapter", ...) into what Cone's on-screen message shows:
+ * 80%", "Audio track: English", "Next chapter", ...) into what SlopCone's on-screen message shows:
  * an icon (pixmaps/redesign/<icon>.svg), a name, a value, and for the volume its level.
  *
  * The core's texts are translated with VLC's own catalog, so each pattern is matched in its

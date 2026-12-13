@@ -31,7 +31,7 @@
 #include "player/rd_credits_point.hpp"
 
 /**
- * Cone extra (Up Next, UP_NEXT_PLAN.md 5.4): the text subtitle lines of an episode's credits
+ * SlopCone extra (Up Next, UP_NEXT_PLAN.md 5.4): the text subtitle lines of an episode's credits
  * window, which may fine-tune where the credits start (rd_credits_point).
  *
  * - An external text file first: the subtitle files VLC loaded for the episode (its slaves)

@@ -1,4 +1,4 @@
-# Cone for Linux release (redesign/LINUX_NOTES.md, Decision (Sticky) 3): Linux ships as its own
+# SlopCone for Linux release (redesign/LINUX_NOTES.md, Decision (Sticky) 3): Linux ships as its own
 # beta, apart from the Windows release (release.yml, vX.Y.Z tags). Builds the public profile with
 # build-linux.yml and prepares a GitHub Release with the AppImage, the portable tarball, the Debian
 # package (amd64) and their
@@ -70,17 +70,17 @@ jobs:
 
       - uses: actions/download-artifact@v4
         with:
-          name: cone-linux-appimage-x86_64
+          name: slopcone-linux-appimage-x86_64
           path: out
 
       - uses: actions/download-artifact@v4
         with:
-          name: cone-linux-x86_64
+          name: slopcone-linux-x86_64
           path: out
 
       - uses: actions/download-artifact@v4
         with:
-          name: cone-linux-deb-amd64
+          name: slopcone-linux-deb-amd64
           path: out
 
       - name: Checksums and notes
@@ -98,14 +98,14 @@ jobs:
           # and the systems it means, as the readme names them ("(Ubuntu 22.04, ... or newer)")
           SYSTEMS=$(tar -xJOf ./*.tar.xz --wildcards '*/README-LINUX.txt' | grep -o 'or newer ([^)]*)' | head -n 1 | sed 's/^or newer //')
           {
-            echo "Cone $VERSION for Linux (x86_64). Experimental: based on the development version of VLC media player (VLC 4)."
+            echo "SlopCone $VERSION for Linux (x86_64). Experimental: based on the development version of VLC media player (VLC 4)."
             echo
             echo "- **AppImage**: download, \`chmod +x\` it, start it. AppImageLauncher or Gear Lever add it to the menu with its icon. A folder named \`portable\` next to it keeps settings and library there."
-            echo "- **Portable tarball**: unpack, start \`./cone\`, or run \`./install.sh\` to install it for your user (no sudo; menu entry, icons, \"Open with\"). \`README-LINUX.txt\` inside explains the rest."
-            echo "- **Debian / Ubuntu package** (amd64): \`sudo apt install ./cone-player_*_amd64.deb\`. Installs into \`/opt/cone-player\` with the command \`cone-player\`, next to VLC without replacing it; remove it with \`sudo apt remove cone-player\`."
+            echo "- **Portable tarball**: unpack, start \`./slopcone\`, or run \`./install.sh\` to install it for your user (no sudo; menu entry, icons, \"Open with\"). \`README-LINUX.txt\` inside explains the rest."
+            echo "- **Debian / Ubuntu package** (amd64): \`sudo apt install ./slopcone-player_*_amd64.deb\`. Installs into \`/opt/slopcone-player\` with the command \`slopcone-player\`, next to VLC without replacing it; remove it with \`sudo apt remove slopcone-player\`."
             echo "- Needs a 64-bit Linux desktop (X11 or Wayland) with ${GLIBC:-a recent glibc} or newer${SYSTEMS:+ $SYSTEMS}."
-            echo "- Cone keeps its own settings (\`~/.config/Cone\`, \`~/.local/share/Cone\`, \`~/.cache/Cone\`) and runs next to an installed VLC."
-            echo "- \"Open with\" lists Cone Player for videos, music and subtitles; it never makes itself the default player."
+            echo "- SlopCone keeps its own settings (\`~/.config/SlopCone\`, \`~/.local/share/SlopCone\`, \`~/.cache/SlopCone\`) and runs next to an installed VLC."
+            echo "- \"Open with\" lists SlopCone Player for videos, music and subtitles; it never makes itself the default player."
             echo "- Checked on GitHub before release: H.264 and HEVC playback with subtitles, seeking, Settings, the menu, quitting, and installing and removing the tarball and the package (Ubuntu 24.04 and 22.04)."
             echo
             echo "Design by Juxtopposed (CC BY 4.0), built by StickyGonzales. Not affiliated with VideoLAN."
@@ -127,7 +127,7 @@ jobs:
         run: |
           gh release create "$GITHUB_REF_NAME" out/*.AppImage out/*.tar.xz out/*.deb out/SHA256SUMS.txt \
             --draft --prerelease --verify-tag \
-            --title "Cone ${GITHUB_REF_NAME#linux-v} for Linux" --notes-file out/notes.md
+            --title "SlopCone ${GITHUB_REF_NAME#linux-v} for Linux" --notes-file out/notes.md
           echo "Draft: $(gh release view "$GITHUB_REF_NAME" --json url --jq .url)" | tee -a "$GITHUB_STEP_SUMMARY"
           # what GitHub stored: every file under its own name, every SHA256SUMS.txt line one of
           # them; a mismatch fails the run while the release is still a draft

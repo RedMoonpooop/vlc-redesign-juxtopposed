@@ -1,16 +1,16 @@
 #!/bin/bash
-# Debian package (amd64) of the portable Cone folder (linux-package.sh), on the workflow's runner.
-#   linux-deb.sh <portable folder Cone-X.Y.Z[-label]-linux-x86_64> <output folder>
+# Debian package (amd64) of the portable SlopCone folder (linux-package.sh), on the workflow's runner.
+#   linux-deb.sh <portable folder SlopCone-X.Y.Z[-label]-linux-x86_64> <output folder>
 # Installs:
-#   /opt/cone-player/                       the portable folder, as it is
-#   /usr/bin/cone-player                    the command
-#   /usr/share/applications/cone-player.desktop, /usr/share/icons/hicolor/*/apps/cone-player.png
+#   /opt/slopcone-player/                       the portable folder, as it is
+#   /usr/bin/slopcone-player                    the command
+#   /usr/share/applications/slopcone-player.desktop, /usr/share/icons/hicolor/*/apps/slopcone-player.png
 # Depends: the system libraries linux-package.sh leaves out that the player needs (the C library,
 # OpenGL and EGL, X11, Wayland, the C++ runtime, ALSA, D-Bus, udev); Recommends: the sound servers (PipeWire, PulseAudio);
 # Suggests: the libraries of the optional plug-ins (JACK, SFTP, SMB shares, the GTK theme), which
 # only those plug-ins need (checked in a clean Ubuntu 24.04: without libopengl0 the interface
 # itself did not load).
-# Every path is Cone Player's own: it installs next to Debian's or Ubuntu's VLC (vlc, /usr/bin/vlc,
+# Every path is SlopCone Player's own: it installs next to Debian's or Ubuntu's VLC (vlc, /usr/bin/vlc,
 # vlc.desktop) and never replaces, conflicts with or diverts any of its files. Its menu entry lists
 # the video, audio and subtitle types for "Open with" without making itself the default player
 # (dpkg's triggers refresh the menu and icon caches).
@@ -21,10 +21,10 @@ OUT=${2:?}
 DIR=$(cd "$DIR" && pwd)
 BASE=$(basename "$DIR")
 case "$BASE" in
-    Cone-*-linux-x86_64) ;;
-    *) echo "$BASE is not a Cone portable folder (Cone-X.Y.Z-linux-x86_64)" >&2; exit 1 ;;
+    SlopCone-*-linux-x86_64) ;;
+    *) echo "$BASE is not a SlopCone portable folder (SlopCone-X.Y.Z-linux-x86_64)" >&2; exit 1 ;;
 esac
-VERSION=${BASE#Cone-}
+VERSION=${BASE#SlopCone-}
 VERSION=${VERSION%-linux-x86_64}
 # 1.2.0-beta -> 1.2.0~beta: a pre-release sorts before its release
 DEBVERSION=$(echo "$VERSION" | sed 's/-/~/')
@@ -32,30 +32,30 @@ GLIBC=$(grep -o 'glibc [0-9.]*' "$DIR/README-LINUX.txt" | head -n 1 | cut -d' ' 
 [ -n "$GLIBC" ] || { echo "no glibc version in $DIR/README-LINUX.txt" >&2; exit 1; }
 
 STAGE=$(mktemp -d)
-ROOT=$STAGE/cone-player
+ROOT=$STAGE/slopcone-player
 mkdir -p "$ROOT/opt" "$ROOT/usr/bin" "$ROOT/usr/share/applications" "$ROOT/usr/share/icons" \
-         "$ROOT/usr/share/doc/cone-player" "$ROOT/DEBIAN"
-cp -a "$DIR" "$ROOT/opt/cone-player"
+         "$ROOT/usr/share/doc/slopcone-player" "$ROOT/DEBIAN"
+cp -a "$DIR" "$ROOT/opt/slopcone-player"
 # the per-user installer is for the tarball only
-rm -f "$ROOT/opt/cone-player/install.sh" "$ROOT/opt/cone-player/uninstall.sh"
+rm -f "$ROOT/opt/slopcone-player/install.sh" "$ROOT/opt/slopcone-player/uninstall.sh"
 
-cat > "$ROOT/usr/bin/cone-player" <<'EOF'
+cat > "$ROOT/usr/bin/slopcone-player" <<'EOF'
 #!/bin/sh
-exec /opt/cone-player/cone "$@"
+exec /opt/slopcone-player/slopcone "$@"
 EOF
-chmod 755 "$ROOT/usr/bin/cone-player"
+chmod 755 "$ROOT/usr/bin/slopcone-player"
 
-sed -e 's|^Exec=.*|Exec=cone-player --started-from-file %U|' "$DIR/usr/share/applications/cone-player.desktop" \
-    > "$ROOT/usr/share/applications/cone-player.desktop"
+sed -e 's|^Exec=.*|Exec=slopcone-player --started-from-file %U|' "$DIR/usr/share/applications/slopcone-player.desktop" \
+    > "$ROOT/usr/share/applications/slopcone-player.desktop"
 cp -a "$DIR/usr/share/icons/hicolor" "$ROOT/usr/share/icons/"
 
-cat > "$ROOT/usr/share/doc/cone-player/copyright" <<'EOF'
-Cone Player: Juxtopposed's VLC redesign on VLC media player 4 (development version).
+cat > "$ROOT/usr/share/doc/slopcone-player/copyright" <<'EOF'
+SlopCone Player: Juxtopposed's VLC redesign on VLC media player 4 (development version).
 Source: https://github.com/StickyGonzales/vlc-redesign-juxtopposed
 Not affiliated with VideoLAN. "VLC" is a trademark of VideoLAN.
 
 Files: *
-License: GPL-2+ (VLC media player and Cone Player's changes); the bundled libraries keep their
+License: GPL-2+ (VLC media player and SlopCone Player's changes); the bundled libraries keep their
  own licenses. On Debian systems the GPL version 2 is in /usr/share/common-licenses/GPL-2.
 
 Design: Juxtopposed, "VLC Redesign" (CC BY 4.0),
@@ -64,7 +64,7 @@ EOF
 
 SIZE=$(du -sk --exclude=DEBIAN "$ROOT" | cut -f1)
 cat > "$ROOT/DEBIAN/control" <<EOF
-Package: cone-player
+Package: slopcone-player
 Version: $DEBVERSION
 Architecture: amd64
 Maintainer: StickyGonzales <103277167+StickyGonzales@users.noreply.github.com>
@@ -76,11 +76,11 @@ Section: video
 Priority: optional
 Homepage: https://github.com/StickyGonzales/vlc-redesign-juxtopposed
 Description: media player with Juxtopposed's VLC redesign
- Cone Player is VLC media player 4 with the full redesign by Juxtopposed: a new
+ SlopCone Player is VLC media player 4 with the full redesign by Juxtopposed: a new
  player, sidebars, library and settings on VLC's own playback engine.
  .
- It installs into /opt/cone-player with the command cone-player, keeps its own
- settings (~/.config/Cone) and runs next to an installed VLC without replacing
+ It installs into /opt/slopcone-player with the command slopcone-player, keeps its own
+ settings (~/.config/SlopCone) and runs next to an installed VLC without replacing
  it. Experimental: based on the development version of VLC.
 EOF
 
@@ -89,7 +89,7 @@ mkdir -p "$OUT"
 # package version's "~": GitHub stores a release file's "~" as ".", which left SHA256SUMS.txt
 # naming a file that was not there (linux-v1.1.2-beta2). The package's Version keeps "~", so apt
 # still sorts the pre-release before its release (redesign/FIX_DEB_ASSET_NAME_NOTES.md)
-DEB=$OUT/cone-player_${VERSION}_amd64.deb
+DEB=$OUT/slopcone-player_${VERSION}_amd64.deb
 dpkg-deb --root-owner-group -Zxz --build "$ROOT" "$DEB"
 rm -rf "$STAGE"
 dpkg-deb --info "$DEB"

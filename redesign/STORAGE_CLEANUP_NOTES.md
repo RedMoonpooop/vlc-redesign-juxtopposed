@@ -211,7 +211,7 @@ The data files are in `portable\Cone\`: `rd-storage.json`, `rd-shows.json`, `rd-
 10. **Regression:**
    - Up Next card, autoplay, credits point, track memory, waveform seek bar, seek previews.
    - Add Subtitles (file and folder, OpenSubtitles auto-download for the next episode).
-   - The update notice (forced with `CONE_UPDATE_CHECK_TEST_FILE`).
+   - The update notice (forced with `SLOPCONE_UPDATE_CHECK_TEST_FILE`).
    - Quit stays fast.
 
 ## 10. The Up Next picture bug (PC retest 2026-11-13)

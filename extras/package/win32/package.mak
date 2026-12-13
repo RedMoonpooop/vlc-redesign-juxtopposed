@@ -80,7 +80,7 @@ endif
 		do cp "$(srcdir)/$$file" "$(win32_destdir)/$${file}.txt"; \
 	done
 if BRAND_PUBLIC
-# redesign: brand layer, Cone's own read-me (the repository's README.md describes the project)
+# redesign: brand layer, SlopCone's own read-me (the repository's README.md describes the project)
 	cp "$(srcdir)/extras/package/win32/brand/public/README.txt" "$(win32_destdir)/README.txt"
 else
 	cp "$(srcdir)/README.md" "$(win32_destdir)/README.txt"
@@ -174,7 +174,7 @@ if HAVE_MAKENSIS
 	cp "$(top_srcdir)/extras/package/win32/NSIS/nsProcess.nsh" "$(win32_destdir)/NSIS/"
 	cp "$(top_srcdir)/extras/package/win32/NSIS/vlc_branding.bmp" "$(win32_destdir)/NSIS/"
 if BRAND_PUBLIC
-# redesign: brand layer, Cone's installer images and texts
+# redesign: brand layer, SlopCone's installer images and texts
 	cp "$(top_srcdir)/extras/package/win32/brand/public/nsis-welcome.bmp" "$(win32_destdir)/NSIS/"
 	cp "$(top_srcdir)/extras/package/win32/brand/public/nsis-header.bmp" "$(win32_destdir)/NSIS/"
 	$(SHELL) "$(top_srcdir)/extras/package/win32/NSIS/brand-languages.sh" "$(win32_destdir)/languages" "$(BRAND_PRODUCT_NAME)"
@@ -195,7 +195,7 @@ package-win32-zip: package-win-strip
 	$(MAKE) package-win32-zip-staged
 
 # redesign: release signing (CODE_SIGNING_POLICY.md, .github/scripts/win64-build.sh): the zip and the
-# installer of the package folder exactly as it is, after the signed Cone.exe replaced the built one;
+# installer of the package folder exactly as it is, after the signed SlopCone.exe replaced the built one;
 # package-win32-zip and package-win32-exe stage and strip the folder again first, which would put the
 # unsigned file back (and stripping a signed file breaks its signature)
 package-win32-zip-staged:

@@ -188,7 +188,7 @@ void vout_OSDMessageVa(vout_thread_t *vout, int channel,
         if (pressed > 0 && vlc_tick_now() - pressed < OSD_KEY_HINT_DELAY)
             key = var_GetString(libvlc, "osd-key-hint");
         const bool has_key = key != NULL && key[0] != '\0';
-        /* redesign (redesign/OSD_INVENTORY.md "Final style"): Cone's interface draws the
+        /* redesign (redesign/OSD_INVENTORY.md "Final style"): SlopCone's interface draws the
          * messages in its own style. It listens on "cone-osd" (modules/gui/qt/player/rd_osd.cpp)
          * and gets the text and the key that caused it ("msg", text, key, separated by \x1f).
          * Without it (no Qt interface), VLC draws them as before */

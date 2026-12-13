@@ -8,8 +8,8 @@
 ; merged view, so a user's own HKCU class keys are never written) and keeps a    ;
 ; record in $INSTDIR\uninstall-registry.log of what it added; the uninstaller    ;
 ; removes exactly that:                                                          ;
-;   T<tab>key           a key only this app uses (named after it: Cone.<ext>,    ;
-;                       Applications\Cone.exe, PlayWithCone, ConePlay*, ...):    ;
+;   T<tab>key           a key only this app uses (named after it: SlopCone.<ext>,    ;
+;                       Applications\SlopCone.exe, PlayWithCone, ConePlay*, ...):    ;
 ;                       recorded when the installer creates it, or when an       ;
 ;                       earlier install of this app made it (HKLM\${PRODUCT_DIR_REGKEY}
 ;                       exists); removed with everything in it                   ;
@@ -49,7 +49,7 @@ Var ConeRegTree3
       CopyFiles /SILENT "$0\${CONE_REG_RECORD}" "$INSTDIR\${CONE_REG_RECORD}"
     ${EndIf}
   ${ElseIf} ${FileExists} "$INSTDIR\${CONE_REG_RECORD}"
-    ; no Cone install is registered: a record left in the folder (e.g. by an older uninstaller
+    ; no SlopCone install is registered: a record left in the folder (e.g. by an older uninstaller
     ; that did not know it) describes keys that are gone, so it starts anew
     SetFileAttributes "$INSTDIR\${CONE_REG_RECORD}" NORMAL
     Delete "$INSTDIR\${CONE_REG_RECORD}"
@@ -145,7 +145,7 @@ FunctionEnd
 
 ;; An earlier install of this app is present: its own keys are recorded (T lines) whether or not
 ;; this install writes them again (fewer components, an older layout), so they all go on
-;; uninstall. Cone.<ext> ProgIDs are rewritten for every type by every install
+;; uninstall. SlopCone.<ext> ProgIDs are rewritten for every type by every install
 !macro _ConeRegAdoptKey KEY
   StrCpy $R9 "${KEY}"
   ClearErrors
@@ -296,7 +296,7 @@ Function un.ConeRegCut
 FunctionEnd
 
 ;; $2 = 1 when key $1 is below a top level key and its own name carries ${PRODUCT_PROGID}
-;; (Cone.mp4, Cone.exe, PlayWithCone, ConePlayDVDMovieOnArrival, Cone), else 0: a guard,
+;; (SlopCone.mp4, SlopCone.exe, PlayWithCone, ConePlayDVDMovieOnArrival, SlopCone), else 0: a guard,
 ;; so even a damaged record can not remove a key that is not this app's own
 Function un.ConeRegIsOwnName
   Push $3
@@ -378,7 +378,7 @@ Function un.ConeRegRemove
       StrCpy $1 $1 "" 2
       ${If} $2 == "V$\t"
         Call un.ConeRegCut
-        ; the value's name carries the app's name too (Cone.mp4, ConePlay*OnArrival, Cone)
+        ; the value's name carries the app's name too (SlopCone.mp4, ConePlay*OnArrival, SlopCone)
         Push $1
         StrCpy $1 "$3\$1"
         Call un.ConeRegIsOwnName

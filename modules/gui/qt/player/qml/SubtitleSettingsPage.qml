@@ -144,7 +144,7 @@ RdSidePanelPage {
     Widgets.RdSettingsSection {
         title: qsTr("Synchronization")
 
-        // Cone build (redesign/SUBTITLE_AUTO_SYNC_NOTES.md): Auto-sync lines the selected track
+        // SlopCone build (redesign/SUBTITLE_AUTO_SYNC_NOTES.md): Auto-sync lines the selected track
         // up with the speech in the audio, or with another subtitle track, and moves it with the
         // delay below (and the speed, for a file timed for another frame rate)
         Widgets.RdSettingRow {

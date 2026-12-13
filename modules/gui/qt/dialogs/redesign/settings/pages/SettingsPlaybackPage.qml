@@ -49,7 +49,7 @@ SettingsPage {
     readonly property bool _exit: _option("play-and-exit") === true
     readonly property bool _pause: _option("play-and-pause") === true
     // "When an episode ends" (rd_up_next_mode.hpp): 1 play the next episode, 3 show Up Next and
-    // wait for a click, 0 do nothing; as RdUpNext reads it: a bool from an older Cone is 1 / 0, the
+    // wait for a click, 0 do nothing; as RdUpNext reads it: a bool from an older SlopCone is 1 / 0, the
     // pre-1.0 "Always" (2, saved back as 1 at the start) and any other value play on
     readonly property int _autoplayMode: {
         const value = _option("qt-autoplay-next")
@@ -186,7 +186,7 @@ SettingsPage {
         }
     }
 
-    // Cone extra (Decision 71, UP_NEXT_PLAN.md 5.1): what happens when an episode of a show folder
+    // SlopCone extra (Decision 71, UP_NEXT_PLAN.md 5.1): what happens when an episode of a show folder
     // ends (Q10); the rows under it wait at 30 % with Do nothing, and the countdown and the "still
     // watching" question are hidden with "Show Up Next, I'll click" (every episode waits for a click)
     SettingsSection {

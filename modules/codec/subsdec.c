@@ -43,7 +43,7 @@
 #include "substext.h"
 
 #ifdef VLC_BRAND_PUBLIC
-/* redesign (Q8, 2026-10-25): Cone's default subtitle size, in percent of the picture height,
+/* redesign (Q8, 2026-10-25): SlopCone's default subtitle size, in percent of the picture height,
  * as in her video at 6:30 (text 2.5% of the picture high to the top of an "l", 37 px at
  * 1080). VLC's is STYLE_DEFAULT_REL_FONT_SIZE (6.25). The subtitle text scale still applies
  * on top, so "Automatic" (100%) is this size; on-screen messages keep VLC's size. */

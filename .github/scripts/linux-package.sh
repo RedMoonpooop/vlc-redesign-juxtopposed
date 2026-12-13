@@ -7,10 +7,10 @@
 # patchelf; the workflow downloads a pinned release).
 #
 # Layout of the folder:
-#   cone (or vlc)       launcher: portable mode, then usr/bin/vlc
-#   cone-player.desktop, cone-player.png, install.sh, uninstall.sh (Cone; vlc.desktop and vlc.png
+#   slopcone (or vlc)    launcher: portable mode, then usr/bin/vlc
+#   slopcone-player.desktop, slopcone-player.png, install.sh, uninstall.sh (SlopCone; vlc.desktop and vlc.png
 #                       for the vlc profile), README-LINUX.txt
-#   usr/share/applications, usr/share/icons/hicolor   Cone Player's menu entry and icons
+#   usr/share/applications, usr/share/icons/hicolor   SlopCone's menu entry and icons
 #   usr/                the installed tree (bin, lib, lib/vlc/plugins, share)
 #   usr/lib/deps/       the image's libraries VLC and Qt need, except the ones every desktop
 #                       system has (C library, graphics drivers, X11, sound servers, fonts)
@@ -34,10 +34,10 @@ else
 fi
 
 if [ "$VLC_BRAND" = public ]; then
-    NAME=cone
+    NAME=slopcone
     VERSION=${BRAND_VERSION:-0.1.0}
-    PKG="Cone-$VERSION${BRAND_PACKAGE_SUFFIX:-}-linux-x86_64"
-    TITLE="Cone"
+    PKG="SlopCone-$VERSION${BRAND_PACKAGE_SUFFIX:-}-linux-x86_64"
+    TITLE="SlopCone"
     ICON_SRC=/build/modules/gui/qt/pixmaps/brand/public/cone-256.png
 else
     NAME=vlc
@@ -217,11 +217,11 @@ MIMETYPES=$(sed -e 's/#.*//' -e 's/[[:space:]]//g' /build/share/vlc.desktop.mime
             | grep -v -e '^$' -e '^x-scheme-handler/' | tr '\n' ';')
 SUBTITLE_TYPES='application/x-subrip;text/x-ssa;text/vtt;text/x-microdvd;text/x-mpsub;text/x-subviewer;application/x-sami;'
 
-if [ "$NAME" = cone ]; then
-    # Cone Player's desktop integration: the desktop ID cone-player (VLC's is vlc), the same entry
+if [ "$NAME" = slopcone ]; then
+    # SlopCone's desktop integration: the desktop ID slopcone-player (VLC's is vlc), the same entry
     # and icons for the folder (install.sh), the AppImage (its integration tools read the top-level
     # .desktop and icon, and usr/share inside) and the .deb (linux-deb.sh)
-    ID=cone-player
+    ID=slopcone-player
     BRAND_ICONS=/build/modules/gui/qt/pixmaps/brand/public
     for size in 16 24 32 48 64 128 256; do
         mkdir -p "$U/share/icons/hicolor/${size}x${size}/apps"
@@ -236,11 +236,11 @@ if [ "$NAME" = cone ]; then
         echo '[Desktop Entry]'
         echo 'Type=Application'
         echo 'Version=1.0'
-        echo 'Name=Cone Player'
+        echo 'Name=SlopCone Player'
         echo 'GenericName=Media Player'
         echo 'Comment=Play your videos and music (based on VLC media player)'
         # --started-from-file: a file opened from the file manager or "Open with" goes to the
-        # running Cone window (one-instance-when-started-from-file, src/posix/specific.c), as the
+        # running SlopCone window (one-instance-when-started-from-file, src/posix/specific.c), as the
         # Windows file associations do
         echo "Exec=$NAME --started-from-file %U"
         echo "Icon=$ID"
@@ -257,11 +257,11 @@ if [ "$NAME" = cone ]; then
     cp /build/extras/package/linux/install.sh /build/extras/package/linux/uninstall.sh "$DIR/"
     chmod +x "$DIR/install.sh" "$DIR/uninstall.sh"
     INSTALL_TEXT='Install for your user (no sudo): ./install.sh
-  The program goes to ~/.local/share/cone-player, the command to ~/.local/bin/cone-player, and
-  Cone Player appears in the applications menu and in "Open with" for video, audio and subtitle
+  The program goes to ~/.local/share/slopcone-player, the command to ~/.local/bin/slopcone-player, and
+  SlopCone Player appears in the applications menu and in "Open with" for video, audio and subtitle
   files. It does not make itself the default player. Run install.sh again from a newer folder to
   update.
-Remove it: ~/.local/share/cone-player/uninstall.sh  (add --purge to also delete the settings,
+Remove it: ~/.local/share/slopcone-player/uninstall.sh  (add --purge to also delete the settings,
   media library and caches)'
 else
     cp "$ICON_SRC" "$DIR/$NAME.png"
@@ -284,13 +284,13 @@ fi
 
 cat > "$DIR/README-LINUX.txt" <<EOF
 $TITLE $VERSION for Linux (x86_64), portable
-$( [ "$NAME" = cone ] && echo "Based on VLC media player. " )Built in VideoLAN's Debian build image.
+$( [ "$NAME" = slopcone ] && echo "Based on VLC media player. " )Built in VideoLAN's Debian build image.
 
 Start: ./$NAME  (or ./$NAME <file or URL>)
 Needs: a 64-bit Linux desktop (X11 or Wayland) with glibc $GLIBC_MIN or newer$SYSTEMS, OpenGL drivers,
 X11 libraries (libX11, libxcb) and PulseAudio, PipeWire or ALSA.
 
-Settings: ~/.config/$( [ "$NAME" = cone ] && echo Cone || echo vlc ), media library and data: ~/.local/share/$( [ "$NAME" = cone ] && echo Cone || echo vlc ), caches: ~/.cache/$( [ "$NAME" = cone ] && echo Cone || echo vlc ).
+Settings: ~/.config/$( [ "$NAME" = slopcone ] && echo SlopCone || echo vlc ), media library and data: ~/.local/share/$( [ "$NAME" = slopcone ] && echo SlopCone || echo vlc ), caches: ~/.cache/$( [ "$NAME" = slopcone ] && echo SlopCone || echo vlc ).
 Portable mode: create a folder named "portable" next to "$NAME"; everything then stays in it.
 
 $INSTALL_TEXT

@@ -1,7 +1,7 @@
 #!/usr/bin/python3
-# Smoke checks of a Cone (public) Linux build on a GitHub Ubuntu runner, after every Linux build
+# Smoke checks of a SlopCone (public) Linux build on a GitHub Ubuntu runner, after every Linux build
 # (smoke-linux.yml); the Linux counterpart of win64-smoke.ps1 (redesign/LINUX_SMOKE_NOTES.md).
-#   linux-smoke.py --tarball <Cone-*-linux-x86_64.tar.xz> --deb <cone-player_*.deb>
+#   linux-smoke.py --tarball <SlopCone-*-linux-x86_64.tar.xz> --deb <slopcone-player_*.deb>
 #                  --media <folder with test-h264.mp4, test-hevc.mp4, test.srt> --out <folder>
 # Runs under Xvfb, openbox and a D-Bus session with the accessibility bus (smoke-linux.yml starts
 # them): the interface's controls are found through AT-SPI (Qt's accessibility, as UI Automation
@@ -38,7 +38,7 @@ os.makedirs(OUT, exist_ok=True)
 LOG = open(os.path.join(OUT, 'smoke-log.txt'), 'a', buffering=1)
 RESULTS = []      # (name, status, detail)
 RETRIES = []      # (name, first error)
-WORK = tempfile.mkdtemp(prefix='cone-smoke-')
+WORK = tempfile.mkdtemp(prefix='slopcone-smoke-')
 RC_SOCK = os.path.join(WORK, 'rc.sock')
 
 
@@ -106,11 +106,11 @@ def _walk(acc, depth=0):
             continue
 
 
-def cone_app():
+def slopcone_app():
     desk = pyatspi.Registry.getDesktop(0)
     for i in range(desk.childCount):
         app = desk.getChildAtIndex(i)
-        if app is not None and (app.name or '') == 'Cone':
+        if app is not None and (app.name or '') == 'SlopCone':
             return app
     return None
 
@@ -118,7 +118,7 @@ def cone_app():
 def named(name):
     """what carries `name` in the accessibility tree, with its role (for a failure's message)"""
     found = []
-    for acc in _walk(cone_app()):
+    for acc in _walk(slopcone_app()):
         try:
             if acc.name == name:
                 found.append(acc.getRoleName())
@@ -131,7 +131,7 @@ def find(name, timeout=0.0, role=None):
     """the first showing element named `name`: (x, y, w, h) on the screen, or None"""
     end = time.time() + timeout
     while True:
-        app = cone_app()
+        app = slopcone_app()
         for acc in _walk(app):
             try:
                 if acc.name != name or (role and acc.getRoleName() != role):
@@ -148,7 +148,7 @@ def find(name, timeout=0.0, role=None):
         time.sleep(0.25)
 
 
-# ------------------------------------------------------------------ Cone sessions
+# ------------------------------------------------------------------ SlopCone sessions
 
 def rc(cmd):
     with socket.socket(socket.AF_UNIX) as s:
@@ -184,7 +184,7 @@ def client_windows():
     return {str(int(x, 16)) for x in re.findall(r'0x[0-9a-fA-F]+', out)}
 
 
-# a session the checks end by killing Cone (Session.stop) leaves its playlist saved for a restore,
+# a session the checks end by killing SlopCone (Session.stop) leaves its playlist saved for a restore,
 # and a quit without an answer keeps it (#134): the next start would ask "The application closed
 # abruptly ... restore the playlist?" in front of its window. Each start forgets it, except inside
 # the restore checks
@@ -195,7 +195,7 @@ def clear_restore_state(env):
     if KEEP_RESTORE[0]:
         return
     home = (env or os.environ).get('XDG_CONFIG_HOME') or os.path.join((env or os.environ).get('HOME', ''), '.config')
-    conf = os.path.join(home, 'Cone', 'vlc-qt-interface.conf')
+    conf = os.path.join(home, 'SlopCone', 'vlc-qt-interface.conf')
     try:
         lines = open(conf, encoding='utf-8').read().splitlines(True)
     except OSError:
@@ -205,15 +205,15 @@ def clear_restore_state(env):
         open(conf, 'w', encoding='utf-8').writelines(kept)
 
 
-# every Cone a check started; a start waits until the ones before it have ended
+# every SlopCone a check started; a start waits until the ones before it have ended
 STARTED = []
 
 
 def bus_name_owned():
-    """a Cone holds the one-instance name on the session bus (it would take the next start's files)"""
+    """a SlopCone holds the one-instance name on the session bus (it would take the next start's files)"""
     try:
         r = run(['dbus-send', '--session', '--print-reply', '--dest=org.freedesktop.DBus', '/org/freedesktop/DBus',
-                 'org.freedesktop.DBus.NameHasOwner', 'string:org.mpris.MediaPlayer2.cone'], timeout=10)
+                 'org.freedesktop.DBus.NameHasOwner', 'string:org.mpris.MediaPlayer2.slopcone'], timeout=10)
     except (OSError, subprocess.TimeoutExpired):
         # no dbus-send or no answer: the wait for the processes alone
         return False
@@ -221,9 +221,9 @@ def bus_name_owned():
 
 
 def wait_quiet(tag):
-    """before a start: the Cones started before have ended and none holds the one-instance name, so a
-    check never starts next to a Cone that is still quitting (it could take the new start's files, or
-    its quit could reach the new one); a Cone still there after 10 s is ended"""
+    """before a start: the SlopCones started before have ended and none holds the one-instance name, so a
+    check never starts next to a SlopCone that is still quitting (it could take the new start's files, or
+    its quit could reach the new one); a SlopCone still there after 10 s is ended"""
     end = time.time() + 10
     waited = False
     for p in STARTED:
@@ -231,7 +231,7 @@ def wait_quiet(tag):
             waited = True
             time.sleep(0.1)
         if p.poll() is None:
-            log(f'{tag}: a Cone started before (pid {p.pid}) still runs after 10 s, ending it')
+            log(f'{tag}: a SlopCone started before (pid {p.pid}) still runs after 10 s, ending it')
             try:
                 os.killpg(p.pid, 9)
                 p.wait(10)
@@ -242,11 +242,11 @@ def wait_quiet(tag):
         waited = True
         time.sleep(0.1)
     if waited:
-        log(f'{tag}: waited for the previous Cone to end before starting')
+        log(f'{tag}: waited for the previous SlopCone to end before starting')
 
 
 def early_exit_reason(logfile):
-    """why a Cone ended before its window: the quit lines of its own log"""
+    """why a SlopCone ended before its window: the quit lines of its own log"""
     try:
         lines = [l.strip() for l in open(logfile, errors='replace')
                  if 'quit: ' in l or 'quit watchdog' in l or 'running VLC instance' in l
@@ -262,23 +262,23 @@ class Session:
         self.tag = tag
         wait_quiet(tag)
         clear_restore_state(env)
-        self.log = os.path.join(OUT, f'cone-{tag}.log')
+        self.log = os.path.join(OUT, f'slopcone-{tag}.log')
         if os.path.exists(RC_SOCK):
             os.remove(RC_SOCK)
-        # first_start: Cone's first start (the onboarding), as on a fresh install
-        # update_answer: a file standing for GitHub's answer (CONE_UPDATE_CHECK_TEST_FILE), the update
+        # first_start: SlopCone's first start (the onboarding), as on a fresh install
+        # update_answer: a file standing for GitHub's answer (SLOPCONE_UPDATE_CHECK_TEST_FILE), the update
         # check on; otherwise the check is off
         if update_answer:
-            env = dict(env or os.environ, CONE_UPDATE_CHECK_TEST_FILE=update_answer)
+            env = dict(env or os.environ, SLOPCONE_UPDATE_CHECK_TEST_FILE=update_answer)
         a = [exe, '--qt-privacy-ask' if first_start else '--no-qt-privacy-ask', '--no-qt-video-autoresize',
-             *([] if update_answer else ['--no-qt-cone-update-check']),
+             *([] if update_answer else ['--no-qt-slopcone-update-check']),
              '--aout=adummy', *(['--input-repeat=50'] if repeat else []), '--file-logging',
              f'--logfile={self.log}', '--log-verbose=2', '--extraintf=cli', f'--rc-unix={RC_SOCK}',
              *([f'--sub-file={os.path.join(MEDIA, "test.srt")}'] if subs else []), *extra, video]
         log('start ' + ' '.join(a))
         # the checks use the cli's socket only. With --rc-fake-tty (or a terminal on stdin) the cli
         # also reads stdin and quits VLC when it ends; the smoke's stdin ends at once, and that quit
-        # ended Cone 0.2 s after its start whenever the cli got there after bin/vlc.c had set its
+        # ended SlopCone 0.2 s after its start whenever the cli got there after bin/vlc.c had set its
         # exit handler (build-linux #152, #153; macos-smoke.py found it first). No fake tty and
         # stdin from /dev/null: no stdin reader at all
         self.proc = subprocess.Popen(a, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
@@ -290,10 +290,10 @@ class Session:
         end = time.time() + 30
         while time.time() < end:
             if self.proc.poll() is not None:
-                raise CheckFailed(f'Cone exited with {self.proc.returncode} before its window appeared '
+                raise CheckFailed(f'SlopCone exited with {self.proc.returncode} before its window appeared '
                                   f'({early_exit_reason(self.log)})')
             found = xdo('search', '--onlyvisible', '--pid', self.proc.pid).split()
-            # the window manager's own window for Cone: Qt's inner windows carry the same pid, and
+            # the window manager's own window for SlopCone: Qt's inner windows carry the same pid, and
             # on a slow start (a sanitizer build) the search lists one of them first, which cannot
             # be activated
             clients = client_windows()
@@ -309,7 +309,7 @@ class Session:
                         time.sleep(1)
                         return
             time.sleep(0.5)
-        raise CheckFailed('no Cone window within 30 s')
+        raise CheckFailed('no SlopCone window within 30 s')
 
     def focus(self):
         xdo('windowactivate', '--sync', self.win)
@@ -353,8 +353,8 @@ def check_time(s):
 
 
 def osd_message():
-    """Cone's on-screen message (RdOsdMessage.qml): its description ("Volume 80%"), None while hidden"""
-    app = cone_app()
+    """SlopCone's on-screen message (RdOsdMessage.qml): its description ("Volume 80%"), None while hidden"""
+    app = slopcone_app()
     for acc in _walk(app):
         try:
             if acc.name != 'On-screen message':
@@ -368,7 +368,7 @@ def osd_message():
 
 
 def check_osd(s):
-    """a key shows Cone's own message (not VLC's text in the video), and it goes away. The speed
+    """a key shows SlopCone's own message (not VLC's text in the video), and it goes away. The speed
     key: the smoke run's audio output (adummy) has no volume, so a volume key shows nothing"""
     def body():
         s.focus()
@@ -390,7 +390,7 @@ def check_osd(s):
             raise CheckFailed('the message is still shown 6 s later')
         xdo('key', 'equal')   # back to the normal speed for the next checks
         return f'"{text}", gone again'
-    return check(f'{s.tag}: a key shows Cone\'s on-screen message', body)
+    return check(f'{s.tag}: a key shows SlopCone\'s on-screen message', body)
 
 
 def check_subtitle(s):
@@ -650,12 +650,12 @@ def check_menu(s):
 
 def check_speed(s):
     """the playback speed slider (sidebar, Playback tab): a real drag across it while the video
-    plays, then Cone must still answer: the interface (AT-SPI), the cli (speed and time) and the
+    plays, then SlopCone must still answer: the interface (AT-SPI), the cli (speed and time) and the
     time moves on. Before the fix the first speed change from the interface made it lock the
     player twice: an assertion build aborts, a release build freezes (FIX_SPEED_FREEZE_NOTES.md)"""
     def body():
         if s.proc.poll() is not None:
-            raise CheckFailed(f'Cone is not running (exit code {s.proc.returncode})')
+            raise CheckFailed(f'SlopCone is not running (exit code {s.proc.returncode})')
         s.focus()
         s.show_bars()
         g = find('Playback Settings', 5, role='push button')
@@ -690,7 +690,7 @@ def check_speed(s):
             xdo('mouseup', 1)
         time.sleep(0.5)
         if s.proc.poll() is not None:
-            raise CheckFailed(f'Cone exited during the drag (exit code {s.proc.returncode})')
+            raise CheckFailed(f'SlopCone exited during the drag (exit code {s.proc.returncode})')
         t0 = time.time()
         if not find('Play/Pause', 5, role='push button'):
             shot(f'{s.tag}-speed-frozen')
@@ -716,19 +716,19 @@ def check_speed(s):
         time.sleep(0.4)
         return (f'{moves} moves across the slider, released at {rate}x; the interface answers '
                 f'({ui:.2f} s); time {t1} s, then {t2} s two seconds later')
-    return check(f'{s.tag}: speed slider drag, Cone keeps responding', body)
+    return check(f'{s.tag}: speed slider drag, SlopCone keeps responding', body)
 
 
-def quit_cone(s, hevc):
+def quit_slopcone(s, hevc):
     if s.proc.poll() is not None:
-        raise CheckFailed(f'Cone had already exited (exit code {s.proc.returncode})')
+        raise CheckFailed(f'SlopCone had already exited (exit code {s.proc.returncode})')
     s.focus()
     xdo('key', 'ctrl+q')
     t = time.time()
     try:
         s.proc.wait(10)
     except subprocess.TimeoutExpired:
-        raise CheckFailed('Cone still runs 10 s after Ctrl+Q: the quit watchdog did not end it')
+        raise CheckFailed('SlopCone still runs 10 s after Ctrl+Q: the quit watchdog did not end it')
     took = time.time() - t
     with open(s.log, errors='replace') as f:
         fired = 'did not finish quitting' in f.read()
@@ -737,9 +737,9 @@ def quit_cone(s, hevc):
         log(f'WARN  {s.tag}: quit ended by the quit watchdog ({took:.2f} s)')
         return None
     if fired:
-        raise CheckFailed(f'the quit watchdog ended Cone ({took:.2f} s)')
+        raise CheckFailed(f'the quit watchdog ended SlopCone ({took:.2f} s)')
     if took >= 3:
-        raise CheckFailed(f'Cone took {took:.2f} s to quit (3 s or more)')
+        raise CheckFailed(f'SlopCone took {took:.2f} s to quit (3 s or more)')
     return f'ended after {took:.2f} s'
 
 
@@ -755,7 +755,7 @@ def check_plugins(s):
 
 
 def check_handoff(s, exe, env):
-    """a file opened while Cone runs, as the menu entry and "Open with" start it
+    """a file opened while SlopCone runs, as the menu entry and "Open with" start it
     (--started-from-file): it plays in the running window, the second start exits at once"""
     def body():
         other = os.path.join(WORK, 'handoff.mp4')
@@ -772,7 +772,7 @@ def check_handoff(s, exe, env):
                 raise CheckFailed('the running window did not open the file: ' + ' | '.join(rc('status').split()))
             time.sleep(0.5)
         if s.proc.poll() is not None:
-            raise CheckFailed('the running Cone exited')
+            raise CheckFailed('the running SlopCone exited')
         others = [w for w in xdo('search', '--onlyvisible', '--name', 'handoff.mp4').split()
                   if xdo('getwindowpid', w).strip() != str(s.proc.pid)]
         if others:
@@ -782,20 +782,20 @@ def check_handoff(s, exe, env):
 
 
 def check_quit_handoff(exe):
-    """a file double-clicked while Cone quits opens in a new window (redesign/FIX_LINUX_QUIT_HANDOFF_NOTES.md):
+    """a file double-clicked while SlopCone quits opens in a new window (redesign/FIX_LINUX_QUIT_HANDOFF_NOTES.md):
     since the instant quit (#128) the window goes at once while the process can live on up to the
     watchdog's 5 s, and it kept the one-instance D-Bus name, so the new start handed its file to the
-    quitting Cone and exited: nothing opened. CONE_TEST_HANG_QUIT makes the quit stall on purpose, so
+    quitting SlopCone and exited: nothing opened. SLOPCONE_TEST_HANG_QUIT makes the quit stall on purpose, so
     the gap is always there; the file is double-clicked 1 s after Ctrl+Q"""
     tag = 'quit-handoff'
     env = fresh_env(tag)
     other = os.path.join(WORK, 'quit-handoff.mp4')
     if not os.path.exists(other):
         shutil.copy(os.path.join(MEDIA, 'test-hevc.mp4'), other)
-    s = Session(exe, os.path.join(MEDIA, 'test-h264.mp4'), tag + '-quitting', dict(env, CONE_TEST_HANG_QUIT='1'),
+    s = Session(exe, os.path.join(MEDIA, 'test-h264.mp4'), tag + '-quitting', dict(env, SLOPCONE_TEST_HANG_QUIT='1'),
                 repeat=False, subs=False, extra=['--started-from-file'])
     b = None
-    blog = os.path.join(OUT, f'cone-{tag}-new.log')
+    blog = os.path.join(OUT, f'slopcone-{tag}-new.log')
     try:
         if not check_window(s):
             return
@@ -810,10 +810,10 @@ def check_quit_handoff(exe):
                 time.sleep(0.05)
             time.sleep(max(0.0, 1.0 - (time.time() - t0)))
             if s.proc.poll() is not None:
-                raise CheckFailed('the quitting Cone ended within 1 s: the stalled quit (CONE_TEST_HANG_QUIT) did not stall')
+                raise CheckFailed('the quitting SlopCone ended within 1 s: the stalled quit (SLOPCONE_TEST_HANG_QUIT) did not stall')
             if os.path.exists(blog):
                 os.remove(blog)
-            b = subprocess.Popen([exe, '--no-qt-privacy-ask', '--no-qt-video-autoresize', '--no-qt-cone-update-check',
+            b = subprocess.Popen([exe, '--no-qt-privacy-ask', '--no-qt-video-autoresize', '--no-qt-slopcone-update-check',
                                   '--aout=adummy', '--file-logging', f'--logfile={blog}', '--log-verbose=2',
                                   '--started-from-file', other],
                                  stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env=env, start_new_session=True)
@@ -831,24 +831,24 @@ def check_quit_handoff(exe):
                 time.sleep(0.25)
             if not mine:
                 raise CheckFailed('no window of the new start shows the file within 30 s')
-            # the quitting Cone still ran when the new one showed: the hand-off was really there
+            # the quitting SlopCone still ran when the new one showed: the hand-off was really there
             quitting_then = s.proc.poll() is None
             try:
                 s.proc.wait(15)
             except subprocess.TimeoutExpired:
-                raise CheckFailed('the quitting Cone did not end within 15 s')
+                raise CheckFailed('the quitting SlopCone did not end within 15 s')
             ended = time.time() - t0
             time.sleep(1)
             if b.poll() is not None:
-                raise CheckFailed(f'the new window closed when the quitting Cone ended (exit {b.returncode})')
+                raise CheckFailed(f'the new window closed when the quitting SlopCone ended (exit {b.returncode})')
             released = any('one-instance name released' in l for l in open(s.log, errors='replace'))
             if not released:
-                raise CheckFailed('the quitting Cone did not log "one-instance name released"')
+                raise CheckFailed('the quitting SlopCone did not log "one-instance name released"')
             shot(tag)
             return (f'double-clicked {started:.1f} s after Ctrl+Q: its own window plays quit-handoff.mp4 '
-                    f'({"while the quitting Cone still ran" if quitting_then else "the quitting Cone had ended"}), '
-                    f'still there after the quitting Cone ended ({ended:.1f} s)')
-        check(f'{tag}: a file double-clicked while Cone quits opens in a new window', body)
+                    f'({"while the quitting SlopCone still ran" if quitting_then else "the quitting SlopCone had ended"}), '
+                    f'still there after the quitting SlopCone ended ({ended:.1f} s)')
+        check(f'{tag}: a file double-clicked while SlopCone quits opens in a new window', body)
     finally:
         s.stop()
         if b is not None and b.poll() is None:
@@ -867,14 +867,14 @@ def check_identity(s, folder):
     """the names the desktop matches against the menu entry: the window class (X11; Qt's
     desktop file name is the Wayland app id), and the media controls' entry and name (MPRIS)"""
     def body():
-        with open(os.path.join(folder, 'cone-player.desktop')) as f:
+        with open(os.path.join(folder, 'slopcone-player.desktop')) as f:
             wmclass = [l.split('=', 1)[1].strip() for l in f if l.startswith('StartupWMClass=')]
         prop = run(['xprop', '-id', s.win, 'WM_CLASS']).stdout.strip()
         if not wmclass or f'"{wmclass[0]}"' not in prop:
             raise CheckFailed(f'StartupWMClass {wmclass} does not match the window: {prop}')
 
         def mpris(name):
-            r = run(['dbus-send', '--session', '--print-reply', '--dest=org.mpris.MediaPlayer2.cone',
+            r = run(['dbus-send', '--session', '--print-reply', '--dest=org.mpris.MediaPlayer2.slopcone',
                      '/org/mpris/MediaPlayer2', 'org.freedesktop.DBus.Properties.Get',
                      'string:org.mpris.MediaPlayer2', f'string:{name}'])
             parts = r.stdout.split('"')
@@ -882,10 +882,10 @@ def check_identity(s, folder):
                 raise CheckFailed(f'MPRIS {name}: {(r.stdout + r.stderr).strip()}')
             return parts[1]
         entry, identity = mpris('DesktopEntry'), mpris('Identity')
-        if entry != 'cone-player' or identity != 'Cone Player':
-            raise CheckFailed(f'MPRIS DesktopEntry "{entry}", Identity "{identity}" (cone-player, Cone Player expected)')
+        if entry != 'slopcone-player' or identity != 'SlopCone Player':
+            raise CheckFailed(f'MPRIS DesktopEntry "{entry}", Identity "{identity}" (slopcone-player, SlopCone Player expected)')
         return f'{prop}; MPRIS DesktopEntry "{entry}", Identity "{identity}"'
-    return check(f'{s.tag}: window class and media controls name cone-player.desktop', body)
+    return check(f'{s.tag}: window class and media controls name slopcone-player.desktop', body)
 
 
 def check_driver_paths(s):
@@ -933,7 +933,7 @@ def session(exe, codec, tag, full, env=None):
             s = Session(exe, video, tag, env)
             s.window()
             time.sleep(4)
-        check(f'{tag}: quit', lambda: quit_cone(s, codec == 'hevc'), retry_quit)
+        check(f'{tag}: quit', lambda: quit_slopcone(s, codec == 'hevc'), retry_quit)
         check_plugins(s)
     finally:
         s.stop()
@@ -945,7 +945,7 @@ def episode_of(status):
 
 
 def quit_cleanly(s):
-    """a killed Cone makes the next start ask to restore its playlist ("closed abruptly"), and
+    """a killed SlopCone makes the next start ask to restore its playlist ("closed abruptly"), and
     that dialog would stand in front of the next checks' windows"""
     try:
         rc('quit')
@@ -960,7 +960,7 @@ def frames_drawn(s):
 
 
 def check_idle_drawing(exe, env):
-    """while a file plays with the bars hidden, and while Cone is minimized, Qt draws nothing:
+    """while a file plays with the bars hidden, and while SlopCone is minimized, Qt draws nothing:
     a hidden control bar following the time made it draw two empty frames a second, and the
     interface was drawn offscreen while minimized (redesign/PERF_AUDIT_NOTES.md)"""
     denv = dict(env, QSG_RENDER_TIMING='1')
@@ -1191,7 +1191,7 @@ def check_music_cover(exe, env):
             if not is_fullscreen(s):
                 toggle_fullscreen()
             if not is_fullscreen(s):
-                raise CheckFailed('the Fullscreen button did not put Cone in fullscreen')
+                raise CheckFailed('the Fullscreen button did not put SlopCone in fullscreen')
             results = []
             square_at('wide', 'fullscreen', results)
             rc('add ' + os.path.join(MEDIA, 'song-square.flac'))
@@ -1340,7 +1340,7 @@ def _check_restore_quit(exe, env):
                 time.sleep(0.5)
             if not asked:
                 raise CheckFailed('no "The application closed abruptly" question after a killed session')
-            # Ctrl+Q, as a user would (Cone's quit: QuitWatchdog::arm, which drops the queue's
+            # Ctrl+Q, as a user would (SlopCone's quit: QuitWatchdog::arm, which drops the queue's
             # recovery agent at once, #128); the cli's quit closes the interface another way
             t = time.time()
             xdo('windowactivate', asked[0])
@@ -1349,12 +1349,12 @@ def _check_restore_quit(exe, env):
             try:
                 s.proc.wait(20)
             except subprocess.TimeoutExpired:
-                raise CheckFailed('Cone did not end within 20 s of Ctrl+Q')
+                raise CheckFailed('SlopCone did not end within 20 s of Ctrl+Q')
             code = s.proc.returncode
             if code != 0:
-                raise CheckFailed(f'Cone ended with {code} when quit while asking to restore the playlist')
+                raise CheckFailed(f'SlopCone ended with {code} when quit while asking to restore the playlist')
             return f'quit while asking: ended normally after {time.time() - t:.1f} s'
-        check('restore: quitting while Cone asks to restore the playlist ends normally', body)
+        check('restore: quitting while SlopCone asks to restore the playlist ends normally', body)
     finally:
         s.stop()
     # quitting without an answer keeps the recovery data (STATUS #131 retest): the next start asks
@@ -1405,8 +1405,8 @@ def _check_restore_quit(exe, env):
 
 
 def check_up_next(exe, env):
-    """Up Next (Cone extra): a click on the card's "Next episode" moves on to the next episode,
-    which is still playing 5 s later (on Windows it stopped at once and Cone showed the home page,
+    """Up Next (SlopCone extra): a click on the card's "Next episode" moves on to the next episode,
+    which is still playing 5 s later (on Windows it stopped at once and SlopCone showed the home page,
     redesign/FIX_UP_NEXT_NEXT_STOP_NOTES.md); no --input-repeat, which keeps autoplay away"""
     video = os.path.join(MEDIA, 'Smoke Show', 'Smoke Show S01E01.mp4')
     s = Session(exe, video, 'upnext', env, repeat=False, subs=False)
@@ -1449,9 +1449,9 @@ def check_up_next(exe, env):
         pictures = []
 
         def card_picture(shown, episode):
-            """the card shows in Cone's first minute: the next episode's picture is made within 8 s
+            """the card shows in SlopCone's first minute: the next episode's picture is made within 8 s
             (it waited for that minute to pass, so the card had none: PC retest of #127)"""
-            folder = os.path.join(env['XDG_CACHE_HOME'], 'Cone', 'up-next')
+            folder = os.path.join(env['XDG_CACHE_HOME'], 'SlopCone', 'up-next')
             end = shown + 8
             while True:
                 made = [l for l in open(s.log, errors='replace')
@@ -1474,7 +1474,7 @@ def check_up_next(exe, env):
             if result.startswith('FAIL: '):
                 raise CheckFailed(result[6:])
             return result
-        check("upnext: the card's picture is made in Cone's first minute", picture)
+        check("upnext: the card's picture is made in SlopCone's first minute", picture)
     finally:
         s.stop()
 
@@ -1545,7 +1545,7 @@ def find_where(pred, timeout=0.0):
     """the first showing element `pred` accepts: (x, y, w, h) on the screen, or None"""
     end = time.time() + timeout
     while True:
-        for acc in _walk(cone_app()):
+        for acc in _walk(slopcone_app()):
             try:
                 if not pred(acc):
                     continue
@@ -1636,7 +1636,7 @@ def check_popup_stack(exe, env):
             return (f'resume toast {r}, update notice {u} above it, {gap} px apart, centers {dc:.0f} px apart; '
                     f'after the toast went the notice moved to {u2}')
         check(f'{tag}: the resume toast and the update notice stack without overlapping', body)
-        # a clean quit: a killed Cone makes the next start ask to restore its playlist ("closed
+        # a clean quit: a killed SlopCone makes the next start ask to restore its playlist ("closed
         # abruptly"), and that dialog would stand in front of the next checks' windows
         try:
             rc('quit')
@@ -1648,7 +1648,7 @@ def check_popup_stack(exe, env):
 
 
 def fresh_env(tag):
-    """a new, empty Cone profile (settings, media library, Up Next store) for one check"""
+    """a new, empty SlopCone profile (settings, media library, Up Next store) for one check"""
     home = os.path.join(WORK, 'home-' + tag + '-' + str(int(time.time() * 1000)))
     os.makedirs(home)
     return dict(os.environ, HOME=home, XDG_CONFIG_HOME=os.path.join(home, '.config'),
@@ -1827,33 +1827,33 @@ log(f'screen {xdo("getdisplaygeometry")}, {run(["lsb_release", "-ds"]).stdout.st
 pkg = os.path.join(WORK, 'pkg')
 os.makedirs(pkg)
 run(['tar', '-xJf', args.tarball, '-C', pkg], timeout=300)
-folder = glob.glob(os.path.join(pkg, 'Cone-*'))[0]
+folder = glob.glob(os.path.join(pkg, 'SlopCone-*'))[0]
 home = os.path.join(WORK, 'home')
 os.makedirs(home)
 env = dict(os.environ, HOME=home, XDG_CONFIG_HOME=os.path.join(home, '.config'),
            XDG_DATA_HOME=os.path.join(home, '.local/share'), XDG_CACHE_HOME=os.path.join(home, '.cache'))
-session(os.path.join(folder, 'cone'), 'h264', 'tar-h264', True, env)
-session(os.path.join(folder, 'cone'), 'hevc', 'tar-hevc', True, env)
-first_start(os.path.join(folder, 'cone'), env)
-check_up_next(os.path.join(folder, 'cone'), env)
-check_next_short(os.path.join(folder, 'cone'), env)
-check_upnext_watched(os.path.join(folder, 'cone'))
-check_track_stop(os.path.join(folder, 'cone'))
-check_popup_stack(os.path.join(folder, 'cone'), env)
-check_quit_handoff(os.path.join(folder, 'cone'))
-check_idle_drawing(os.path.join(folder, 'cone'), env)
-check_cast_discovery(os.path.join(folder, 'cone'), env)
-check_music_cover(os.path.join(folder, 'cone'), env)
-check_recent_thumbnails(os.path.join(folder, 'cone'), WORK)
-check_restore_quit(os.path.join(folder, 'cone'), env)
+session(os.path.join(folder, 'slopcone'), 'h264', 'tar-h264', True, env)
+session(os.path.join(folder, 'slopcone'), 'hevc', 'tar-hevc', True, env)
+first_start(os.path.join(folder, 'slopcone'), env)
+check_up_next(os.path.join(folder, 'slopcone'), env)
+check_next_short(os.path.join(folder, 'slopcone'), env)
+check_upnext_watched(os.path.join(folder, 'slopcone'))
+check_track_stop(os.path.join(folder, 'slopcone'))
+check_popup_stack(os.path.join(folder, 'slopcone'), env)
+check_quit_handoff(os.path.join(folder, 'slopcone'))
+check_idle_drawing(os.path.join(folder, 'slopcone'), env)
+check_cast_discovery(os.path.join(folder, 'slopcone'), env)
+check_music_cover(os.path.join(folder, 'slopcone'), env)
+check_recent_thumbnails(os.path.join(folder, 'slopcone'), WORK)
+check_restore_quit(os.path.join(folder, 'slopcone'), env)
 
 
 def settings_in_home():
-    have = os.path.isfile(os.path.join(home, '.config/Cone/vlc-qt-interface.conf'))
+    have = os.path.isfile(os.path.join(home, '.config/SlopCone/vlc-qt-interface.conf'))
     if not have:
-        raise CheckFailed('no ~/.config/Cone/vlc-qt-interface.conf after the session')
-    return '~/.config/Cone/vlc-qt-interface.conf written'
-check('tarball: settings in ~/.config/Cone', settings_in_home)
+        raise CheckFailed('no ~/.config/SlopCone/vlc-qt-interface.conf after the session')
+    return '~/.config/SlopCone/vlc-qt-interface.conf written'
+check('tarball: settings in ~/.config/SlopCone', settings_in_home)
 
 def validate(desktop):
     # errors fail; hints (VLC's older MIME type names) are only logged
@@ -1886,39 +1886,39 @@ def install():
     log(r.stdout + r.stderr)
     if r.returncode:
         raise CheckFailed(f'install.sh exited with {r.returncode}: {r.stderr.strip()}')
-    must = [os.path.join(idata, 'cone-player/cone'), os.path.join(ihome, '.local/bin/cone-player'),
-            os.path.join(idata, 'applications/cone-player.desktop')]
-    must += [os.path.join(idata, f'icons/hicolor/{n}x{n}/apps/cone-player.png') for n in (16, 24, 32, 48, 64, 128, 256)]
+    must = [os.path.join(idata, 'slopcone-player/slopcone'), os.path.join(ihome, '.local/bin/slopcone-player'),
+            os.path.join(idata, 'applications/slopcone-player.desktop')]
+    must += [os.path.join(idata, f'icons/hicolor/{n}x{n}/apps/slopcone-player.png') for n in (16, 24, 32, 48, 64, 128, 256)]
     missing = [m for m in must if not os.path.exists(m)]
     if missing:
         raise CheckFailed('missing: ' + ', '.join(os.path.relpath(m, ihome) for m in missing))
-    validate(os.path.join(idata, 'applications/cone-player.desktop'))
-    exec_line(os.path.join(idata, 'applications/cone-player.desktop'))
+    validate(os.path.join(idata, 'applications/slopcone-player.desktop'))
+    exec_line(os.path.join(idata, 'applications/slopcone-player.desktop'))
     # "Open with": the menu entry is listed for video, audio and subtitle types ...
     with open(os.path.join(idata, 'applications/mimeinfo.cache')) as f:
         cache = f.read()
     for t in ('video/mp4', 'video/x-matroska', 'audio/mpeg', 'application/x-subrip'):
-        if not any(l.startswith(t + '=') and 'cone-player.desktop' in l for l in cache.splitlines()):
-            raise CheckFailed(f'cone-player.desktop is not offered for {t} (mimeinfo.cache)')
+        if not any(l.startswith(t + '=') and 'slopcone-player.desktop' in l for l in cache.splitlines()):
+            raise CheckFailed(f'slopcone-player.desktop is not offered for {t} (mimeinfo.cache)')
     # ... and never made the default
     apps = os.path.join(ihome, '.config/mimeapps.list')
-    if os.path.exists(apps) and 'cone-player' in open(apps).read():
+    if os.path.exists(apps) and 'slopcone-player' in open(apps).read():
         raise CheckFailed('install.sh wrote a default application (mimeapps.list)')
     return 'program, command, menu entry (valid), icons 16-256 px; offered for video/mp4, audio/mpeg, application/x-subrip; no default set'
 installed = check('tarball: install.sh for the current user', install)
 
 if installed:
-    session(os.path.join(ihome, '.local/bin/cone-player'), 'h264', 'installed-h264', False, dict(env, HOME=ihome))
+    session(os.path.join(ihome, '.local/bin/slopcone-player'), 'h264', 'installed-h264', False, dict(env, HOME=ihome))
 
     def uninstall():
-        r = run(['sh', os.path.join(idata, 'cone-player/uninstall.sh')], env=ienv, timeout=120)
+        r = run(['sh', os.path.join(idata, 'slopcone-player/uninstall.sh')], env=ienv, timeout=120)
         log(r.stdout + r.stderr)
         if r.returncode:
             raise CheckFailed(f'uninstall.sh exited with {r.returncode}')
-        left = [f for f in all_files(ihome) if 'cone-player' in f]
+        left = [f for f in all_files(ihome) if 'slopcone-player' in f]
         if left:
             raise CheckFailed('left behind: ' + ', '.join(left))
-        return 'nothing named cone-player left in the home folder'
+        return 'nothing named slopcone-player left in the home folder'
     check('tarball: uninstall.sh', uninstall)
 
 # 3. the .deb, next to Ubuntu's VLC
@@ -1928,38 +1928,38 @@ def deb_install():
     log(r.stdout[-3000:] + r.stderr[-2000:])
     if r.returncode:
         raise CheckFailed(f'apt-get install exited with {r.returncode}: {r.stderr.strip()[-300:]}')
-    for p in ('/opt/cone-player/cone', '/usr/bin/cone-player', '/usr/share/applications/cone-player.desktop',
-              '/usr/share/icons/hicolor/256x256/apps/cone-player.png'):
+    for p in ('/opt/slopcone-player/slopcone', '/usr/bin/slopcone-player', '/usr/share/applications/slopcone-player.desktop',
+              '/usr/share/icons/hicolor/256x256/apps/slopcone-player.png'):
         if not os.path.exists(p):
             raise CheckFailed(f'{p} missing')
     vlc_after = run(['dpkg-query', '-W', '-f=${Version}', 'vlc-bin']).stdout.strip()
     if vlc_before != vlc_after or not os.path.exists('/usr/bin/vlc'):
         raise CheckFailed(f'VLC changed: vlc-bin {vlc_before} -> {vlc_after}')
-    validate('/usr/share/applications/cone-player.desktop')
-    exec_line('/usr/share/applications/cone-player.desktop')
-    return f'installed into /opt/cone-player with /usr/bin/cone-player; VLC {vlc_before} untouched'
+    validate('/usr/share/applications/slopcone-player.desktop')
+    exec_line('/usr/share/applications/slopcone-player.desktop')
+    return f'installed into /opt/slopcone-player with /usr/bin/slopcone-player; VLC {vlc_before} untouched'
 if not args.skip_deb and check('deb: install next to VLC', deb_install):
-    session('/usr/bin/cone-player', 'h264', 'deb-h264', False, env)
+    session('/usr/bin/slopcone-player', 'h264', 'deb-h264', False, env)
 
     def deb_remove():
-        r = run(['sudo', 'apt-get', 'remove', '-y', '-q', 'cone-player'], timeout=300)
+        r = run(['sudo', 'apt-get', 'remove', '-y', '-q', 'slopcone-player'], timeout=300)
         log(r.stdout[-2000:] + r.stderr[-1000:])
         if r.returncode:
             raise CheckFailed(f'apt-get remove exited with {r.returncode}')
-        left = [p for p in ('/opt/cone-player', '/usr/bin/cone-player', '/usr/share/applications/cone-player.desktop')
-                if os.path.exists(p)] + glob.glob('/usr/share/icons/hicolor/*/apps/cone-player.png')
+        left = [p for p in ('/opt/slopcone-player', '/usr/bin/slopcone-player', '/usr/share/applications/slopcone-player.desktop')
+                if os.path.exists(p)] + glob.glob('/usr/share/icons/hicolor/*/apps/slopcone-player.png')
         if left:
             raise CheckFailed('left behind: ' + ', '.join(left))
         if not os.path.exists('/usr/bin/vlc'):
             raise CheckFailed('/usr/bin/vlc is gone')
-        return 'removed; /opt/cone-player and its files gone, VLC still installed'
+        return 'removed; /opt/slopcone-player and its files gone, VLC still installed'
     check('deb: remove', deb_remove)
 
 def no_start_quit():
-    """no Cone of this run was told to quit before its Qt interface started (the cli's stdin quit,
-    build-linux #152 and #153: a quit there ends Cone at its start, at random)"""
+    """no SlopCone of this run was told to quit before its Qt interface started (the cli's stdin quit,
+    build-linux #152 and #153: a quit there ends SlopCone at its start, at random)"""
     early = []
-    for path in sorted(glob.glob(os.path.join(OUT, 'cone-*.log'))):
+    for path in sorted(glob.glob(os.path.join(OUT, 'slopcone-*.log'))):
         for line in open(path, errors='replace'):
             if 'using interface module "qt"' in line:
                 break
@@ -1967,15 +1967,15 @@ def no_start_quit():
                 early.append(os.path.basename(path))
                 break
     if early:
-        raise CheckFailed(f'{len(early)} Cone(s) told to quit before their interface started: {", ".join(early[:5])}')
-    return f'{len(glob.glob(os.path.join(OUT, "cone-*.log")))} Cone logs, none quit at the start'
-check('no Cone of this run is quit before its interface starts', no_start_quit)
+        raise CheckFailed(f'{len(early)} SlopCone(s) told to quit before their interface started: {", ".join(early[:5])}')
+    return f'{len(glob.glob(os.path.join(OUT, "cone-*.log")))} SlopCone logs, none quit at the start'
+check('no SlopCone of this run is quit before its interface starts', no_start_quit)
 
 # ------------------------------------------------------------------ summary
 fails = [r for r in RESULTS if r[1] == 'fail']
 warns = [r for r in RESULTS if r[1] == 'warning']
 with open(os.path.join(OUT, 'summary.md'), 'w') as f:
-    f.write('## Cone Linux smoke checks\n\n| Check | Result | Detail |\n|---|---|---|\n')
+    f.write('## SlopCone Linux smoke checks\n\n| Check | Result | Detail |\n|---|---|---|\n')
     for name, status, detail in RESULTS:
         icon = {'pass': 'pass', 'fail': '**FAIL**', 'warning': 'warning'}[status]
         f.write(f'| {name} | {icon} | {detail.replace("|", "/")} |\n')
@@ -1985,9 +1985,9 @@ if summary:
     with open(summary, 'a') as f, open(os.path.join(OUT, 'summary.md')) as s:
         f.write(s.read())
 for name, _, detail in fails:
-    print(f'::error title=Cone Linux smoke checks::{name}: {detail}')
+    print(f'::error title=SlopCone Linux smoke checks::{name}: {detail}')
 for name, _, detail in warns:
-    print(f'::warning title=Cone Linux smoke checks::{name}: {detail}')
+    print(f'::warning title=SlopCone Linux smoke checks::{name}: {detail}')
 log(f'{len(fails)} check(s) failed' if fails else 'all checks passed')
 shutil.rmtree(WORK, ignore_errors=True)
 sys.exit(1 if fails else 0)

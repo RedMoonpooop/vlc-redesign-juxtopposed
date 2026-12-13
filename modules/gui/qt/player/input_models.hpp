@@ -57,7 +57,7 @@ public:
     enum Roles {
         ExternalRole = Qt::UserRole + 1,
         ExternalUriRole,
-        // redesign (Cone extra, Up Next): the language tag the file gives the track, empty when none
+        // redesign (SlopCone extra, Up Next): the language tag the file gives the track, empty when none
         LanguageRole,
         // VLC's own name of the track (the display text of an external track is its file name)
         TitleRole

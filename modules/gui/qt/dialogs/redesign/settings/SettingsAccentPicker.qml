@@ -20,7 +20,7 @@
 // 32x32 cells 4 px apart, each a 20x20 square swatch (radius 1); the chosen cell has the
 // BG/Accent Bright fill). Decision 15 colors, in her order. A click recolors the whole
 // interface at once (MainCtx.accentColor, kept in "qt-accent-color").
-// Cone extra (redesign/CUSTOM_ACCENT_NOTES.md): a tenth cell, "Custom", of the same size after
+// SlopCone extra (redesign/CUSTOM_ACCENT_NOTES.md): a tenth cell, "Custom", of the same size after
 // them (the strip grows by one cell and gap, 356 wide); its swatch is the custom color (the last
 // one typed while a preset is chosen, at 70 % like them) or a rainbow square until there is one, and it
 // opens the hex editor (RdAccentEditor) under it.
@@ -168,7 +168,7 @@ Rectangle {
             }
         }
 
-        // Cone extra: the custom color
+        // SlopCone extra: the custom color
         T.AbstractButton {
             id: customCell
 

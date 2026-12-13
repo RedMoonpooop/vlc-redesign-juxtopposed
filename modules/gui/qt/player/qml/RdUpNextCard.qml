@@ -15,7 +15,7 @@
  * along with this program; if not, write to the Free Software
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston MA 02110-1301, USA.
  *****************************************************************************/
-// Cone extra (Decision 71, redesign/UP_NEXT_PLAN.md 7): the Up Next card near the end of an
+// SlopCone extra (Decision 71, redesign/UP_NEXT_PLAN.md 7): the Up Next card near the end of an
 // episode. Variant A (Q8): 400 wide (the side panel width), radius 14, opaque BG/A3, 12 px
 // padding, the 160x90 thumbnail left, the text right, Next episode + Cancel under them (the
 // countdown fills the Next episode button). In a narrow video area (`compact`) it takes Variant C's

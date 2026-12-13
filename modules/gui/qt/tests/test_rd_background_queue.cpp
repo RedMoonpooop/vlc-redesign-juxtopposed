@@ -16,7 +16,7 @@
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston MA 02110-1301, USA.
  *****************************************************************************/
 
-// Cone's background queue (redesign/STORAGE_CLEANUP_NOTES.md): one job at a time. QtCore only.
+// SlopCone's background queue (redesign/STORAGE_CLEANUP_NOTES.md): one job at a time. QtCore only.
 
 #ifdef HAVE_CONFIG_H
 # include "config.h"

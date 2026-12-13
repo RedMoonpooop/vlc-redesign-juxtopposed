@@ -1,6 +1,6 @@
 name: unit-tests
 
-# Cone's QtCore-only unit tests (.github/scripts/unit-tests.sh): the storage cleanup rules, the
+# SlopCone's QtCore-only unit tests (.github/scripts/unit-tests.sh): the storage cleanup rules, the
 # background queue, the episode parser, the show tracks, the credits point and audio, the
 # on-screen message parser, also with ASan and UBSan; and the YT-DL format choice and the quoting of
 # yt-dlp's arguments on Windows (C, .github/scripts/ytdl-tests.sh). A few minutes on a plain runner, no VLC build.

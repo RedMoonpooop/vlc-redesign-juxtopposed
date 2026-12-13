@@ -1,0 +1,5 @@
+#!/bin/sh
+# SlopCone Player in its Flatpak (extras/package/flatpak): VLC's program with SlopCone's interface.
+# Flathub updates the app, so SlopCone's own update check is off here (Settings > General keeps the
+# switch, which the Flatpak ignores)
+exec /app/bin/vlc --no-qt-slopcone-update-check "$@"

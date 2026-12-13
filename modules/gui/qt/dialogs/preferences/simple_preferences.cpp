@@ -229,7 +229,7 @@ private:
  * The List of categories
  *********************************************************************/
 #ifdef VLC_BRAND_PUBLIC
-/* the Cone Settings icon for a VLC tab picture (":/prefsmenu/spref_audio.png" -> ":/rd/audio.svg"),
+/* the SlopCone Settings icon for a VLC tab picture (":/prefsmenu/spref_audio.png" -> ":/rd/audio.svg"),
  * drawn in the accent color; a null pixmap when the icon or the SVG plugin is missing */
 static QPixmap accentIcon( const QString &vlcIcon, const QColor &accent, int height, qreal dpr )
 {
@@ -289,7 +289,7 @@ SPrefsCatList::SPrefsCatList( qt_intf_t *_p_intf, QWidget *_parent ) :
     auto addCategory = [&]( QString label, QString ltooltip, QString icon, int numb) {
         QToolButton * button = new QToolButton( this );
 #ifdef VLC_BRAND_PUBLIC
-        /* redesign (Decision 70): Cone's own category icons (the ones of its Settings) in the
+        /* redesign (Decision 70): SlopCone's own category icons (the ones of its Settings) in the
          * accent color in place of VLC's cone pictures */
         QPixmap scaled = accentIcon( icon, accent, ICON_HEIGHT, dpr );
         if( scaled.isNull() )
@@ -788,7 +788,7 @@ SPrefsPanel::SPrefsPanel( qt_intf_t *_p_intf, QWidget *_parent,
 //            ui.defaultLabel->setFont( italicFont );
             ui.skinsLabel->setText(
 #ifdef VLC_BRAND_PUBLIC
-                    qtr( "This is Cone's skinnable interface. You can download other skins at" )
+                    qtr( "This is SlopCone's skinnable interface. You can download other skins at" )
 #else
                     qtr( "This is VLC's skinnable interface. You can download other skins at" )
 #endif
@@ -854,11 +854,11 @@ SPrefsPanel::SPrefsPanel( qt_intf_t *_p_intf, QWidget *_parent,
 #ifdef VLC_BRAND_PUBLIC
             /* brand layer: the .ui tooltips name VLC */
             {
-                const QString skinTip = qtr( "Cone will use custom skin." );
-                const QString modernTip = qtr( "Cone will use a modern layout with\n"
+                const QString skinTip = qtr( "SlopCone will use custom skin." );
+                const QString modernTip = qtr( "SlopCone will use a modern layout with\n"
                                                "no menubar or pinned controls but\n"
                                                "with client-side decoration." );
-                const QString classicTip = qtr( "Cone will use a classic layout with\n"
+                const QString classicTip = qtr( "SlopCone will use a classic layout with\n"
                                                 "a menubar and pinned controls but\n"
                                                 "with no client-side decoration." );
                 ui.skins->setToolTip( skinTip );
@@ -868,7 +868,7 @@ SPrefsPanel::SPrefsPanel( qt_intf_t *_p_intf, QWidget *_parent,
                 ui.classicButton->setToolTip( classicTip );
                 ui.classicImage->setToolTip( classicTip );
 
-                /* Decision 70: the layout previews show Cone, not VLC's cone and name */
+                /* Decision 70: the layout previews show SlopCone, not VLC's cone and name */
                 ui.modernImage->setIcon( QIcon( QStringLiteral( ":/brand/prefs-sample-modern.png" ) ) );
                 ui.classicImage->setIcon( QIcon( QStringLiteral( ":/brand/prefs-sample-classic.png" ) ) );
             }

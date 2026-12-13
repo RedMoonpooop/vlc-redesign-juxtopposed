@@ -43,9 +43,9 @@ struct intf_sys_t
 };
 
 /* Must be same as in src/win32/specific.c */
-/* redesign (brand layer, public profile): Cone's own single-instance identity */
+/* redesign (brand layer, public profile): SlopCone's own single-instance identity */
 #ifdef VLC_BRAND_PUBLIC
-# define IPC_NAME L"Cone ipc " TEXT(VERSION)
+# define IPC_NAME L"SlopCone ipc " TEXT(VERSION)
 #else
 # define IPC_NAME L"VLC ipc " TEXT(VERSION)
 #endif

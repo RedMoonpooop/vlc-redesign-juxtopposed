@@ -16,7 +16,7 @@
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston MA 02110-1301, USA.
  *****************************************************************************/
 
-// Cone extra (Up Next, UP_NEXT_CREDITS_SCAN_NOTES.md section 3): the credits music matched
+// SlopCone extra (Up Next, UP_NEXT_CREDITS_SCAN_NOTES.md section 3): the credits music matched
 // across episodes, on generated audio. Each episode ending has its own sound (random notes and
 // noise) and then the show's credits melody; the match must find where the melody starts in
 // each, the quick check must find the kept melody in a 2-minute window, and unrelated music or

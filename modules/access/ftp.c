@@ -49,11 +49,11 @@
 #include <vlc_keystore.h>
 #include <vlc_strings.h>
 
-/* redesign (brand layer, public profile): the connection errors name Cone, not VLC; the vlc
+/* redesign (brand layer, public profile): the connection errors name SlopCone, not VLC; the vlc
  * profile compiles VLC's texts as before (redesign/CONE_RELEASE_NOTES.md "Dialog texts") */
 #ifdef VLC_BRAND_PUBLIC
-# define BRAND_TEXT_CONNECT_FAILED _("Cone could not connect with the given server.")
-# define BRAND_TEXT_CONNECT_REJECTED _("Cone's connection to the given server was rejected.")
+# define BRAND_TEXT_CONNECT_FAILED _("SlopCone could not connect with the given server.")
+# define BRAND_TEXT_CONNECT_REJECTED _("SlopCone's connection to the given server was rejected.")
 #else
 # define BRAND_TEXT_CONNECT_FAILED _("VLC could not connect with the given server.")
 # define BRAND_TEXT_CONNECT_REJECTED _("VLC's connection to the given server was rejected.")

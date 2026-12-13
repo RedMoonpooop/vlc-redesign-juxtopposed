@@ -49,7 +49,7 @@ int main()
     check(modeFromOption(1, ModeOff) == ModeOn, "saved On (1) is Play the next episode");
     check(modeFromOption(2, ModeOff) == ModeOn, "the old Always (2) is Play the next episode");
     check(modeFromOption(3, ModeOff) == ModeClick, "3 is Show Up Next, I'll click");
-    check(modeFromOption(4, ModeOn) == ModeOn, "an unknown value is the build's default (Cone)");
+    check(modeFromOption(4, ModeOn) == ModeOn, "an unknown value is the build's default (SlopCone)");
     check(modeFromOption(-1, ModeOff) == ModeOff, "an unknown value is the build's default (vlc)");
     check(modeFromOption(1LL << 40, ModeOn) == ModeOn, "a huge value is the default");
 

@@ -54,7 +54,7 @@ R rdSend(id object, const char* selector, Args... args)
 // their layers for an unflipped NSView (samplebufferdisplay: y = height - y - h) and paint
 // nothing outside the picture; Qt's own view (QNSView) is flipped and has no background, so on a
 // real Mac the picture could sit at the wrong height and the letterbox bands, where only the
-// transparent interface window lies above, showed whatever was behind Cone. This plain NSView
+// transparent interface window lies above, showed whatever was behind SlopCone. This plain NSView
 // is unflipped, opaque black (as the video area of VLC.app) and follows the video window's size.
 // Returns the view, owned by its superview, or nullptr
 id rdMakeVideoView(id superview, double width, double height)

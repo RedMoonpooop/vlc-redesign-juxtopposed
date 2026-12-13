@@ -59,7 +59,7 @@ SettingsPage {
     readonly property bool _installPending: !!_selected && !!_installRequested[_selectedKey]
     // VLC's installer has no installer for these kinds (addons_manager: EINVAL): Add would do
     // nothing and stay usable
-    // Cone has no skins interface (Decision 63): a skin add-on would install for nothing
+    // SlopCone has no skins interface (Decision 63): a skin add-on would install for nothing
     readonly property bool _unsupportedType: !!_selected
                                              && ([ServicesDiscoveryModel.TYPE_UNKNOWN, ServicesDiscoveryModel.TYPE_PLUGIN,
                                                   ServicesDiscoveryModel.TYPE_OTHER].map(Number).indexOf(Number(_selected.type)) >= 0

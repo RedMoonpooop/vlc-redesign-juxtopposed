@@ -1,6 +1,6 @@
-# Cone Player screenshots for Flathub
+# SlopCone Player screenshots for Flathub
 
-Used by `../io.github.StickyGonzales.ConePlayer.metainfo.xml` (Flathub and app stores show them). Real captures of Cone Player for Linux (1.1.2 beta 2) at 150 % scaling, playing a generated clip (a computer-drawn mountain sunset and a made-up subtitle line): no copyrighted media, no personal files.
+Used by `../io.github.StickyGonzales.SlopConePlayer.metainfo.xml` (Flathub and app stores show them). Real captures of SlopCone Player for Linux (1.1.2 beta 2) at 150 % scaling, playing a generated clip (a computer-drawn mountain sunset and a made-up subtitle line): no copyrighted media, no personal files.
 
 | File | Shows |
 |---|---|

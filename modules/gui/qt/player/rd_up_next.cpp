@@ -124,7 +124,7 @@ QString episodeMrl(const QString& path)
     return mrl;
 }
 
-// the audio and subtitle track per show (SHOW_TRACKS_NOTES.md): Cone only
+// the audio and subtitle track per show (SHOW_TRACKS_NOTES.md): SlopCone only
 #ifdef VLC_BRAND_PUBLIC
 constexpr bool kTrackMemory = true;
 #else
@@ -636,7 +636,7 @@ void RdUpNext::startDetection()
     emit stateChanged();
     emit nextChanged();
 
-    // autoplay off: the show is still detected for its tracks (Cone only)
+    // autoplay off: the show is still detected for its tracks (SlopCone only)
     if ((m_mode == ModeOff && !kTrackMemory) || m_path.isEmpty())
     {
         // nothing runs while Up Next is off: a scan in progress stops, the queue goes
@@ -935,7 +935,7 @@ QString RdUpNext::guardReason() const
     return {};
 }
 
-// only a queue Cone made is ever filled: nothing the user added after the episode playing
+// only a queue SlopCone made is ever filled: nothing the user added after the episode playing
 bool RdUpNext::queueIsCones() const
 {
     if (m_userQueue)
@@ -948,7 +948,7 @@ bool RdUpNext::queueIsCones() const
     const size_t count = vlc_playlist_Count(playlist);
     for (size_t i = size_t(current) + 1; i < count; ++i)
     {
-        // Cone's items only (the waiting one, or one queued before and gone back to with Previous)
+        // SlopCone's items only (the waiting one, or one queued before and gone back to with Previous)
         if (!isOwn(vlc_playlist_item_GetMedia(vlc_playlist_Get(playlist, i))))
             return false;
     }
@@ -1374,7 +1374,7 @@ void RdUpNext::playPrevious()
         return;
     }
     msg_Dbg(m_intf, "up next: Previous, opening the episode before");
-    // a fresh open of that episode: the queue is Cone's again, and the episode left comes back
+    // a fresh open of that episode: the queue is SlopCone's again, and the episode left comes back
     // as its autoplay item
     setCard(false, CardNext);
     // the show detected for the episode left is dropped first: until the player switches, the
@@ -1730,7 +1730,7 @@ void RdUpNext::queueNext(bool startPaused)
             free(uri);
         }
     }
-    // Previous inside an autoplay run: the episode Cone queued before is still next, it is taken
+    // Previous inside an autoplay run: the episode SlopCone queued before is still next, it is taken
     // again instead of a second row (not one queued paused for "Still watching?")
     const OwnItem* own = after ? ownItem(after.get()) : nullptr;
     if (!startPaused && own && !own->paused && afterUri == mrl8)
@@ -1833,7 +1833,7 @@ bool RdUpNext::queuedPresent() const
 
 // a queue change while the player still has to switch to the episode Next episode chose makes
 // VLC's playlist hand the player another next media (vlc_playlist_UpdateNextMedia), which can
-// replace the chosen one: the player then stopped, and Cone went to the home page, whose start
+// replace the chosen one: the player then stopped, and SlopCone went to the home page, whose start
 // stops playback (seen on Windows, where the episode left behind takes longer to stop)
 bool RdUpNext::switchGuarded() const
 {
@@ -1945,7 +1945,7 @@ void RdUpNext::onItemsMovedOrReset()
         return;
     }
     pruneOwnItems();
-    // a move, a sort, a shuffle, or the queue Cone found when it started with several items
+    // a move, a sort, a shuffle, or the queue SlopCone found when it started with several items
     if (m_playlist->count() > 1)
         m_userQueue = true;
     evaluate();
@@ -2054,7 +2054,7 @@ void RdUpNext::requestThumbnail()
     }
 
     // a job of the background queue: one at a time with the others; it holds its slot until the
-    // picture is made. Light (one frame decoded at low resolution): the card can show in Cone's
+    // picture is made. Light (one frame decoded at low resolution): the card can show in SlopCone's
     // first minute (a short episode, a file opened near its end), and a heavy job would wait for
     // that minute to pass, leaving the card without its picture (PC retest of #127)
     RdBackgroundQueue* queue = RdBackgroundQueue::instance();

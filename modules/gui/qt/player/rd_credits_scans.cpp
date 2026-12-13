@@ -367,7 +367,7 @@ void RdCreditsScans::startNext()
     m_running = true;
 
     // a job of the background queue: one at a time with the others, low priority, paused while
-    // the user seeks or a more urgent job runs, not in Cone's first minute
+    // the user seeks or a more urgent job runs, not in SlopCone's first minute
     QPointer<RdCreditsScans> self(this);
     const int generation = m_generation;
     vlc_object_t* parent = m_parent;

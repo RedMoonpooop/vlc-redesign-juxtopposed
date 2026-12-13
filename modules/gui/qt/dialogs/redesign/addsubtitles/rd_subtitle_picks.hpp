@@ -67,7 +67,7 @@ QString withoutCopyNumber(const QString& text, QString* number);
 // would remain
 QString withoutLastWord(const QString& base, qsizetype wordStart, const QString& fallback);
 
-// the name of an OpenSubtitles download Cone saved before 1.5.0 ("67399-Sintel (2010).eng.srt",
+// the name of an OpenSubtitles download SlopCone saved before 1.5.0 ("67399-Sintel (2010).eng.srt",
 // the OpenSubtitles file id first, at least four digits) without that id; other names as they are
 QString withoutDownloadId(const QString& fileName);
 

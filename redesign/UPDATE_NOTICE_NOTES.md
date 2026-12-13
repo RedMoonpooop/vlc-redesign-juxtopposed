@@ -44,7 +44,7 @@ So Cone 1.0.x **checks nothing and shows nothing** about updates. VLC's checker 
 - Nothing is downloaded or installed.
 
 **Settings > General > Startup**
-- **Check for updates** (`qt-cone-update-check`, on by default).
+- **Check for updates** (`qt-slopcone-update-check`, on by default).
 - **Check now** row with a "Check Now" button. It asks at once, whatever the switch and the day, and says under the button:
   - "Checking…"
   - "Cone Player X.Y.Z is the latest version."
@@ -96,7 +96,7 @@ Setup:
 | Check Now, v1.0.2, after Download the same day | "Cone Player 1.0.2 is available." and the notice opens again |
 | Fullscreen with the notice shown, Escape | fullscreen ends, the notice stays |
 | Quit (Ctrl+Q) while the request hangs (twice) | 0.16 s, the same as without a request (0.16 s) |
-| Switch off (`--no-qt-cone-update-check`), next day | no request, no notice |
+| Switch off (`--no-qt-slopcone-update-check`), next day | no request, no notice |
 | First run (`--qt-privacy-ask`, onboarding) | no request |
 | Settings > General | "Check for updates" (ON) and "Check now"; VLC's "Check for updates automatically" row stays hidden |
 

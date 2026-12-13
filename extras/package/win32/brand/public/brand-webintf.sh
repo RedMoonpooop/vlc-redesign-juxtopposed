@@ -3,7 +3,7 @@
 # names and shows the app instead of VLC (redesign/BUILD_NOTES.md "Beta branding audit").
 # Rewrites the packaged copy of share/lua/http in place; the sources stay VLC's, so the vlc
 # profile is unchanged. The page titles become new English texts (their VLC wording is
-# translated through the web interface's gettext; the Cone wording has no translation yet).
+# translated through the web interface's gettext; the SlopCone wording has no translation yet).
 # usage: brand-webintf.sh <packaged lua/http folder> <product name> <brand pixmaps folder> <ico> <short name>
 # (the full name where VLC writes "VLC media player", the short one in sentences, RENAME_CONE_PLAYER.md R1)
 set -e

@@ -65,7 +65,7 @@ const QSet<QString>& curatedOptions()
 {
     static const QSet<QString> names {
         // General
-        "interact", "qt-updates-notif", "qt-cone-update-check", "file-logging", "logfile", "log-verbose",
+        "interact", "qt-updates-notif", "qt-slopcone-update-check", "file-logging", "logfile", "log-verbose",
         "qt-error-dialogs", "logmode", "stats", "syslog", "syslog-debug", "syslog-ident",
         "syslog-facility", "qt-verbose", "qt-accent-color", "extra-options",
         // Interface
@@ -86,7 +86,7 @@ const QSet<QString>& curatedOptions()
         "audio-track", "sub-track", "loop", "repeat", "random", "play-and-stop", "play-and-exit",
         "play-and-pause", "input-fast-seek", "qt-seek-thumbnails", "dvd", "avi-index", "mkv-preload-local-dir",
         "input-timeshift-path", "input-timeshift-granularity",
-        // Playback > Episodes (Cone extra, UP_NEXT_PLAN.md 5.1)
+        // Playback > Episodes (SlopCone extra, UP_NEXT_PLAN.md 5.1)
         "qt-autoplay-next", "qt-autoplay-countdown", "qt-autoplay-credits-lead",
         "qt-autoplay-still-watching",
         // Video
@@ -646,7 +646,7 @@ bool SettingsCatalog::clearHistory()
 
 bool SettingsCatalog::languageSupported() const
 {
-    // Windows: VLC's registry key; Linux and the other Unix systems: Cone's interface settings,
+    // Windows: VLC's registry key; Linux and the other Unix systems: SlopCone's interface settings,
     // applied at the next start (qt.cpp, LANGUAGE for gettext); macOS keeps the system language
 #ifdef __APPLE__
     return false;

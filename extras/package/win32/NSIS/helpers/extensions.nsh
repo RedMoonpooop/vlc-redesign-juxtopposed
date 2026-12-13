@@ -68,8 +68,8 @@ Function RegisterSkinExtension
 FunctionEnd
 
 !if "${PRODUCT_PROGID}" != "VLC"
-;; redesign: brand layer, the type's default value an older Cone build took over (0.1 betas set
-;; HKCR\.<ext> to Cone.<ext> and kept the previous handler in Cone.backup), in the HKLM or HKCU
+;; redesign: brand layer, the type's default value an older SlopCone build took over (0.1 betas set
+;; HKCR\.<ext> to SlopCone.<ext> and kept the previous handler in SlopCone.backup), in the HKLM or HKCU
 ;; class key it landed in: given back while that handler's ProgID still exists, else only the
 ;; value goes; the key always stays. Uses $1 and $2
 !macro ConeUnRestoreDefault ROOT
@@ -100,7 +100,7 @@ FunctionEnd
 Function un.RegisterExtension
 !if "${PRODUCT_PROGID}" != "VLC"
   ; redesign: brand layer, the keys and values this installer added are in its record
-  ; (un.ConeRegRemove, registry.nsh); here only the values older Cone installers left without a
+  ; (un.ConeRegRemove, registry.nsh); here only the values older SlopCone installers left without a
   ; record, and never a key
   Push $1
   Push $2

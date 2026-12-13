@@ -336,7 +336,7 @@ Item {
                         iconName: "previous"
                         description: qsTr("Previous")
                         onClicked: {
-                            // Cone: the episode before when the queue holds nothing before (RdUpNext)
+                            // SlopCone: the episode before when the queue holds nothing before (RdUpNext)
                             if (MainPlaylistController.hasPrev)
                                 MainPlaylistController.prev()
                             else
@@ -364,7 +364,7 @@ Item {
                     }
                 }
 
-                // Cone extra (Decision 71, UP_NEXT_PLAN.md matrix row 85): the compact Up Next
+                // SlopCone extra (Decision 71, UP_NEXT_PLAN.md matrix row 85): the compact Up Next
                 // strip on the picture's foot, over the hover controls: the next episode, Play
                 // now, close (= Cancel) and the 2 px countdown line
                 Rectangle {

@@ -16,7 +16,7 @@
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston MA 02110-1301, USA.
  *****************************************************************************/
 
-// redesign: where Cone's notices at the bottom of the window go (redesign/POPUP_STACK_NOTES.md).
+// redesign: where SlopCone's notices at the bottom of the window go (redesign/POPUP_STACK_NOTES.md).
 // The resume toast (Figma "continue"), the profile notice and the update notice share one place:
 // centered over the video area, Figma's 24 px above the control bar (24 px above the window's
 // bottom in Hide UI and in the library). When more than one shows they stack upwards in a fixed

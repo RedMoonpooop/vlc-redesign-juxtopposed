@@ -698,7 +698,7 @@ void MainCtx::sendVLCHotkey(int vlcHotkey)
     /* redesign (redesign/FIX_CTRLQ_QUIT_NOTES.md): the quit key (Ctrl+Q) quits like the
      * window's close button. While the player prefers hotkeys, its keys reach
      * VLC's hotkeys before Qt's shortcuts, and the hotkeys module's quit called libvlc_Quit()
-     * directly: no saved state and no quit watchdog, so a quit that stalled left Cone running
+     * directly: no saved state and no quit watchdog, so a quit that stalled left SlopCone running
      * with its window (ended by hand after about 40 s, PC tests 2026-11-08 and 2026-11-11) */
     if (isActionKey(VLC_OBJECT(p_intf), "key-quit", vlcHotkey))
     {
@@ -1146,7 +1146,7 @@ void MainCtx::requestQuit(const char* source)
             }
         });
         // redesign: the window is already hidden here, so a stop that never reports STOPPED left
-        // Cone running without a window (PC session: after a sidebar slider drag and key
+        // SlopCone running without a window (PC session: after a sidebar slider drag and key
         // actions, 8 of 8 closes). Quit anyway once a stop has had its time; quitting twice is
         // harmless (DialogsProvider::quit)
         QTimer::singleShot(kCloseStopTimeoutMs, this, [this]() { emit askToQuit(); });
@@ -1173,7 +1173,7 @@ void MainCtx::toggleInterfaceFullScreen()
      * interface or the video holds it (WindowStateHolder). The video's hold comes from F, a
      * double click or the control bar's button, the interface's from the top bar's and the window
      * frame's button, F11 and the menu; leaving one way kept the other's hold, so fullscreen
-     * sometimes could not be left. Cone's buttons leave both, and enter through the video's
+     * sometimes could not be left. SlopCone's buttons leave both, and enter through the video's
      * fullscreen while a video plays, so F, Escape and a double click leave it again */
     PlayerController* const player = p_intf->p_mainPlayerController;
     if (m_windowVisibility == QWindow::FullScreen)

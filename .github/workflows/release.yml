@@ -1,4 +1,4 @@
-# Cone Player release: builds the "public" profile and publishes a GitHub Release (pre-release by default)
+# SlopCone Player release: builds the "public" profile and publishes a GitHub Release (pre-release by default)
 # with the portable zip, the installer, their SHA-256 checksums and notes from
 # .github/release/release-notes.md (redesign/CI_RELEASE_NOTES.md).
 #
@@ -106,7 +106,7 @@ jobs:
           SIGNED: ${{ needs.build.outputs.signed }}
         run: |
           if [ "$SIGNED" = true ]; then
-            export RN_SIGNING_NOTE='The installer and `Cone.exe` are code-signed: Windows names "SignPath Foundation" as the verified publisher instead of "Unknown publisher". SmartScreen may still warn for a while after a release, until the files are known: choose "More info", then "Run anyway".'
+            export RN_SIGNING_NOTE='The installer and `SlopCone.exe` are code-signed: Windows names "SignPath Foundation" as the verified publisher instead of "Unknown publisher". SmartScreen may still warn for a while after a release, until the files are known: choose "More info", then "Run anyway".'
           else
             export RN_SIGNING_NOTE='The files are not code-signed yet, so Windows SmartScreen may warn the first time: choose "More info", then "Run anyway".'
           fi
@@ -119,7 +119,7 @@ jobs:
           GH_REPO: ${{ github.repository }}
           EVENT: ${{ github.event_name }}
         run: |
-          ARGS=(--title "Cone Player ${VERSION#v}: Juxtopposed's redesign on a real VLC 4 fork, not a skin" --notes-file out/release-notes.md)
+          ARGS=(--title "SlopCone Player ${VERSION#v}: Juxtopposed's redesign on a real VLC 4 fork, not a skin" --notes-file out/release-notes.md)
           if [ "$EVENT" = push ]; then
             ARGS+=(--verify-tag)
           else

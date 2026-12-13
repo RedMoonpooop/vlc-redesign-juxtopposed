@@ -40,18 +40,18 @@
 #include "dbus_root.h"
 #include "dbus_common.h"
 
-/* redesign (brand layer, public profile): media player name and desktop ID (cone-player.desktop
+/* redesign (brand layer, public profile): media player name and desktop ID (slopcone-player.desktop
  * of the Linux packages, modules/gui/qt/qt.cpp setDesktopFileName) that the desktops' media
- * controls show for Cone, with its icon */
+ * controls show for SlopCone, with its icon */
 #ifdef VLC_BRAND_PUBLIC
-# define BRAND_MPRIS_IDENTITY "Cone Player"
+# define BRAND_MPRIS_IDENTITY "SlopCone Player"
 # ifdef CONE_DESKTOP_ID
 /* a package with its own app ID: the Flatpak (extras/package/flatpak), given without quotes */
 #  define BRAND_STRINGIFY_(x) #x
 #  define BRAND_STRINGIFY(x) BRAND_STRINGIFY_(x)
 #  define BRAND_DESKTOP_ENTRY BRAND_STRINGIFY(CONE_DESKTOP_ID)
 # else
-#  define BRAND_DESKTOP_ENTRY "cone-player"
+#  define BRAND_DESKTOP_ENTRY "slopcone-player"
 # endif
 #else
 # define BRAND_MPRIS_IDENTITY _("VLC media player")

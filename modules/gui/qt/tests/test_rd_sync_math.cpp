@@ -16,7 +16,7 @@
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston MA 02110-1301, USA.
  *****************************************************************************/
 
-// redesign (Cone build, SUBTITLE_AUTO_SYNC_NOTES.md section 6): the automatic subtitle sync's
+// redesign (SlopCone build, SUBTITLE_AUTO_SYNC_NOTES.md section 6): the automatic subtitle sync's
 // arithmetic on generated audio: syllable-like noise bursts where the lines are, steady music
 // and noise everywhere. A track shifted by a constant offset and a track timed for 25 fps on a
 // 23.976 fps video must be found; unrelated lines and silence must not match.

@@ -16,7 +16,7 @@
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston MA 02110-1301, USA.
  *****************************************************************************/
 
-// Cone extra (Up Next, SHOW_TRACKS_NOTES.md): a show's tracks by language. QtCore only.
+// SlopCone extra (Up Next, SHOW_TRACKS_NOTES.md): a show's tracks by language. QtCore only.
 
 #ifdef HAVE_CONFIG_H
 # include "config.h"

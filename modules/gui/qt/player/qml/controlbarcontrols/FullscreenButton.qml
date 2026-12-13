@@ -30,7 +30,7 @@ Widgets.IconToolButton {
     enabled: Player.hasVideoOutput
     text: Player.fullscreen ? VLCIcons.defullscreen :VLCIcons.fullscreen
     rdIcon: Player.fullscreen ? "fullscreen_state-active" : "fullscreen"
-    // Cone build: the same fullscreen as the top bar's button, left whichever way it was entered
+    // SlopCone build: the same fullscreen as the top bar's button, left whichever way it was entered
     // (MainCtx::toggleInterfaceFullScreen, redesign/FIX_FULLSCREEN_EXIT_NOTES.md)
     onClicked: {
         if (Brand.isPublic)

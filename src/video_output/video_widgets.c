@@ -289,7 +289,7 @@ static void OSDWidget(vout_thread_t *vout, int channel, vlc_osd_widget_type type
     if (!var_InheritBool(vout, "osd"))
         return;
 #ifdef VLC_BRAND_PUBLIC
-    /* redesign (redesign/OSD_INVENTORY.md "Final style"): with Cone's interface listening on
+    /* redesign (redesign/OSD_INVENTORY.md "Final style"): with SlopCone's interface listening on
      * "cone-osd", it shows the play state itself ("icon", play / pause / mute) and the level in
      * its volume message; VLC's sliders are not drawn (#102) */
     libvlc_int_t *libvlc = vlc_object_instance(vout);

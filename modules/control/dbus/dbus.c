@@ -70,7 +70,7 @@
 #include <errno.h>
 #include <unistd.h>
 
-/* redesign (brand layer, public profile): Cone's own MPRIS name, apart from a running VLC's;
+/* redesign (brand layer, public profile): SlopCone's own MPRIS name, apart from a running VLC's;
  * must be the same as MPRIS_BUS_NAME in src/posix/specific.c */
 #ifdef VLC_BRAND_PUBLIC
 # define DBUS_MPRIS_BUS_NAME "org.mpris.MediaPlayer2.cone"
@@ -1080,7 +1080,7 @@ error:
     return NULL;
 }
 
-/* redesign: the quit watchdog triggers "one-instance-release" when a quit starts (Cone's window
+/* redesign: the quit watchdog triggers "one-instance-release" when a quit starts (SlopCone's window
  * goes at once, the process can live on up to the watchdog's 5 s); the main loop gives the name
  * up, so the triggering thread never waits for the bus */
 static int ReleaseNameCallback( vlc_object_t *p_this, char const *psz_var,

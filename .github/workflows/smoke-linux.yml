@@ -1,4 +1,4 @@
-# Smoke checks of a Cone (public) Linux build on GitHub's Ubuntu 24.04 and Ubuntu 22.04 runners
+# Smoke checks of a SlopCone (public) Linux build on GitHub's Ubuntu 24.04 and Ubuntu 22.04 runners
 # (22.04: glibc 2.35, the oldest system the packages are built for), after every Linux
 # build (build-linux.yml calls it) or by hand on an earlier build run's artifacts
 # (smoke-linux-manual.yml); redesign/LINUX_SMOKE_NOTES.md. The checks: .github/scripts/linux-smoke.py.
@@ -29,7 +29,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: smoke-media
-          key: cone-smoke-media-${{ hashFiles('.github/scripts/smoke-media.sh') }}
+          key: slopcone-smoke-media-${{ hashFiles('.github/scripts/smoke-media.sh') }}
       - uses: actions/setup-python@v5
         if: steps.media-cache.outputs.cache-hit != 'true'
         with:
@@ -42,7 +42,7 @@ jobs:
             .github/scripts/smoke-media.sh smoke-media
       - uses: actions/upload-artifact@v4
         with:
-          name: cone-linux-smoke-media
+          name: slopcone-linux-smoke-media
           path: smoke-media/
           retention-days: 1
 
@@ -71,7 +71,7 @@ jobs:
         continue-on-error: true
         uses: actions/download-artifact@v4
         with:
-          name: cone-linux-x86_64
+          name: slopcone-linux-x86_64
           path: smoke-in/tarball
           run-id: ${{ inputs.build-run-id }}
           github-token: ${{ inputs.build-run-id && github.token || '' }}
@@ -80,21 +80,21 @@ jobs:
         continue-on-error: true
         uses: actions/download-artifact@v4
         with:
-          name: cone-linux-deb-amd64
+          name: slopcone-linux-deb-amd64
           path: smoke-in/deb
           run-id: ${{ inputs.build-run-id }}
           github-token: ${{ inputs.build-run-id && github.token || '' }}
       - uses: actions/download-artifact@v4
         with:
-          name: cone-linux-smoke-media
+          name: slopcone-linux-smoke-media
           path: smoke-in/media
       - name: Build files present
         env:
           TARBALL_OK: ${{ steps.tarball.outcome }}
           DEB_OK: ${{ steps.deb.outcome }}
         run: |
-          [ "$TARBALL_OK" = success ] || { echo "::error title=Cone Linux smoke checks::the build's tarball artifact (cone-linux-x86_64) could not be downloaded: its upload failed (Actions storage full?) or it expired"; exit 1; }
-          [ "$DEB_OK" = success ] || { echo "::error title=Cone Linux smoke checks::the build's Debian package artifact (cone-linux-deb-amd64) could not be downloaded: its step or upload failed, or it expired"; exit 1; }
+          [ "$TARBALL_OK" = success ] || { echo "::error title=SlopCone Linux smoke checks::the build's tarball artifact (slopcone-linux-x86_64) could not be downloaded: its upload failed (Actions storage full?) or it expired"; exit 1; }
+          [ "$DEB_OK" = success ] || { echo "::error title=SlopCone Linux smoke checks::the build's Debian package artifact (slopcone-linux-deb-amd64) could not be downloaded: its step or upload failed, or it expired"; exit 1; }
           [ -n "$BUILD_RUN_ID" ] && echo "Checking the artifacts of build-linux run $BUILD_RUN_ID" >> "$GITHUB_STEP_SUMMARY"
           ls -la smoke-in/*
 
@@ -133,11 +133,11 @@ jobs:
         if: ${{ !cancelled() }}
         continue-on-error: true
         with:
-          name: cone-linux-smoke-results-${{ matrix.os }}
+          name: slopcone-linux-smoke-results-${{ matrix.os }}
           path: smoke-out/
           retention-days: 1
 
-  # #116: the video plays inside Cone's window, on Wayland (a headless Weston session, Cone as a
+  # #116: the video plays inside SlopCone's window, on Wayland (a headless Weston session, SlopCone as a
   # native Wayland client: the Qt interface's Wayland compositor) and on X11 (Xvfb), for the
   # tarball, the AppImage and the .deb (linux-embed-check.sh, redesign/LINUX_WAYLAND_EMBED_NOTES.md)
   embed:
@@ -151,27 +151,27 @@ jobs:
       - name: Download the portable tarball
         uses: actions/download-artifact@v4
         with:
-          name: cone-linux-x86_64
+          name: slopcone-linux-x86_64
           path: smoke-in/tarball
           run-id: ${{ inputs.build-run-id }}
           github-token: ${{ inputs.build-run-id && github.token || '' }}
       - name: Download the AppImage
         uses: actions/download-artifact@v4
         with:
-          name: cone-linux-appimage-x86_64
+          name: slopcone-linux-appimage-x86_64
           path: smoke-in/appimage
           run-id: ${{ inputs.build-run-id }}
           github-token: ${{ inputs.build-run-id && github.token || '' }}
       - name: Download the Debian package
         uses: actions/download-artifact@v4
         with:
-          name: cone-linux-deb-amd64
+          name: slopcone-linux-deb-amd64
           path: smoke-in/deb
           run-id: ${{ inputs.build-run-id }}
           github-token: ${{ inputs.build-run-id && github.token || '' }}
       - uses: actions/download-artifact@v4
         with:
-          name: cone-linux-smoke-media
+          name: slopcone-linux-smoke-media
           path: smoke-in/media
       # Weston and Xvfb, and the desktop libraries the tarball and the AppImage take from the system
       - name: Weston, Xvfb and desktop libraries
@@ -185,12 +185,12 @@ jobs:
             [ "$i" = 3 ] && exit 1
           done
           weston --version
-      - name: Video inside Cone's window (Wayland and X11)
+      - name: Video inside SlopCone's window (Wayland and X11)
         run: |
-          echo "### Video inside Cone's window (#116)" >> "$GITHUB_STEP_SUMMARY"
+          echo "### Video inside SlopCone's window (#116)" >> "$GITHUB_STEP_SUMMARY"
           CLIP=smoke-in/media/test-h264.mp4
           mkdir -p run && tar -xJf smoke-in/tarball/*.tar.xz -C run
-          TARBALL=$(ls -d "$PWD"/run/Cone-*/)cone
+          TARBALL=$(ls -d "$PWD"/run/SlopCone-*/)cone
           APPIMAGE=$(ls "$PWD"/smoke-in/appimage/*.AppImage | head -n 1)
           chmod +x "$APPIMAGE"
           sudo apt-get install -y -q "$(ls "$PWD"/smoke-in/deb/*.deb | head -n 1)" > /dev/null
@@ -199,14 +199,14 @@ jobs:
             .github/scripts/linux-embed-check.sh "$mode" "tarball-$mode" embed-out "$CLIP" "$TARBALL" || fail=1
             # the AppImage unpacks itself (no FUSE on the runner), as AppImage's own runtime offers
             APPIMAGE_EXTRACT_AND_RUN=1 .github/scripts/linux-embed-check.sh "$mode" "appimage-$mode" embed-out "$CLIP" "$APPIMAGE" || fail=1
-            .github/scripts/linux-embed-check.sh "$mode" "deb-$mode" embed-out "$CLIP" /usr/bin/cone-player || fail=1
+            .github/scripts/linux-embed-check.sh "$mode" "deb-$mode" embed-out "$CLIP" /usr/bin/slopcone-player || fail=1
           done
           [ "$fail" = 0 ]
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}
         continue-on-error: true
         with:
-          name: cone-linux-smoke-results-embed
+          name: slopcone-linux-smoke-results-embed
           path: embed-out/
           retention-days: 1
 
@@ -223,13 +223,13 @@ jobs:
       - name: Download the portable tarball
         uses: actions/download-artifact@v4
         with:
-          name: cone-linux-x86_64
+          name: slopcone-linux-x86_64
           path: smoke-in/tarball
           run-id: ${{ inputs.build-run-id }}
           github-token: ${{ inputs.build-run-id && github.token || '' }}
       - uses: actions/download-artifact@v4
         with:
-          name: cone-linux-smoke-media
+          name: slopcone-linux-smoke-media
           path: smoke-in/media
       # the system libraries the package takes from a desktop system (linux-package.sh)
       - name: Debian 12 desktop libraries
@@ -244,19 +244,19 @@ jobs:
         run: |
           ldd --version | sed -n 1p | tee -a "$GITHUB_STEP_SUMMARY"
           mkdir -p out run && tar -xJf smoke-in/tarball/*.tar.xz -C run
-          CONE=$(ls -d run/Cone-*/)cone
+          CONE=$(ls -d run/SlopCone-*/)cone
           cp smoke-in/media/test-h264.mp4 out/clip.mp4 && cp smoke-in/media/test.srt out/clip.srt
           useradd -m tester && chown -R tester out run
           su tester -c "HOME=/home/tester timeout 120 xvfb-run -a -s '-screen 0 1280x800x24' \
-            $CONE --no-qt-privacy-ask --no-qt-cone-update-check --aout=adummy --play-and-exit \
-            --run-time=8 --file-logging --logfile=$PWD/out/cone.log --log-verbose=2 $PWD/out/clip.mp4" \
+            $CONE --no-qt-privacy-ask --no-qt-slopcone-update-check --aout=adummy --play-and-exit \
+            --run-time=8 --file-logging --logfile=$PWD/out/slopcone.log --log-verbose=2 $PWD/out/clip.mp4" \
             > out/stdout.txt 2>&1 && CODE=0 || CODE=$?
           echo "Debian 12: exit code $CODE" | tee -a "$GITHUB_STEP_SUMMARY"
           ok=1
-          [ "$CODE" = 0 ] || { echo "::error::Cone did not end cleanly on Debian 12 (exit code $CODE)"; tail -n 30 out/stdout.txt; ok=0; }
+          [ "$CODE" = 0 ] || { echo "::error::SlopCone did not end cleanly on Debian 12 (exit code $CODE)"; tail -n 30 out/stdout.txt; ok=0; }
           for want in 'using vout window module "qt"' 'using vout display module' \
                       'using video decoder module "avcodec"' 'using spu decoder module "subsdec"'; do
-            if grep -qF "$want" out/cone.log 2>/dev/null; then echo "found: $want" | tee -a "$GITHUB_STEP_SUMMARY"
+            if grep -qF "$want" out/slopcone.log 2>/dev/null; then echo "found: $want" | tee -a "$GITHUB_STEP_SUMMARY"
             else echo "::error::not in the log on Debian 12: $want"; ok=0; fi
           done
           [ "$ok" = 1 ]
@@ -264,6 +264,6 @@ jobs:
         if: ${{ !cancelled() }}
         continue-on-error: true
         with:
-          name: cone-linux-smoke-results-debian12
+          name: slopcone-linux-smoke-results-debian12
           path: out/
           retention-days: 1

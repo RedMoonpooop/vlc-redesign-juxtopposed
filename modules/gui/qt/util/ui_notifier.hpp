@@ -40,7 +40,7 @@ public:
         MinimalView,
         // redesign: Ctrl+B and the Bookmarks tab "+" (P7-04)
         Bookmark,
-        // redesign (Cone build): Auto-sync of a downloaded subtitle file (SUBTITLE_AUTO_SYNC_NOTES.md)
+        // redesign (SlopCone build): Auto-sync of a downloaded subtitle file (SUBTITLE_AUTO_SYNC_NOTES.md)
         SubtitleSync
     };
 

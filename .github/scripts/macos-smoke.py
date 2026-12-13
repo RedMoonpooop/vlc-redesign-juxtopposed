@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Smoke checks of the experimental Cone macOS build on a GitHub macOS runner (smoke-macos.yml,
+# Smoke checks of the experimental SlopCone macOS build on a GitHub macOS runner (smoke-macos.yml,
 # redesign/MACOS_NOTES.md); the macOS counterpart of linux-smoke.py and win64-smoke.ps1, with the
 # checks a runner allows:
 #   - the .dmg opens, the app copies out of it and its ad-hoc signature verifies
@@ -9,7 +9,7 @@
 # Windows come from CoreGraphics' window list (no permission needed). Keys are real keyboard events
 # (CoreGraphics); the Settings dialog is found in the app's accessibility tree when the runner lets
 # this process read it, otherwise by the change of the window's picture.
-#   macos-smoke.py --dmg <Cone-*-macos-arm64.dmg> --media <folder with test-h264.mp4,
+#   macos-smoke.py --dmg <SlopCone-*-macos-arm64.dmg> --media <folder with test-h264.mp4,
 #                  test-hevc.mp4, test.srt> --out <folder>
 import argparse
 import os
@@ -41,8 +41,8 @@ RESULTS = []      # (name, status, detail)
 RETRIES = []      # (name, first error)
 WORK = tempfile.mkdtemp(prefix='cone-smoke-')
 RC_SOCK = os.path.join(WORK, 'rc.sock')
-APP_NAME = 'Cone Player'
-BUNDLE_ID = 'io.github.stickygonzales.coneplayer'
+APP_NAME = 'SlopCone Player'
+BUNDLE_ID = 'io.github.stickygonzales.slopconeplayer'
 
 # virtual key codes (Carbon's kVK_ANSI_*)
 KEY_P, KEY_Q, KEY_ESCAPE = 35, 12, 53
@@ -210,7 +210,7 @@ def rc_number(cmd):
     raise CheckFailed(f'no number from "{cmd}"')
 
 
-# ------------------------------------------------------------------ Cone sessions
+# ------------------------------------------------------------------ SlopCone sessions
 
 STARTS = {}
 
@@ -224,7 +224,7 @@ class Session:
         self.log = os.path.join(OUT, f'cone-{tag}{suffix}.log')
         if os.path.exists(RC_SOCK):
             os.remove(RC_SOCK)
-        a = [exe, '--no-qt-privacy-ask', '--no-qt-video-autoresize', '--no-qt-cone-update-check',
+        a = [exe, '--no-qt-privacy-ask', '--no-qt-video-autoresize', '--no-qt-slopcone-update-check',
              '--aout=adummy', '--input-repeat=50', '--file-logging', f'--logfile={self.log}', '--log-verbose=2',
              '--extraintf=cli', f'--rc-unix={RC_SOCK}',
              f'--sub-file={os.path.join(MEDIA, "test.srt")}', *extra, video]
@@ -233,8 +233,8 @@ class Session:
         self.started = time.time()
         # the checks use the cli's socket only. With --rc-fake-tty (or a terminal on stdin) the cli
         # also reads stdin: it quits VLC when stdin ends (run 11: the runner's stdin ended at once
-        # and Cone quit at its start), and a reader blocked on a stdin that stays open holds up
-        # the quit until the watchdog ends Cone (run 12). No fake tty and no terminal: no stdin
+        # and SlopCone quit at its start), and a reader blocked on a stdin that stays open holds up
+        # the quit until the watchdog ends SlopCone (run 12). No fake tty and no terminal: no stdin
         # reader at all
         self.proc = subprocess.Popen(a, stdin=subprocess.DEVNULL, stdout=self.err,
                                      stderr=subprocess.STDOUT, start_new_session=True)
@@ -244,13 +244,13 @@ class Session:
         end = time.time() + 45
         while time.time() < end:
             if self.proc.poll() is not None:
-                raise CheckFailed(f'Cone exited with {self.proc.returncode} before its window appeared')
+                raise CheckFailed(f'SlopCone exited with {self.proc.returncode} before its window appeared')
             for w in windows(self.proc.pid):
                 if w[3] > 300 and w[4] > 200:
                     self.win = w
                     return
             time.sleep(0.5)
-        raise CheckFailed('no Cone window within 45 s')
+        raise CheckFailed('no SlopCone window within 45 s')
 
     def focus(self):
         app = NSRunningApplication.runningApplicationWithProcessIdentifier_(self.proc.pid)
@@ -277,9 +277,9 @@ def check_window(s):
 
 
 def exited(s):
-    """a clear message when Cone is no longer running (rather than the cli's "connection refused")"""
+    """a clear message when SlopCone is no longer running (rather than the cli's "connection refused")"""
     if s.proc.poll() is not None:
-        raise CheckFailed(f'Cone exited by itself (exit code {s.proc.returncode}) '
+        raise CheckFailed(f'SlopCone exited by itself (exit code {s.proc.returncode}) '
                           f'{time.time() - s.started:.0f} s after its start; log {os.path.basename(s.log)}')
 
 
@@ -332,7 +332,7 @@ def check_settings(s):
             log('dismissed a system prompt of: ' + ', '.join(prompts))
             time.sleep(1.5)
         s.focus()
-        # Qt's shortcuts need Cone's window to be the key window (Cmd+Q, the app menu's, does
+        # Qt's shortcuts need SlopCone's window to be the key window (Cmd+Q, the app menu's, does
         # not): a click on the middle of the top bar (the title) gives it the keyboard
         _, x, y, w, h = s.win
         click(x + w * 0.55, y + 14)
@@ -370,14 +370,14 @@ def check_settings(s):
 
 def quit_cone(s, hevc):
     if s.proc.poll() is not None:
-        raise CheckFailed(f'Cone had already exited (exit code {s.proc.returncode})')
+        raise CheckFailed(f'SlopCone had already exited (exit code {s.proc.returncode})')
     s.focus()
     key(KEY_Q, command=True)
     t = time.time()
     try:
         s.proc.wait(10)
     except subprocess.TimeoutExpired:
-        raise CheckFailed('Cone still runs 10 s after Cmd+Q')
+        raise CheckFailed('SlopCone still runs 10 s after Cmd+Q')
     took = time.time() - t
     with open(s.log, errors='replace') as f:
         fired = 'did not finish quitting' in f.read()
@@ -386,15 +386,15 @@ def quit_cone(s, hevc):
         log(f'WARN  {s.tag}: quit ended by the quit watchdog ({took:.2f} s)')
         return None
     if fired:
-        raise CheckFailed(f'the quit watchdog ended Cone ({took:.2f} s)')
+        raise CheckFailed(f'the quit watchdog ended SlopCone ({took:.2f} s)')
     if took >= 3 and hevc:
         # the HEVC decoder's threads end slowly on the Intel runner (3.2 to 3.5 s, run 10): a
-        # warning while Cone still quits by itself, as the HEVC quit on Windows and Linux
-        RESULTS.append((f'{s.tag}: quit time', 'warning', f'Cone took {took:.2f} s to quit (3 s or more)'))
+        # warning while SlopCone still quits by itself, as the HEVC quit on Windows and Linux
+        RESULTS.append((f'{s.tag}: quit time', 'warning', f'SlopCone took {took:.2f} s to quit (3 s or more)'))
         log(f'WARN  {s.tag}: quit took {took:.2f} s')
         return f'ended after {took:.2f} s (exit code {s.proc.returncode}), slower than 3 s'
     if took >= 3:
-        raise CheckFailed(f'Cone took {took:.2f} s to quit (3 s or more)')
+        raise CheckFailed(f'SlopCone took {took:.2f} s to quit (3 s or more)')
     return f'ended after {took:.2f} s (exit code {s.proc.returncode})'
 
 
@@ -514,7 +514,7 @@ session(EXE, 'hevc', False)
 
 # macOS file-open events (issue #69): Finder opens a file with an "open documents" Apple event,
 # as `open -a <app> <file>` does through LaunchServices. Warnings while the runner's handling of
-# a Cone started from its executable is unproven; the tester list checks Finder by hand
+# a SlopCone started from its executable is unproven; the tester list checks Finder by hand
 def playing_file(name, seconds=15):
     end = time.time() + seconds
     while time.time() < end:
@@ -539,7 +539,7 @@ def finder_open_running():
         r = run(['open', '-a', APP, os.path.join(MEDIA, 'test-hevc.mp4')])
         if r.returncode:
             raise CheckFailed(f'open -a failed: {r.stderr.strip()}')
-        return 'the running Cone: ' + playing_file('test-hevc.mp4')
+        return 'the running SlopCone: ' + playing_file('test-hevc.mp4')
     finally:
         s.stop()
 
@@ -557,12 +557,12 @@ def finder_trail(log_path, err_path):
 
 
 def sample_cone(tag):
-    # every thread's stack of a Cone that stopped answering (macOS's sample tool), kept with the
+    # every thread's stack of a SlopCone that stopped answering (macOS's sample tool), kept with the
     # results; the message names the main thread's innermost frames
     r = run(['pgrep', '-f', os.path.join(APP, 'Contents', 'MacOS')])
     pids = r.stdout.split()
     if not pids:
-        return ' | sample: Cone is not running'
+        return ' | sample: SlopCone is not running'
     path = os.path.join(OUT, f'cone-{tag}-sample.txt')
     run(['sample', pids[0], '3', '-file', path], timeout=60)
     try:
@@ -577,17 +577,17 @@ def sample_cone(tag):
 
 
 def finder_open_launch():
-    # Cone started by LaunchServices with a file, as a double-click in Finder; the cli's socket
+    # SlopCone started by LaunchServices with a file, as a double-click in Finder; the cli's socket
     # through --args, which the file does not travel with (it comes as the Apple event)
     if os.path.exists(RC_SOCK):
         os.remove(RC_SOCK)
     log_path = os.path.join(OUT, 'cone-finder-launch.log')
     err_path = os.path.join(OUT, 'cone-finder-launch.stderr.txt')
-    # Qt's macOS application logging (the delegate's launch and open-files calls) into Cone's log,
+    # Qt's macOS application logging (the delegate's launch and open-files calls) into SlopCone's log,
     # to see whether the launch's open event reaches Qt at all (run 17 and 18: it did not play)
     r = run(['open', '-n', '-a', APP, '--stderr', err_path, '--env', 'QT_LOGGING_RULES=qt.qpa.application*=true;qt.qpa.events*=true',
              os.path.join(MEDIA, 'test-hevc.mp4'), '--args',
-             '--no-qt-privacy-ask', '--no-qt-cone-update-check', '--aout=adummy', '--input-repeat=50',
+             '--no-qt-privacy-ask', '--no-qt-slopcone-update-check', '--aout=adummy', '--input-repeat=50',
              '--file-logging', f'--logfile={log_path}', '--log-verbose=2', '--extraintf=cli',
              f'--rc-unix={RC_SOCK}'])
     if r.returncode:
@@ -609,14 +609,14 @@ def finder_open_launch():
         run(['pkill', '-f', os.path.join(APP, 'Contents', 'MacOS')])
 
 
-check('finder: a file opened while Cone runs plays there', finder_open_running, soft=True)
+check('finder: a file opened while SlopCone runs plays there', finder_open_running, soft=True)
 check('finder: a start with a file plays it', finder_open_launch, soft=True)
 
 
 def finder_launch_plain():
-    # exactly what Finder does: LaunchServices starts Cone with the file and nothing else (no
-    # options, no new-instance flag); only open's own --stderr keeps what Cone prints. No socket to
-    # ask whether it plays: the trail tells whether the open request reached Cone
+    # exactly what Finder does: LaunchServices starts SlopCone with the file and nothing else (no
+    # options, no new-instance flag); only open's own --stderr keeps what SlopCone prints. No socket to
+    # ask whether it plays: the trail tells whether the open request reached SlopCone
     run(['pkill', '-f', os.path.join(APP, 'Contents', 'MacOS')])
     time.sleep(2)
     err_path = os.path.join(OUT, 'cone-finder-plain.stderr.txt')
@@ -638,7 +638,7 @@ note('finder: a start like a Finder double-click (open -a, no options)', finder_
 # The same H.264 file with each of VLC's macOS video outputs, and with software decoding, each with
 # a screenshot (vout-<name>.png) and the colour in the middle of the video; VLC's own snapshot of
 # the decoded picture (a picture that is not black there was decoded fine, so only the display is
-# black); and one run without Cone's interface (-I dummy: VLC's own video window, no Qt), to tell
+# black); and one run without SlopCone's interface (-I dummy: VLC's own video window, no Qt), to tell
 # the Qt embedding from the runner's virtual GPU
 def snapshot_colour(folder):
     files = sorted(f for f in os.listdir(folder) if f.lower().endswith('.png'))
@@ -705,14 +705,14 @@ for tag, extra, whole in (
 def own_settings():
     home = os.path.expanduser('~/Library')
     # VLC's core files under the bundle identifier (src/darwin/dirs.m); the interface's own
-    # settings in Qt's native format under the organization "Cone" (qt.cpp, util/brand.hpp)
+    # settings in Qt's native format under the organization "SlopCone" (qt.cpp, util/brand.hpp)
     found = [p for p in (f'{home}/Preferences/{BUNDLE_ID}', f'{home}/Application Support/{BUNDLE_ID}',
                          f'{home}/Preferences/com.cone.vlc-qt-interface.plist')
              if os.path.exists(p)]
     vlc = [p for p in (f'{home}/Preferences/org.videolan.vlc', f'{home}/Preferences/com.vlc.vlc-qt-interface.plist')
            if os.path.exists(p)]
     if vlc:
-        raise CheckFailed(f'Cone wrote into VLC\'s folder: {vlc}')
+        raise CheckFailed(f'SlopCone wrote into VLC\'s folder: {vlc}')
     return 'own folders: ' + (', '.join(found) or 'none written yet') + "; VLC's folder untouched"
 
 
@@ -722,7 +722,7 @@ check('app: settings in its own folders, not VLC\'s', own_settings)
 fails = [r for r in RESULTS if r[1] == 'fail']
 warns = [r for r in RESULTS if r[1] == 'warning']
 with open(os.path.join(OUT, 'summary.md'), 'w') as f:
-    f.write('## Cone macOS smoke checks\n\n| Check | Result | Detail |\n|---|---|---|\n')
+    f.write('## SlopCone macOS smoke checks\n\n| Check | Result | Detail |\n|---|---|---|\n')
     for name, status, detail in RESULTS:
         icon = {'pass': 'pass', 'fail': '**FAIL**', 'warning': 'warning', 'info': 'info'}[status]
         f.write(f'| {name} | {icon} | {detail.replace("|", "/")} |\n')
@@ -732,9 +732,9 @@ if summary:
     with open(summary, 'a') as f, open(os.path.join(OUT, 'summary.md')) as s:
         f.write(s.read())
 for name, _, detail in fails:
-    print(f'::error title=Cone macOS smoke checks::{name}: {detail}')
+    print(f'::error title=SlopCone macOS smoke checks::{name}: {detail}')
 for name, _, detail in warns:
-    print(f'::warning title=Cone macOS smoke checks::{name}: {detail}')
+    print(f'::warning title=SlopCone macOS smoke checks::{name}: {detail}')
 log(f'{len(fails)} check(s) failed' if fails else 'all checks passed')
 shutil.rmtree(WORK, ignore_errors=True)
 sys.exit(1 if fails else 0)

@@ -15,7 +15,7 @@
  * along with this program; if not, write to the Free Software
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston MA 02110-1301, USA.
  *****************************************************************************/
-// redesign (Cone extra, redesign/CUSTOM_ACCENT_NOTES.md): the editor of the custom accent color,
+// redesign (SlopCone extra, redesign/CUSTOM_ACCENT_NOTES.md): the editor of the custom accent color,
 // opened by the "Custom" swatch after the nine Decision 15 colors (Settings > General > Accent
 // color, onboarding). A preview square and a hex field (#RRGGBB): every complete code recolors
 // the whole interface at once (MainCtx.accentColor, kept in "qt-accent-color" as the hex code,

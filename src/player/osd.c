@@ -148,7 +148,7 @@ vlc_player_osd_Position(vlc_player_t *player,
     }
 
 #ifndef VLC_BRAND_PUBLIC
-    /* redesign: Cone's control bar already shows the position; VLC's slider (an orange line over
+    /* redesign: SlopCone's control bar already shows the position; VLC's slider (an orange line over
      * the bottom of the video, redesign/HIDE_OSD_SEEK_SLIDER_NOTES.md) stayed there after a seek
      * in fullscreen once the bar had hidden. The "time / length" message above still shows */
     if (vlc_player_vout_IsFullscreen(player))

@@ -30,7 +30,7 @@
  * exit, the system loader swallows the fault, and winpthreads' key lock stays read locked by
  * a thread that is gone. At process exit libstdc++ deletes its key from this DLL's detach
  * code, waits for that lock forever, and the process never finishes terminating (bug log in
- * redesign/BUILD_NOTES.md, "Cone.exe stuck terminating after quit").
+ * redesign/BUILD_NOTES.md, "SlopCone.exe stuck terminating after quit").
  *
  * Registering a no-op destructor before anything in this plugin touches a thread_local
  * creates libstdc++'s key first, so its destructors run while the storage is still valid.

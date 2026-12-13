@@ -48,7 +48,7 @@ OpenDialog::OpenDialog(qt_intf_t *_p_intf, QWindow* parent )
     ui.setupUi( this );
 #ifdef VLC_BRAND_PUBLIC
     /* brand layer: the .ui tooltip names VLC */
-    ui.advancedLineInput->setToolTip( qtr( "Complete MRL for Cone internal" ) );
+    ui.advancedLineInput->setToolTip( qtr( "Complete MRL for SlopCone internal" ) );
 #endif
     setWindowTitle( qtr( "Open Media" ) );
     setWindowRole( "vlc-open-media" );

@@ -6,7 +6,7 @@
 #   linux-build.sh build    the media library from VLC's contrib, then VLC with the image's system
 #                           libraries (autotools, like VideoLAN's own "debian" job) through ccache,
 #                           installed into stage/
-#   linux-build.sh package  the portable Cone folder and its tarball (redesign/LINUX_NOTES.md)
+#   linux-build.sh package  the portable SlopCone folder and its tarball (redesign/LINUX_NOTES.md)
 # Environment: VLC_BRAND (vlc or public), BRAND_VERSION (public profile's version),
 # BRAND_PACKAGE_SUFFIX (public package names, e.g. -beta).
 set -e
@@ -124,10 +124,10 @@ build()
     # a release build without run-time assertions, as the Windows build (extras/package/win32/
     # build.sh -r): VLC's configure keeps them on by default, and a failed one ends the player
     local extra=(--disable-debug)
-    # public: no skins interface (Cone has only the redesign); the update checker is off on
+    # public: no skins interface (SlopCone has only the redesign); the update checker is off on
     # Linux anyway (configure's default)
     if [ "$VLC_BRAND" = public ]; then extra+=(--disable-skins2); fi
-    # Wayland is required: without it configure only warns and Cone has no video inside its window
+    # Wayland is required: without it configure only warns and SlopCone has no video inside its window
     # on a Wayland desktop (#116, redesign/LINUX_WAYLAND_EMBED_NOTES.md)
     extra+=(--enable-wayland)
 

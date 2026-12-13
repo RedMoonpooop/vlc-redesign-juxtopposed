@@ -16,7 +16,7 @@
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston MA 02110-1301, USA.
  *****************************************************************************/
 
-// redesign: Cone's on-screen messages, the core's texts sorted into icon / name / value
+// redesign: SlopCone's on-screen messages, the core's texts sorted into icon / name / value
 // (player/rd_osd_parse.cpp). QtCore only; the texts untranslated.
 
 #ifdef HAVE_CONFIG_H

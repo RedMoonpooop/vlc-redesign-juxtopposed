@@ -44,13 +44,13 @@
 #include <fluidlite.h>
 #endif
 
-/* redesign (brand layer, public profile): the sound font error names Cone, not VLC; the vlc
+/* redesign (brand layer, public profile): the sound font error names SlopCone, not VLC; the vlc
  * profile compiles VLC's text as before (redesign/CONE_RELEASE_NOTES.md "Dialog texts") */
 #ifdef VLC_BRAND_PUBLIC
 # define BRAND_TEXT_NO_SOUNDFONT \
     _("A sound font file (.SF2) is required for MIDI synthesis.\n" \
     "Please install a sound font and configure it " \
-    "from the Cone preferences " \
+    "from the SlopCone preferences " \
     "(Input / Codecs > Audio codecs > FluidSynth).\n")
 #else
 # define BRAND_TEXT_NO_SOUNDFONT \

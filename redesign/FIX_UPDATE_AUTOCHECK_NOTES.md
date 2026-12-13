@@ -24,7 +24,7 @@ Branch `wip/fix-update-autocheck`. Draft pull request into `wip/next-test`. Stic
 - **Unchanged:**
   - "Later" (the day), "Skip this version", and "Check now" (asks at once and reports a failure).
   - Nothing goes out before the first-run question or with the option off.
-- **The test hook** (`CONE_UPDATE_CHECK_TEST_FILE`, redesign/UPDATE_SKIP_NOTES.md section 3):
+- **The test hook** (`SLOPCONE_UPDATE_CHECK_TEST_FILE`, redesign/UPDATE_SKIP_NOTES.md section 3):
   - A missing file counts as a failed request. With the variable set, the retries are ten times shorter (6 s, 30 s, 90 s), so "offline at the start, then online" takes a minute.
   - Unset (normal use), the delays are 1, 5 and 15 minutes.
 
@@ -35,7 +35,7 @@ Branch `wip/fix-update-autocheck`. Draft pull request into `wip/next-test`. Stic
   - The settings file is `portable\Cone\vlc-qt-interface.ini`, group `[RdUpdateCheck]`.
   - "Log" means Tools > Messages (or `--file-logging --logfile=...`, verbose 2).
 - **Answer file:** `<WORK_DIR>\answer.json` contains `{"tag_name": "v1.4.0", "html_url": "https://github.com/StickyGonzales/vlc-redesign-juxtopposed/releases/tag/v1.4.0"}`.
-- **Start Cone** in PowerShell: `$env:CONE_UPDATE_CHECK_TEST_FILE = '<WORK_DIR>\answer.json'; & '<build>\Cone.exe'`.
+- **Start Cone** in PowerShell: `$env:SLOPCONE_UPDATE_CHECK_TEST_FILE = '<WORK_DIR>\answer.json'; & '<build>\Cone.exe'`.
 - **Before each step,** remove `AnsweredAt`, `DismissedOn` and `LatestVersion` from `[RdUpdateCheck]` (unless the step says otherwise).
 
 1. **Offline at the start, then online.**
@@ -59,5 +59,5 @@ Branch `wip/fix-update-autocheck`. Draft pull request into `wip/next-test`. Stic
    - With the file missing: Settings > General > Check now says the check failed.
    - With the file present: it shows the notice, and the ini gets `AnsweredAt`.
 7. **Real network (no variable).**
-   - Unset the variable (`Remove-Item Env:CONE_UPDATE_CHECK_TEST_FILE`), remove `AnsweredAt`, and start Cone online.
+   - Unset the variable (`Remove-Item Env:SLOPCONE_UPDATE_CHECK_TEST_FILE`), remove `AnsweredAt`, and start Cone online.
    - The ini gets `AnsweredAt` within a few seconds: the release is newer than 0.1.0, so the notice shows.

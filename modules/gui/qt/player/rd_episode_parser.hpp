@@ -28,7 +28,7 @@
  * a show title (the stem), an episode token and what is left (the episode title); a folder is a
  * show only when enough of its video files share the stem and the kind of token and their
  * numbers form a sequence. A single movie, a two-part movie, camera and screen recordings,
- * clips, music and podcasts never count: a missed show only costs what Cone does today.
+ * clips, music and podcasts never count: a missed show only costs what SlopCone does today.
  *
  * QtCore only; parse(), code(), excluded() and the folder name functions are pure, detect()
  * reads the file system (call it on a worker thread).

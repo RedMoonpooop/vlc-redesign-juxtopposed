@@ -16,7 +16,7 @@
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston MA 02110-1301, USA.
  *****************************************************************************/
 
-// redesign: Cone's update notice (util/rd_update_check.cpp, redesign/UPDATE_NOTICE_NOTES.md).
+// redesign: SlopCone's update notice (util/rd_update_check.cpp, redesign/UPDATE_NOTICE_NOTES.md).
 // No Figma frame (Decision 21): the style of the profile notice (RdProfileNotice.qml, after the
 // Figma "continue" toast: 52 high pill, radius 16, BG/A3, Inter 16 FG/2, a primary button). It
 // takes its place in the notices' stack (RdNoticeStack, POPUP_STACK_NOTES.md): the top one,
@@ -117,7 +117,7 @@ T.Popup {
             Layout.leftMargin: VLCStyle.dp(20, VLCStyle.scale)
             Layout.alignment: Qt.AlignVCenter
             // rounded up: the layout rounds a fractional text width down, which elided the last
-            // letters ("Cone Player 1.0.2 is availa...")
+            // letters ("SlopCone Player 1.0.2 is availa...")
             Layout.preferredWidth: Math.ceil(implicitWidth)
 
             text: qsTr("%1 %2 is available").arg(Brand.name).arg(RdUpdateCheck.latestVersion)

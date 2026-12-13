@@ -29,14 +29,14 @@ class QTimer;
 #include "qt.hpp"
 
 /**
- * redesign: Cone's update notice (redesign/UPDATE_NOTICE_NOTES.md). Public brand only: VLC's
- * own update checker (src/misc/update.c, videolan.org) is never built into Cone, and in the
+ * redesign: SlopCone's update notice (redesign/UPDATE_NOTICE_NOTES.md). Public brand only: VLC's
+ * own update checker (src/misc/update.c, videolan.org) is never built into SlopCone, and in the
  * vlc profile this object stays idle.
  *
  * A few seconds after the start, when GitHub last answered more than 6 hours ago, while the
- * "qt-cone-update-check" option is on and the first-run privacy question has been answered, it
+ * "qt-slopcone-update-check" option is on and the first-run privacy question has been answered, it
  * asks GitHub for the latest release
- * of Cone (one GET of the releases API, no data beyond the request itself; on Linux the newest
+ * of SlopCone (one GET of the releases API, no data beyond the request itself; on Linux the newest
  * Linux release, tagged linux-v..., pre-releases included). A newer version
  * than this build's shows the notice (RdUpdateNotice.qml): "Download" opens the release page in
  * the browser, "Later" hides it until the next day, "Skip this version" never offers that exact

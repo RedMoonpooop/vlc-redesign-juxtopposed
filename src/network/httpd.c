@@ -38,7 +38,7 @@
 /* redesign: brand layer, the login prompt of the web interface and of password-protected HTTP
  * streams names the public profile's app; the vlc profile keeps VLC's realm */
 #ifdef VLC_BRAND_PUBLIC
-# define BRAND_HTTP_REALM "Basic realm=\"Cone\""
+# define BRAND_HTTP_REALM "Basic realm=\"SlopCone\""
 #else
 # define BRAND_HTTP_REALM "Basic realm=\"VLC stream\""
 #endif

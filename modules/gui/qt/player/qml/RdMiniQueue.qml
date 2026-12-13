@@ -184,7 +184,7 @@ Item {
 
             width: list.width
             title: model.title ?? ""
-            // Cone extra (Decision 71): the autoplay item is labelled (UP_NEXT_PLAN.md rows 64, 86)
+            // SlopCone extra (Decision 71): the autoplay item is labelled (UP_NEXT_PLAN.md rows 64, 86)
             readonly property bool _autoplay: RdUpNext.queuedUrl.toString() !== ""
                                              && String(model.url) === RdUpNext.queuedUrl.toString()
             readonly property string _duration: model.duration && model.duration.valid() ? model.duration.formatHMS() : ""

@@ -23,7 +23,7 @@
 #include <QVector>
 
 /**
- * Cone extra (Up Next, redesign/SHOW_TRACKS_NOTES.md): the audio and subtitle track a show is
+ * SlopCone extra (Up Next, redesign/SHOW_TRACKS_NOTES.md): the audio and subtitle track a show is
  * watched with, kept by language so the next episodes, whose tracks may come in another order,
  * get the same one.
  *

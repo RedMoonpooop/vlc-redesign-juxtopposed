@@ -175,7 +175,7 @@ FocusScope {
     }
 
     // the pointer is still over the player while its window is the active one, for example over
-    // one of Cone's own popup windows (a tooltip is a native window on Windows, Popup.Window):
+    // one of SlopCone's own popup windows (a tooltip is a native window on Windows, Popup.Window):
     // the window and its hover handlers report a leave, but the pointer did not leave. Without this, a top bar button's tooltip, pushed
     // onto the button at the top of the screen, hid the fullscreen top bar under the pointer
     function _pointerStillOverPlayer() {
@@ -371,7 +371,7 @@ FocusScope {
 
     // Functions
 
-    // StickyGonzales' movie mode (2026-11-11): maximized or fullscreen, Up / Down (Cone's volume
+    // StickyGonzales' movie mode (2026-11-11): maximized or fullscreen, Up / Down (SlopCone's volume
     // keys over the video) and the keys set for volume up, down and mute change the volume without
     // showing the bars. The arrows carry the keypad modifier on Windows: it is ignored
     function _volumeKeyHidesNoBars(event) {
@@ -606,7 +606,7 @@ FocusScope {
                         }
                     }
 
-                    // the pointer hides with the bars while the video plays; in the Cone build
+                    // the pointer hides with the bars while the video plays; in the SlopCone build
                     // it stays while a player panel, the "..." menu or a dialog is open (they
                     // keep the bars too) and while the Up Next card shows
                     // (redesign/FIX_CURSOR_HIDE_NOTES.md). Only the topmost item with a cursor
@@ -1472,7 +1472,7 @@ FocusScope {
 
         enabled: RdPanels.current !== "" || dismissClickGuard.running || pressed
         acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
-        // Cone build: no cursor of its own. A MouseArea sets the arrow by default, and Qt takes
+        // SlopCone build: no cursor of its own. A MouseArea sets the arrow by default, and Qt takes
         // the cursor of the topmost item under the pointer that has one, disabled or not, so this
         // one over the whole player kept the video's hidden cursor (Qt.BlankCursor) from ever
         // showing: the pointer never hid during playback since 0.1.0 (538627909e,
@@ -1948,7 +1948,7 @@ FocusScope {
         enabled: false
     }
 
-    // Cone build: the interface's own notifications (interface scale, Minimal View, bookmark
+    // SlopCone build: the interface's own notifications (interface scale, Minimal View, bookmark
     // added) use the same message in the player
     Connections {
         target: RdOsd.active ? UINotifier : null
@@ -1958,7 +1958,7 @@ FocusScope {
         }
     }
 
-    // Cone build: the outcome of an automatic subtitle sync (a download from OpenSubtitles), seen
+    // SlopCone build: the outcome of an automatic subtitle sync (a download from OpenSubtitles), seen
     // without the sidebar (SUBTITLE_AUTO_SYNC_NOTES.md)
     Connections {
         target: RdSubSync
@@ -2497,7 +2497,7 @@ FocusScope {
         onVisibleChanged: rootPlayer.lockUnlockAutoHide(visible)
     }
 
-    // Cone extra (Decision 71, UP_NEXT_PLAN.md 7.1): the Up Next card sits low in the bottom right
+    // SlopCone extra (Decision 71, UP_NEXT_PLAN.md 7.1): the Up Next card sits low in the bottom right
     // corner like Netflix's "Next Episode", 24 px above the control bar's place, also with the
     // bars hidden and with subtitles on (StickyGonzales, 2026-11-03: it reserved two subtitle lines
     // above the bar and sat a third of the screen up during the credits, which rarely have

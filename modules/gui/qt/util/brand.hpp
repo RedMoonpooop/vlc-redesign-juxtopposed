@@ -26,10 +26,10 @@
  * extras/package/win32/build.sh -B, the build-windows workflow's "brand" input). The "public"
  * profile defines VLC_BRAND_PUBLIC in config.h.
  * - vlc (default): VLC's name and cone, exactly what the interface showed before this layer.
- * - public: "Cone Player" with StickyGonzales' logo (pixmaps/brand/public). Layout, colors, fonts, the
+ * - public: "SlopCone Player" with StickyGonzales' logo (pixmaps/brand/public). Layout, colors, fonts, the
  *   accent and the cone-shaped volume slider are the same in both profiles. Like VLC ("VLC media
- *   player" / "VLC"), it has a full name and a short one: "Cone Player" where VLC shows its full
- *   name, "Cone" in menus and sentences (redesign/RENAME_CONE_PLAYER.md, R1).
+ *   player" / "VLC"), it has a full name and a short one: "SlopCone Player" where VLC shows its full
+ *   name, "SlopCone" in menus and sentences (redesign/RENAME_CONE_PLAYER.md, R1).
  *
  * The texts are macros so qtr() keeps looking up VLC's exact source strings, and so their VLC
  * translations, in the vlc profile. The packaging side (exe name, version info, installer) is
@@ -42,31 +42,31 @@
 
 #ifdef VLC_BRAND_PUBLIC
 
-# define BRAND_NAME             "Cone Player"
-# define BRAND_SHORT_NAME       "Cone"
+# define BRAND_NAME             "SlopCone Player"
+# define BRAND_SHORT_NAME       "SlopCone"
 /* top bar title without media (MainDisplay.qml) */
-# define BRAND_TITLE            "Cone Player"
-# define BRAND_TRAY_HIDE        "&Hide Cone Player in taskbar"
-# define BRAND_TRAY_SHOW        "Sho&w Cone Player"
-# define BRAND_MENU_ABOUT       "About Cone"
-# define BRAND_MENU_QUIT        "Quit Cone"
+# define BRAND_TITLE            "SlopCone Player"
+# define BRAND_TRAY_HIDE        "&Hide SlopCone Player in taskbar"
+# define BRAND_TRAY_SHOW        "Sho&w SlopCone Player"
+# define BRAND_MENU_ABOUT       "About SlopCone"
+# define BRAND_MENU_QUIT        "Quit SlopCone"
 /* settings catalog group of the core options that have no category */
-# define BRAND_CORE_GROUP       "Cone"
-# define BRAND_WELCOME_TITLE    "Welcome to Cone Player!"
-# define BRAND_WELCOME_TEXT     "Cone Player is a free and open source media player based on VLC. It plays most " \
+# define BRAND_CORE_GROUP       "SlopCone"
+# define BRAND_WELCOME_TITLE    "Welcome to SlopCone Player!"
+# define BRAND_WELCOME_TEXT     "SlopCone Player is a free and open source media player based on VLC. It plays most " \
                                 "video and audio files as well as DVDs, Audio CDs, VCDs and various " \
                                 "streaming protocols."
 /* About dialog (help.cpp closes the last paragraph); the links take the accent color
  * (style/rdwidgetstyle.cpp) */
-# define BRAND_ABOUT_TEXT       "<p>Cone Player, based on <a href=\"https://www.videolan.org/vlc/\"><span style=\" text-decoration: underline;\">VLC media player</span></a> by VideoLAN. " \
+# define BRAND_ABOUT_TEXT       "<p>SlopCone Player, based on <a href=\"https://www.videolan.org/vlc/\"><span style=\" text-decoration: underline;\">VLC media player</span></a> by VideoLAN. " \
                                 "Design by <a href=\"https://www.figma.com/community/file/1691465999134370980/vlc-redesign\"><span style=\" text-decoration: underline;\">Juxtopposed</span></a> " \
                                 "(<a href=\"https://creativecommons.org/licenses/by/4.0/\"><span style=\" text-decoration: underline;\">CC BY 4.0</span></a>). " \
-                                "Built by StickyGonzales.</p><p>Cone Player is not affiliated with VideoLAN or Juxtopposed."
-/* VLC's seasonal cones (Christmas, April fools) are VLC logos: none in Cone */
+                                "Built by StickyGonzales.</p><p>SlopCone Player is not affiliated with VideoLAN or Juxtopposed."
+/* VLC's seasonal cones (Christmas, April fools) are VLC logos: none in SlopCone */
 # define BRAND_SEASONAL_LOGOS   0
-/* About dialog: "Cone Player 1.0.0" as the title, "based on VLC <version>" under it (Decision 58;
+/* About dialog: "SlopCone Player 1.0.0" as the title, "based on VLC <version>" under it (Decision 58;
  * BRAND_VERSION comes from configure --with-brand-version / meson -Dbrand-version) */
-# define BRAND_ABOUT_TITLE      "Cone Player " BRAND_VERSION
+# define BRAND_ABOUT_TITLE      "SlopCone Player " BRAND_VERSION
 # define BRAND_VERSION_TEXT     "based on VLC " VERSION
 
 /* logo for the redesign's icon path (widgets/qml/RdIcon.qml loads qrc:///rd/<name>.svg): one
@@ -78,17 +78,17 @@
 # define BRAND_LOGO_ICON_LARGE  "cone-logo"
 # define BRAND_LOGO_SVG         "qrc:///rd/cone-logo.svg"
 
-/* where the app keeps its settings, apart from an installed VLC's (the identity name "Cone", kept
+/* where the app keeps its settings, apart from an installed VLC's (the identity name "SlopCone", kept
  * by the rename so no setting is lost, redesign/RENAME_CONE_PLAYER.md R4): the folder in %APPDATA%
  * (src/win32/dirs.c APP_DIR_NAME), the Qt settings' organization (vlc-qt-interface.ini in it)
  * and the registry key of the interface language (bin/winvlc.c reads it at startup) */
-# define BRAND_CONFIG_DIR       "Cone"
-# define BRAND_REGISTRY_KEY     "Software\\Cone\\"
+# define BRAND_CONFIG_DIR       "SlopCone"
+# define BRAND_REGISTRY_KEY     "Software\\SlopCone\\"
 /* the installer's ProgID prefix and registered application name, and its install key
  * (extras/package/win32/NSIS, configure BRAND_PROGID / BRAND_REGKEY): the file association
  * dialog of the preferences uses them */
-# define BRAND_PROGID           "Cone"
-# define BRAND_INSTALL_REGKEY   "Software\\Cone"
+# define BRAND_PROGID           "SlopCone"
+# define BRAND_INSTALL_REGKEY   "Software\\SlopCone"
 /* Linux: the desktop ID of the app (cone-player.desktop and the icon cone-player of the tarball,
  * the AppImage and the .deb, .github/scripts/linux-package.sh), which Wayland (the window's app
  * id) and X11 (WM_CLASS) use to find the app's name and icon for its windows; the D-Bus MPRIS
@@ -101,7 +101,7 @@
 #  define BRAND_STRINGIFY(x)    BRAND_STRINGIFY_(x)
 #  define BRAND_DESKTOP_FILE    BRAND_STRINGIFY(CONE_DESKTOP_ID)
 # else
-#  define BRAND_DESKTOP_FILE    "cone-player"
+#  define BRAND_DESKTOP_FILE    "slopcone-player"
 # endif
 
 #else

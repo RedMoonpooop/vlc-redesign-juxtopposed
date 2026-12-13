@@ -1,6 +1,6 @@
-# Cone for macOS release (redesign/MACOS_NOTES.md): every release builds a Mac .dmg next to Windows
+# SlopCone for macOS release (redesign/MACOS_NOTES.md): every release builds a Mac .dmg next to Windows
 # and Linux. A pushed release tag (vX.Y.Z for Windows, linux-vX.Y.Z[-label] for Linux, or
-# macos-vX.Y.Z[-label] for macOS alone) builds Cone for Apple Silicon and Intel with build-macos.yml
+# macos-vX.Y.Z[-label] for macOS alone) builds SlopCone for Apple Silicon and Intel with build-macos.yml
 # (smoke checks included) and prepares a GitHub Release with both .dmg files and their SHA-256
 # checksums as a DRAFT pre-release named macos-v<version>: nothing is public until someone presses
 # Publish on the draft in the Releases page. A second tag of the same version (the Windows and the
@@ -52,7 +52,7 @@ jobs:
             exit 1
           fi
           echo "version=$V" >> "$GITHUB_OUTPUT"
-          echo "Releasing Cone $V for macOS from $GITHUB_REF_NAME ($GITHUB_SHA)"
+          echo "Releasing SlopCone $V for macOS from $GITHUB_REF_NAME ($GITHUB_SHA)"
 
   build:
     needs: guard
@@ -96,12 +96,12 @@ jobs:
           sha256sum ./*.dmg | sed 's| \./| |' > SHA256SUMS.txt
           cat SHA256SUMS.txt
           {
-            echo "Cone $VERSION for macOS, experimental preview. Based on the development version of VLC media player (VLC 4)."
+            echo "SlopCone $VERSION for macOS, experimental preview. Based on the development version of VLC media player (VLC 4)."
             echo
             echo "- **Apple Silicon** (M1 and later): the \`-macos-arm64.dmg\`. **Intel Macs**: the \`-macos-x86_64.dmg\`. macOS 12 or later."
-            echo "- Open the .dmg and drag **Cone Player** to Applications."
-            echo "- Cone has no Apple Developer ID, so macOS blocks the first start. Right-click Cone Player in Applications > **Open** > **Open**. On macOS 15 and later: System Settings > Privacy & Security > \"Cone Player was blocked\" > **Open Anyway**."
-            echo "- Cone keeps its own settings and runs next to an installed VLC without touching it."
+            echo "- Open the .dmg and drag **SlopCone Player** to Applications."
+            echo "- SlopCone has no Apple Developer ID, so macOS blocks the first start. Right-click SlopCone Player in Applications > **Open** > **Open**. On macOS 15 and later: System Settings > Privacy & Security > \"SlopCone Player was blocked\" > **Open Anyway**."
+            echo "- SlopCone keeps its own settings and runs next to an installed VLC without touching it."
             echo "- Checked on GitHub's Mac runners before release: the .dmg, the signature, the window, H.264 and HEVC playback with subtitles, quitting and every plug-in. Picture and sound are not checked there: please tell us how it plays on your Mac."
             echo
             echo "Design by Juxtopposed (CC BY 4.0), built by StickyGonzales. Not affiliated with VideoLAN."
@@ -134,7 +134,7 @@ jobs:
           else
             gh release create "$TAG" out/*.dmg out/SHA256SUMS.txt \
               --draft --prerelease --target "$GITHUB_SHA" \
-              --title "Cone $VERSION for macOS (experimental preview)" --notes-file out/notes.md
+              --title "SlopCone $VERSION for macOS (experimental preview)" --notes-file out/notes.md
             echo "Draft: $(gh release view "$TAG" --json url --jq .url)" | tee -a "$GITHUB_STEP_SUMMARY"
           fi
           # what GitHub stored: every file under its own name, every SHA256SUMS.txt line one of

@@ -50,10 +50,10 @@ static char *config_GetKnownFolder (KNOWNFOLDERID id)
     return result;
 }
 
-/* redesign (brand layer, public profile): Cone keeps its settings, media library, art cache
+/* redesign (brand layer, public profile): SlopCone keeps its settings, media library, art cache
  * and data in its own folder, apart from an installed VLC's (redesign/CONE_RELEASE_NOTES.md) */
 #ifdef VLC_BRAND_PUBLIC
-# define APP_DIR_NAME "Cone"
+# define APP_DIR_NAME "SlopCone"
 #else
 # define APP_DIR_NAME "vlc"
 #endif

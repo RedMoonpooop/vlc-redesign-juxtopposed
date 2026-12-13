@@ -45,7 +45,7 @@ DEFINE_PROPERTYKEY(PKEY_Device_FriendlyName, 0xa45c254e, 0xdf1c, 0x4efd,
 #include <vlc_modules.h>
 #include "mmdevice.h"
 
-/* redesign (brand layer, public profile): Cone's own audio session (own volume mixer entry and
+/* redesign (brand layer, public profile): SlopCone's own audio session (own volume mixer entry and
  * own saved session volume), apart from an installed VLC's; must be same as in winstore.c */
 #ifdef VLC_BRAND_PUBLIC
 DEFINE_GUID (GUID_VLC_AUD_OUT, 0xd6fea21e, 0x9ef9, 0x4b64,

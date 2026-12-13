@@ -1,4 +1,4 @@
-# Linux 64-bit portable build of Cone (redesign/LINUX_NOTES.md). Manual runs:
+# Linux 64-bit portable build of SlopCone (redesign/LINUX_NOTES.md). Manual runs:
 #   Actions > build-linux > Run workflow (or: gh workflow run build-linux.yml --ref <branch>)
 # GitHub offers the manual run only once this file is on the default branch (redesign); until
 # then pushes to the Linux branch start it (commits with [skip ci] do not).
@@ -23,7 +23,7 @@ on:
     inputs:
       package-suffix:
         # brand layer: appended to the package name only (e.g. "-beta":
-        # Cone-0.1.0-beta-linux-x86_64.tar.xz), never to the app's version
+        # SlopCone-0.1.0-beta-linux-x86_64.tar.xz), never to the app's version
         description: 'Package name suffix (e.g. -beta)'
         type: string
         default: ''
@@ -45,8 +45,8 @@ concurrency:
 
 env:
   # the build image, built from .github/linux/jammy.Dockerfile by the "Build image" step
-  VLC_IMAGE: cone-linux-build:jammy
-  # Cone, the public profile (Decision 50); the vlc profile is not built for Linux
+  VLC_IMAGE: slopcone-linux-build:jammy
+  # SlopCone, the public profile (Decision 50); the vlc profile is not built for Linux
   VLC_BRAND: public
   # ccache used inside the image (it has none): pinned release and its SHA-256
   CCACHE_VERSION: 4.10.2
@@ -168,7 +168,7 @@ jobs:
           docker run --rm "$VLC_IMAGE" sh -c 'ldd --version | head -n 1; qmake6 -query QT_VERSION' \
             | tee -a "$GITHUB_STEP_SUMMARY"
 
-      # Cone's version and the package name suffix: a linux-vX.Y.Z tag sets X.Y.Z (default 0.1.0);
+      # SlopCone's version and the package name suffix: a linux-vX.Y.Z tag sets X.Y.Z (default 0.1.0);
       # linux-vX.Y.Z-<label> (linux-v0.1.0-beta) also puts "-<label>" into the package names, like
       # the package-suffix input (as build-windows.yml does with vX.Y.Z tags)
       - name: Version
@@ -239,7 +239,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         continue-on-error: ${{ github.workflow == 'build-linux' }}
         with:
-          name: cone-linux-x86_64
+          name: slopcone-linux-x86_64
           path: linux/*.tar.xz
           compression-level: 0
           retention-days: 1
@@ -252,7 +252,7 @@ jobs:
           echo "$APPIMAGE_RUNTIME_SHA256  /tmp/appimage-runtime" | sha256sum -c -
           TARBALL=$(ls linux/*-linux-x86_64.tar.xz | head -n 1)
           FOLDER=${TARBALL%.tar.xz}
-          # Cone-0.1.0-beta-linux-x86_64.tar.xz -> Cone-0.1.0-beta-x86_64.AppImage
+          # SlopCone-0.1.0-beta-linux-x86_64.tar.xz -> SlopCone-0.1.0-beta-x86_64.AppImage
           APPIMAGE=$(basename "$FOLDER" | sed 's/-linux-x86_64$/-x86_64/').AppImage
           .github/scripts/linux-appimage.sh "$FOLDER" /tmp/appimage-runtime "linux/$APPIMAGE"
           echo "AppImage: $APPIMAGE ($(du -h "linux/$APPIMAGE" | cut -f1))" >> "$GITHUB_STEP_SUMMARY"
@@ -262,13 +262,13 @@ jobs:
       - uses: actions/upload-artifact@v4
         continue-on-error: ${{ github.workflow == 'build-linux' }}
         with:
-          name: cone-linux-appimage-x86_64
+          name: slopcone-linux-appimage-x86_64
           path: linux/*.AppImage
           compression-level: 0
           retention-days: 1
 
-      # Cone Player's Debian package (amd64) of the same folder: /opt/cone-player, the command
-      # cone-player, its menu entry and icons, next to a normal VLC (linux-deb.sh)
+      # SlopCone Player's Debian package (amd64) of the same folder: /opt/slopcone-player, the command
+      # slopcone-player, its menu entry and icons, next to a normal VLC (linux-deb.sh)
       - name: Debian package
         if: ${{ env.VLC_BRAND == 'public' }}
         run: |
@@ -282,7 +282,7 @@ jobs:
         if: ${{ env.VLC_BRAND == 'public' }}
         continue-on-error: ${{ github.workflow == 'build-linux' }}
         with:
-          name: cone-linux-deb-amd64
+          name: slopcone-linux-deb-amd64
           path: linux/*.deb
           compression-level: 0
           retention-days: 1

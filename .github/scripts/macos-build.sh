@@ -1,17 +1,17 @@
 #!/bin/bash
-# Experimental macOS build of Cone (the public profile) on a GitHub macOS runner
+# Experimental macOS build of SlopCone (the public profile) on a GitHub macOS runner
 # (build-macos.yml, redesign/MACOS_NOTES.md). VLC's own macOS steps
 # (extras/package/macosx/build.sh): its extra tools, VideoLAN's prebuilt contribs, then VLC with
-# autotools. Two differences: the interface is Qt (Cone's redesign) instead of VLC's native macOS
+# autotools. Two differences: the interface is Qt (SlopCone's redesign) instead of VLC's native macOS
 # interface, which is not built, and Qt comes from Qt's own macOS binaries (VLC's contribs build
 # no Qt for macOS).
 #   macos-build.sh build      tools, contribs, configure, make, make install into macos-install/
-#   macos-build.sh package    "Cone Player.app" and its .dmg in macos/ (macos-package.sh)
+#   macos-build.sh package    "SlopCone Player.app" and its .dmg in macos/ (macos-package.sh)
 # Environment:
 #   HOST_ARCH                  aarch64 (Apple Silicon) or x86_64 (Intel)
 #   QT_ROOT                    Qt 6 for macOS (the folder with bin/qmake)
 #   VLC_PREBUILT_CONTRIBS_URL  VideoLAN's prebuilt contribs for this source (empty: built from source)
-#   BRAND_VERSION              Cone's version (empty: configure's default)
+#   BRAND_VERSION              SlopCone's version (empty: configure's default)
 #   VLC_CCACHE_BINS_PATH       optional: a folder with cc / c++ links to ccache
 set -euo pipefail
 
@@ -48,7 +48,7 @@ ACTUAL_HOST_ARCH="$(get_actual_arch "$HOST_ARCH")"
 
 build() {
     vlcSetBaseEnvironment
-    echo "Building Cone for macOS $ACTUAL_HOST_ARCH ($HOST_TRIPLET) on $BUILD_TRIPLET, SDK $SDKROOT"
+    echo "Building SlopCone for macOS $ACTUAL_HOST_ARCH ($HOST_TRIPLET) on $BUILD_TRIPLET, SDK $SDKROOT"
     echo "Qt: $("$SHIM/qmake6" -query QT_VERSION) at $QT_ROOT"
 
     echo "::group::extras/tools"
@@ -91,8 +91,8 @@ build() {
     local brand=(--with-brand=public)
     if [ -n "${BRAND_VERSION:-}" ]; then brand+=(--with-brand-version="$BRAND_VERSION"); fi
     cd "$BUILD"
-    # VLC's macOS options (configure.sh), then Cone's: the Qt interface instead of the native
-    # one (the later option wins), no Sparkle updater (Cone has its own update notice), no
+    # VLC's macOS options (configure.sh), then SlopCone's: the Qt interface instead of the native
+    # one (the later option wins), no Sparkle updater (SlopCone has its own update notice), no
     # crash reporter, and no debug checks that end the player on a failed assertion
     "$ROOT/extras/package/macosx/configure.sh" \
         --build="$BUILD_TRIPLET" \

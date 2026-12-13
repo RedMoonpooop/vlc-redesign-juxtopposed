@@ -15,7 +15,7 @@
  * along with this program; if not, write to the Free Software
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston MA 02110-1301, USA.
  *****************************************************************************/
-// redesign (redesign/OSD_INVENTORY.md "Final style"): Cone's on-screen message, the latest one of
+// redesign (redesign/OSD_INVENTORY.md "Final style"): SlopCone's on-screen message, the latest one of
 // the core (RdOsd) or of the interface (UINotifier), one at a time. A 44 px box like the bar's
 // parts: radius 10, BG/A3 Transparent with the bar's 1 px Divider/Dim edge and Figma's shadow; a
 // plain icon, the name, the value, and the key that caused it in a small key cap. Volume and

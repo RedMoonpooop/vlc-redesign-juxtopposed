@@ -1,4 +1,4 @@
-# Smoke checks of a public (Cone) Windows build on a GitHub Windows runner, after every public
+# Smoke checks of a public (SlopCone) Windows build on a GitHub Windows runner, after every public
 # build (build-windows.yml calls it) or by hand on an earlier build run's artifacts
 # (smoke-windows-manual.yml); redesign/CI_SMOKE_NOTES.md. The checks: .github/scripts/win64-smoke.ps1.
 # No job here asks for permissions: a release run (release.yml -> build-windows.yml) grants
@@ -91,8 +91,8 @@ jobs:
           ZIP_OK: ${{ steps.zip.outcome }}
           INSTALLER_OK: ${{ steps.installer.outcome }}
         run: |
-          if ($env:ZIP_OK -ne 'success') { Write-Host "::error title=Cone smoke checks::the build's portable zip artifact (vlc-redesign-win64-public) could not be downloaded: its upload failed (Actions storage full?) or it expired"; exit 1 }
-          if ($env:INSTALLER_OK -ne 'success') { Write-Host "::error title=Cone smoke checks::the build's installer artifact (cone-installer-win64) could not be downloaded: the installer step or its upload failed, or it expired"; exit 1 }
+          if ($env:ZIP_OK -ne 'success') { Write-Host "::error title=SlopCone smoke checks::the build's portable zip artifact (vlc-redesign-win64-public) could not be downloaded: its upload failed (Actions storage full?) or it expired"; exit 1 }
+          if ($env:INSTALLER_OK -ne 'success') { Write-Host "::error title=SlopCone smoke checks::the build's installer artifact (cone-installer-win64) could not be downloaded: the installer step or its upload failed, or it expired"; exit 1 }
           if ($env:BUILD_RUN_ID) { "Checking the artifacts of build-windows run $env:BUILD_RUN_ID" | Tee-Object -Append -FilePath $env:GITHUB_STEP_SUMMARY }
           Get-ChildItem smoke-in -Recurse -Depth 1 | Select-Object FullName, Length | Format-Table -AutoSize
 

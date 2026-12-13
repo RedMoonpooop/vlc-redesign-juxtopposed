@@ -12,7 +12,7 @@ RUNTIME=${2:?}
 OUT=${3:?}
 
 # the top-level .desktop names the launcher (Exec=) and the icon (Icon=, a .png next to it); an
-# AppImage's integration tools (AppImageLauncher, appimaged, Gear Lever) read both, and Cone's
+# AppImage's integration tools (AppImageLauncher, appimaged, Gear Lever) read both, and SlopCone's
 # usr/share/applications and usr/share/icons inside
 DESKTOP=$(find "$DIR" -maxdepth 1 -name '*.desktop' | head -n 1)
 [ -n "$DESKTOP" ] || { echo "no desktop file in $DIR" >&2; exit 1; }

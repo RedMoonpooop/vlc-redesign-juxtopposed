@@ -212,10 +212,10 @@ static void ShowDialog   ( intf_thread_t *, int, int, intf_dialog_args_t * );
 #define FULLSCREEN_CLOSE_TEXT N_( "Show a close button in fullscreen" )
 #define FULLSCREEN_CLOSE_LONGTEXT N_( "Show a close button at the right end of the top bar "                                      "in fullscreen. It works like the close button of the window." )
 
-/* redesign: Cone's update notice (util/rd_update_check.cpp) */
-#define CONE_UPDATE_CHECK_TEXT N_( "Check for updates" )
-#define CONE_UPDATE_CHECK_LONGTEXT N_( "Once a day at most, when Cone starts, ask GitHub " \
-                                      "for the latest release of Cone and tell when a newer " \
+/* redesign: SlopCone's update notice (util/rd_update_check.cpp) */
+#define SLOPCONE_UPDATE_CHECK_TEXT N_( "Check for updates" )
+#define SLOPCONE_UPDATE_CHECK_LONGTEXT N_( "Once a day at most, when SlopCone starts, ask GitHub " \
+                                      "for the latest release of SlopCone and tell when a newer " \
                                       "one is available. Nothing is downloaded or installed." )
 
 #define QT_QML_DEBUG_TEXT N_( "set the options for qml debugger" )
@@ -397,7 +397,7 @@ static const int i_process_priority_list[] = { -2, -1, 0, 1, 2 };
 static const char *const psz_process_priority_text[] =
     { N_( "Lowest" ), N_( "Low" ), N_( "Normal" ), N_( "High" ), N_( "Highest" ) };
 
-/* Cone extra (Decision 71, redesign/UP_NEXT_PLAN.md): RdUpNext */
+/* SlopCone extra (Decision 71, redesign/UP_NEXT_PLAN.md): RdUpNext */
 #define AUTOPLAY_NEXT_TEXT N_( "When an episode ends" )
 #define AUTOPLAY_NEXT_LONGTEXT N_( "What happens at the end of an episode of a show folder " \
     "(S01E02, 1x02 ...). Play the next episode: the Up Next card counts down, then the next " \
@@ -408,7 +408,7 @@ static const char *const psz_process_priority_text[] =
 #define AUTOPLAY_COUNTDOWN_LONGTEXT N_( "How long the Up Next card counts down before the next " \
     "episode starts." )
 #define AUTOPLAY_CREDITS_LEAD_TEXT N_( "Show Up Next" )
-#define AUTOPLAY_CREDITS_LEAD_LONGTEXT N_( "When the Up Next card appears if Cone does not know " \
+#define AUTOPLAY_CREDITS_LEAD_LONGTEXT N_( "When the Up Next card appears if SlopCone does not know " \
     "where the credits start. A credits chapter, or where you went on to the next episode of the " \
     "show before, comes first. The card never shows before the last 8 minutes." )
 #define AUTOPLAY_STILL_WATCHING_TEXT N_( "Ask if I'm still watching after 3 episodes" )
@@ -527,9 +527,9 @@ vlc_module_begin ()
               UPDATER_DAYS_TEXT, nullptr )
 #endif
 #ifdef VLC_BRAND_PUBLIC
-    /* redesign: Cone never builds VLC's checker (configure.ac); it has its own notice */
-    add_bool( "qt-cone-update-check", true, CONE_UPDATE_CHECK_TEXT,
-              CONE_UPDATE_CHECK_LONGTEXT )
+    /* redesign: SlopCone never builds VLC's checker (configure.ac); it has its own notice */
+    add_bool( "qt-slopcone-update-check", true, SLOPCONE_UPDATE_CHECK_TEXT,
+              SLOPCONE_UPDATE_CHECK_LONGTEXT )
 #endif
 
 #ifdef QT_QML_DEBUG
@@ -546,7 +546,7 @@ vlc_module_begin ()
 
     add_bool( "qt-titlebar",
 #if defined(_WIN32) || defined(VLC_BRAND_PUBLIC)
-              /* use CSD by default on windows; redesign: and in Cone on Linux too, whose top
+              /* use CSD by default on windows; redesign: and in SlopCone on Linux too, whose top
                * bar holds the window buttons (redesign/LINUX_NOTES.md, Decisions (Sticky)) */
               false,
 #else
@@ -643,7 +643,7 @@ vlc_module_begin ()
     add_bool( "qt-seek-subtitle-timeline", false, SEEK_SUBTITLE_TIMELINE_TEXT,
               SEEK_SUBTITLE_TIMELINE_LONGTEXT )
 
-    /* Cone extra (Decision 71): when an episode ends, play the next one (Cone's default), show
+    /* SlopCone extra (Decision 71): when an episode ends, play the next one (SlopCone's default), show
      * Up Next and wait for a click, or do nothing (the vlc profile's default, like stock VLC);
      * UP_NEXT_PLAN.md 2.3. It was a switch (0 / 1) and, before 1.0, 0 Off / 1 Ask / 2 Always:
      * rdupnext::modeFromOption reads all of them */
@@ -763,7 +763,7 @@ static void *ThreadCleanup( qt_intf_t *p_intf, CleanupReason cleanupReason );
 /* redesign (macOS, issue #69): Finder opens files (double-click, Open With, a file dropped on
  * the Dock icon) with an "open documents" Apple event, not on the command line; Qt turns it
  * into QEvent::FileOpen on the application, at the start (before the interface exists, so the
- * filter is installed right after the QApplication) as when Cone already runs. VLC's own
+ * filter is installed right after the QApplication) as when SlopCone already runs. VLC's own
  * macOS interface handles these, the Qt interface did not: the file was ignored. The files of
  * one event batch (several selected in Finder arrive one by one) go to the play queue
  * together and the first one plays, as the command line does. */
@@ -790,7 +790,7 @@ protected:
         QUrl url = open->url();
         if (!url.isValid() || url.isEmpty())
             url = QUrl::fromLocalFile(open->file());
-        // a file already waiting is not added twice (a start's file can come through Cone's own
+        // a file already waiting is not added twice (a start's file can come through SlopCone's own
         // handler, bin/darwinvlc.m, and AppKit's delivery to Qt)
         const QString mrl = url.toString(QUrl::FullyEncoded);
         if (url.isValid() && !url.isEmpty() && !m_urls.contains(mrl))
@@ -852,7 +852,7 @@ static int OpenInternal( qt_intf_t *p_intf )
      * redesign (macOS, issue #69): also not on macOS. The check program sits in the app bundle
      * (Contents/MacOS), so its QApplication checks in with LaunchServices as the app itself and
      * takes the "open documents" request of a start from Finder, then exits with it: the file
-     * never reached Cone (build-macos runs 18 to 31; a minimal Cocoa app gets it). A Mac app that
+     * never reached SlopCone (build-macos runs 18 to 31; a minimal Cocoa app gets it). A Mac app that
      * LaunchServices starts always has the window server, and the bundle ships its own Qt. */
     char *path = config_GetSysPath(VLC_PKG_LIBEXEC_DIR, "vlc-qt-check");
     if (unlikely(path == NULL))
@@ -1074,7 +1074,7 @@ static void *Thread( void *obj )
     auto vlcQtMessageHandler = VlcQtMessageHandlerRegisterer{VLC_OBJECT(p_intf)};
 
 #if defined(VLC_BRAND_PUBLIC) && !defined(_WIN32)
-    /* redesign (brand layer): Cone's own window class on X11, the name of its desktop file */
+    /* redesign (brand layer): SlopCone's own window class on X11, the name of its desktop file */
     char vlc_name[] = BRAND_DESKTOP_FILE; /* for WM_CLASS */
 #else
     char vlc_name[] = "vlc"; /* for WM_CLASS */
@@ -1253,7 +1253,7 @@ static void *Thread( void *obj )
     {
         QString configDir = cConfigDir;
         free( cConfigDir );
-        /* redesign (brand layer): the app's own folder ("vlc" or "Cone") */
+        /* redesign (brand layer): the app's own folder ("vlc" or "SlopCone") */
         if( configDir.endsWith( "\\" BRAND_CONFIG_DIR ) )
             configDir.chop( sizeof( BRAND_CONFIG_DIR ) ); /* the app dir is added again by QSettings */
         QSettings::setPath( QSettings::IniFormat, QSettings::UserScope, configDir );
@@ -1587,8 +1587,8 @@ static void *Thread( void *obj )
 
     app.setDesktopFileName( BRAND_DESKTOP_FILE );
 #if defined(VLC_BRAND_PUBLIC) && !defined(_WIN32)
-    /* redesign (brand layer): Qt's own caches (QML, graphics pipelines) in Cone's cache folder
-     * (~/.cache/Cone), not VLC's ~/.cache/vlc; the settings name their folder themselves */
+    /* redesign (brand layer): Qt's own caches (QML, graphics pipelines) in SlopCone's cache folder
+     * (~/.cache/SlopCone), not VLC's ~/.cache/vlc; the settings name their folder themselves */
     app.setApplicationName( BRAND_CONFIG_DIR );
 #endif
 

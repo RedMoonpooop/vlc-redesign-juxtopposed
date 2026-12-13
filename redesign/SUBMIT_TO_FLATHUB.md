@@ -49,7 +49,7 @@ The other choice would be an app ID derived from this repository's name (`io.git
 
 Not asked for: home or host file access (any other file comes through the file chooser portal, "Open with" or drag and drop), session bus access beyond the two names, devices other than the GPU.
 
-**Updates:** the Flatpak's launcher starts Cone with `--no-qt-cone-update-check`: Flathub updates the app, and Flathub apps must not offer their own updates.
+**Updates:** the Flatpak's launcher starts Cone with `--no-qt-slopcone-update-check`: Flathub updates the app, and Flathub apps must not offer their own updates.
 
 ## 5. Submitting (StickyGonzales, after section 2)
 Flathub reviews a pull request to its `flathub/flathub` repository; after it is accepted, Flathub makes a repository just for the app.

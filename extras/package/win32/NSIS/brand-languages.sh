@@ -22,7 +22,7 @@ for f in "$dir"/*Extra.nsh; do
     ' "$f"
 done
 
-# The English component names and descriptions, as Cone's installer words them (the other
+# The English component names and descriptions, as SlopCone's installer words them (the other
 # languages keep VLC's translations, with the name replaced above)
 for f in "$dir"/EnglishExtra.nsh; do
     [ -f "$f" ] || continue

@@ -1051,7 +1051,7 @@ bool InterfaceWindowHandlerWin32::eventFilter(QObject* obj, QEvent* ev)
     switch( msg->message )
     {
         case WM_SETTINGCHANGE:
-            // redesign: "Animation effects" switched on or off while Cone runs
+            // redesign: "Animation effects" switched on or off while SlopCone runs
             if (msg->wParam == SPI_SETCLIENTAREAANIMATION)
                 static_cast<MainCtxWin32*>(m_mainCtx)->updateSystemAnimations();
             break;

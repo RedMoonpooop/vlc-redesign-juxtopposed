@@ -1,11 +1,11 @@
-# macOS build of Cone (redesign/MACOS_NOTES.md): "Cone Player.app" in a .dmg, signed ad hoc (no
+# macOS build of SlopCone (redesign/MACOS_NOTES.md): "SlopCone Player.app" in a .dmg, signed ad hoc (no
 # Apple developer account), never released by this workflow itself. Apple Silicon (arm64) and
 # Intel (x86_64) on every run; a manual run can leave Intel out (the "intel" input).
 #   Actions > build-macos > Run workflow with "Use workflow from" set to a branch, a push to
 #   wip/macos-build (commits with [skip ci] do not start it), or release-macos.yml (every release
 #   tag: v*, linux-v*, macos-v*)
 # VLC's own macOS steps (extras/package/macosx/build.sh) with VideoLAN's prebuilt contribs, the
-# Qt interface (Cone's redesign) instead of VLC's native macOS one, and Qt from Qt's own macOS
+# Qt interface (SlopCone's redesign) instead of VLC's native macOS one, and Qt from Qt's own macOS
 # binaries (VLC's contribs build no Qt for macOS): .github/scripts/macos-build.sh,
 # macos-package.sh. Then the smoke checks on a second runner (smoke-macos.yml).
 name: build-macos
@@ -184,7 +184,7 @@ jobs:
             echo "CCACHE_MAXSIZE=2G"
           } >> "$GITHUB_ENV"
 
-      # a vX.Y.Z / macos-vX.Y.Z tag sets Cone's version (default 0.1.0); the package-suffix input
+      # a vX.Y.Z / macos-vX.Y.Z tag sets SlopCone's version (default 0.1.0); the package-suffix input
       # goes into the file name only
       - name: Version
         id: version
@@ -226,7 +226,7 @@ jobs:
           path: .ccache
           key: ${{ steps.cachekey.outputs.key }}
 
-      - name: Cone Player.app and .dmg
+      - name: SlopCone Player.app and .dmg
         env:
           BRAND_VERSION: ${{ steps.version.outputs.brand-version }}
           BRAND_PACKAGE_SUFFIX: ${{ steps.version.outputs.package-suffix }}

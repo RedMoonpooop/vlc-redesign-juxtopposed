@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Cone Player's AppStream file for its Flatpak (extras/package/flatpak, redesign/SUBMIT_TO_FLATHUB.md) -->
+<!-- SlopCone Player's AppStream file for its Flatpak (extras/package/flatpak, redesign/SUBMIT_TO_FLATHUB.md) -->
 <component type="desktop-application">
-  <id>io.github.StickyGonzales.ConePlayer</id>
-  <name>Cone Player</name>
+  <id>io.github.StickyGonzales.SlopConePlayer</id>
+  <name>SlopCone Player</name>
   <summary>Play videos and music with a modern interface</summary>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>GPL-2.0-or-later AND LGPL-2.1-or-later</project_license>
@@ -12,7 +12,7 @@
 
   <description>
     <p>
-      Cone Player is a media player for your videos and music. It plays almost any file and
+      SlopCone Player is a media player for your videos and music. It plays almost any file and
       stream with the engine of VLC media player, and wraps it in a calm, modern interface: the
       "VLC Redesign" by the designer Juxtopposed, built for real.
     </p>
@@ -29,13 +29,13 @@
       license. Engine: VLC media player by VideoLAN and its contributors.
     </p>
     <p>
-      Experimental: Cone Player follows the development version of VLC media player (VLC 4). It is
+      Experimental: SlopCone Player follows the development version of VLC media player (VLC 4). It is
       not affiliated with or endorsed by VideoLAN or Juxtopposed; VLC is a trademark of the
       VideoLAN non-profit organization.
     </p>
   </description>
 
-  <launchable type="desktop-id">io.github.StickyGonzales.ConePlayer.desktop</launchable>
+  <launchable type="desktop-id">io.github.StickyGonzales.SlopConePlayer.desktop</launchable>
   <provides>
     <binary>cone</binary>
   </provides>
@@ -106,7 +106,7 @@
         <ul>
           <li>Up Next for shows: the next episode card comes when the credits start</li>
           <li>Files opened from the file manager play in the window that is already open</li>
-          <li>Cone Player shows with its own name and icon in the dock, the media controls and the sound mixer</li>
+          <li>SlopCone Player shows with its own name and icon in the dock, the media controls and the sound mixer</li>
           <li>Hardware video decoding finds the drivers on more distributions</li>
         </ul>
       </description>

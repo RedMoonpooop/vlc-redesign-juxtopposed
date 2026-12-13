@@ -1,13 +1,13 @@
-# Cone Player as a Flatpak (redesign/FLATPAK_NOTES.md): a first step toward Flathub, nothing is
+# SlopCone Player as a Flatpak (redesign/FLATPAK_NOTES.md): a first step toward Flathub, nothing is
 # submitted. Built by .github/workflows/build-flatpak.yml (flatpak-builder in Flathub's KDE 6.10
 # image), or by hand from the repository root:
 #   flatpak-builder --user --install --force-clean build-flatpak \
-#     extras/package/flatpak/io.github.StickyGonzales.ConePlayer.yml
-#   flatpak run io.github.StickyGonzales.ConePlayer
+#     extras/package/flatpak/io.github.StickyGonzales.SlopConePlayer.yml
+#   flatpak run io.github.StickyGonzales.SlopConePlayer
 # The KDE runtime brings Qt 6.10 (the Qt the other Linux builds use from Debian); the libraries
-# VLC needs that the runtime lacks are built below. Cone itself is built from this checkout
+# VLC needs that the runtime lacks are built below. SlopCone itself is built from this checkout
 # (type: dir); a Flathub submission would point at a release tag instead.
-app-id: io.github.StickyGonzales.ConePlayer
+app-id: io.github.StickyGonzales.SlopConePlayer
 runtime: org.kde.Platform
 runtime-version: '6.10'
 sdk: org.kde.Sdk
@@ -168,7 +168,7 @@ modules:
     build-options:
       # the Flatpak's own desktop ID for the window (Wayland app id, X11 class), the media
       # controls and the sound mixer (modules/gui/qt/util/brand.hpp)
-      cppflags: -DCONE_DESKTOP_ID=io.github.StickyGonzales.ConePlayer
+      cppflags: -DCONE_DESKTOP_ID=io.github.StickyGonzales.SlopConePlayer
     build-commands:
       # BUILDCC: the compiler for VLC's build-time helpers (the SDK has no c99 wrapper)
       - ./bootstrap
@@ -201,5 +201,5 @@ modules:
         path: cone
         dest: cone-flatpak
       - type: file
-        path: io.github.StickyGonzales.ConePlayer.metainfo.xml
+        path: io.github.StickyGonzales.SlopConePlayer.metainfo.xml
         dest: cone-flatpak

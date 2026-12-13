@@ -18,7 +18,7 @@
 #ifndef RD_SYNC_SCANNER_HPP
 #define RD_SYNC_SCANNER_HPP
 
-// redesign (Cone build, redesign/SUBTITLE_AUTO_SYNC_NOTES.md section 4): one read of the played
+// redesign (SlopCone build, redesign/SUBTITLE_AUTO_SYNC_NOTES.md section 4): one read of the played
 // file, apart from playback, for the automatic subtitle sync: the loudness of one audio track
 // per 20 ms frame (decoded, as the waveform scanner does) and the times of the lines of its
 // embedded text subtitle tracks (their packets' timestamps, not decoded).

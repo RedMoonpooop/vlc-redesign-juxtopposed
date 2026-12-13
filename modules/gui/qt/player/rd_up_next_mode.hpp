@@ -18,7 +18,7 @@
 #ifndef RD_UP_NEXT_MODE_HPP
 #define RD_UP_NEXT_MODE_HPP
 
-// Cone extra (Decision 71, redesign/UP_NEXT_PLAN.md 2.3): what Cone does when an episode of a show
+// SlopCone extra (Decision 71, redesign/UP_NEXT_PLAN.md 2.3): what SlopCone does when an episode of a show
 // ends, the setting qt-autoplay-next ("When an episode ends"). No Qt, no VLC: unit-tested on its
 // own (tests/test_rd_up_next_mode.cpp).
 namespace rdupnext {

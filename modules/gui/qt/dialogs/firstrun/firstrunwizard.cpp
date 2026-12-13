@@ -50,17 +50,17 @@ FirstRunWizard::FirstRunWizard( qt_intf_t *_p_intf, QWidget *parent)
 
     /* Set the privacy and network policy */
 #ifdef VLC_BRAND_PUBLIC
-    ui.policy->setHtml( qtr( "<p>In order to protect your privacy, <i>Cone</i> "
+    ui.policy->setHtml( qtr( "<p>In order to protect your privacy, <i>SlopCone</i> "
                              "does <b>not</b> collect personal data or transmit them, "
                              "not even in anonymized form, to anyone."
                              "</p>\n"
-                             "<p>Nevertheless, <i>Cone</i> is able to automatically retrieve "
+                             "<p>Nevertheless, <i>SlopCone</i> is able to automatically retrieve "
                              "information about the media in your play queue from third party "
                              "Internet-based services. This includes cover art, track names, "
                              "artist names and other meta-data."
                              "</p>\n"
                              "<p>Consequently, this may entail identifying some of your media files to third party "
-                             "entities. Therefore the <i>Cone</i> developers require your express "
+                             "entities. Therefore the <i>SlopCone</i> developers require your express "
                              "consent for the media player to access the Internet automatically."
                              "</p>\n" ) );
 #else
@@ -82,8 +82,8 @@ FirstRunWizard::FirstRunWizard( qt_intf_t *_p_intf, QWidget *parent)
 
 #ifdef VLC_BRAND_PUBLIC
     /* brand layer: the .ui texts of the default choices name VLC */
-    ui.explainerLabel->setText( qtr( "<i>Cone will automatically switch to dark mode accordingly with system settings</i>" ) );
-    ui.layoutExplainer->setText( qtr( "<i>Cone will use a modern layout with no menubar or pinned controls but with client-side decoration</i>" ) );
+    ui.explainerLabel->setText( qtr( "<i>SlopCone will automatically switch to dark mode accordingly with system settings</i>" ) );
+    ui.layoutExplainer->setText( qtr( "<i>SlopCone will use a modern layout with no menubar or pinned controls but with client-side decoration</i>" ) );
 #endif
 
     /* Set up the button group for colour schemes. */
@@ -226,21 +226,21 @@ void FirstRunWizard::updateColorLabel( QAbstractButton* btn )
     {
         case ColorSchemeModel::System:
 #ifdef VLC_BRAND_PUBLIC
-            ui.explainerLabel->setText( qtr( "<i>Cone will automatically switch to dark mode accordingly with system settings</i>" ) );
+            ui.explainerLabel->setText( qtr( "<i>SlopCone will automatically switch to dark mode accordingly with system settings</i>" ) );
 #else
             ui.explainerLabel->setText( qtr( "<i>VLC will automatically switch to dark mode accordingly with system settings</i>" ) );
 #endif
             break;
         case ColorSchemeModel::Day:
 #ifdef VLC_BRAND_PUBLIC
-            ui.explainerLabel->setText( qtr( "<i>Cone will automatically use light mode</i>" ) );
+            ui.explainerLabel->setText( qtr( "<i>SlopCone will automatically use light mode</i>" ) );
 #else
             ui.explainerLabel->setText( qtr( "<i>VLC will automatically use light mode</i>" ) );
 #endif
             break;
         case ColorSchemeModel::Night:
 #ifdef VLC_BRAND_PUBLIC
-            ui.explainerLabel->setText( qtr( "<i>Cone will automatically use dark mode</i>" ) );
+            ui.explainerLabel->setText( qtr( "<i>SlopCone will automatically use dark mode</i>" ) );
 #else
             ui.explainerLabel->setText( qtr( "<i>VLC will automatically use dark mode</i>" ) );
 #endif
@@ -258,14 +258,14 @@ void FirstRunWizard::updateLayoutLabel( QAbstractButton* btn )
     {
         case MODERN:
 #ifdef VLC_BRAND_PUBLIC
-            ui.layoutExplainer->setText( qtr( "<i>Cone will use a modern layout with no menubar or pinned controls but with client-side decoration</i>" ) );
+            ui.layoutExplainer->setText( qtr( "<i>SlopCone will use a modern layout with no menubar or pinned controls but with client-side decoration</i>" ) );
 #else
             ui.layoutExplainer->setText( qtr( "<i>VLC will use a modern layout with no menubar or pinned controls but with client-side decoration</i>" ) );
 #endif
             break;
         case CLASSIC:
 #ifdef VLC_BRAND_PUBLIC
-            ui.layoutExplainer->setText( qtr( "<i>Cone will use a classic layout with a menubar and pinned controls but with no client-side decoration</i>" ) );
+            ui.layoutExplainer->setText( qtr( "<i>SlopCone will use a classic layout with a menubar and pinned controls but with no client-side decoration</i>" ) );
 #else
             ui.layoutExplainer->setText( qtr( "<i>VLC will use a classic layout with a menubar and pinned controls but with no client-side decoration</i>" ) );
 #endif

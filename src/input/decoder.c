@@ -58,13 +58,13 @@
 
 #include "../video_output/vout_internal.h"
 
-/* redesign (brand layer, public profile): the codec error dialogs name Cone, not VLC; the vlc
+/* redesign (brand layer, public profile): the codec error dialogs name SlopCone, not VLC; the vlc
  * profile compiles VLC's texts as before (redesign/CONE_RELEASE_NOTES.md "Dialog texts") */
 #ifdef VLC_BRAND_PUBLIC
-# define BRAND_TEXT_CODEC_UNSUPPORTED _("Cone could not decode the format \"%4.4s\" (%s)")
-# define BRAND_TEXT_CODEC_UNIDENTIFIED _("Cone could not identify the audio or video codec" )
-# define BRAND_TEXT_MODULE_FAILED _("Cone could not open the %s module.")
-# define BRAND_TEXT_DECODER_FAILED _("Cone could not open the decoder module.")
+# define BRAND_TEXT_CODEC_UNSUPPORTED _("SlopCone could not decode the format \"%4.4s\" (%s)")
+# define BRAND_TEXT_CODEC_UNIDENTIFIED _("SlopCone could not identify the audio or video codec" )
+# define BRAND_TEXT_MODULE_FAILED _("SlopCone could not open the %s module.")
+# define BRAND_TEXT_DECODER_FAILED _("SlopCone could not open the decoder module.")
 #else
 # define BRAND_TEXT_CODEC_UNSUPPORTED _("VLC could not decode the format \"%4.4s\" (%s)")
 # define BRAND_TEXT_CODEC_UNIDENTIFIED _("VLC could not identify the audio or video codec" )

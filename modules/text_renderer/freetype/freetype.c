@@ -138,7 +138,7 @@ vlc_module_begin ()
     set_subcategory( SUBCAT_VIDEO_SUBPIC )
 
 #ifdef HAVE_GET_FONT_BY_FAMILY_NAME
-    /* redesign (Q8, 2026-10-25): Cone's Settings say "System, sans-serif" (Figma): no family
+    /* redesign (Q8, 2026-10-25): SlopCone's Settings say "System, sans-serif" (Figma): no family
      * set means the system font, DEFAULT_FAMILY (Segoe UI on Windows, platform_fonts.h) */
 #ifdef VLC_BRAND_PUBLIC
     add_font("freetype-font", NULL, FONT_TEXT, FAMILY_LONGTEXT)

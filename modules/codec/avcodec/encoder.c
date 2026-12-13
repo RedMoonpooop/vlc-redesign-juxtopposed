@@ -48,10 +48,10 @@
 #include "avcodec.h"
 #include "avcommon.h"
 
-/* redesign (brand layer, public profile): the encoder error names Cone, not VLC; the vlc
+/* redesign (brand layer, public profile): the encoder error names SlopCone, not VLC; the vlc
  * profile compiles VLC's text as before (redesign/CONE_RELEASE_NOTES.md "Dialog texts") */
 #ifdef VLC_BRAND_PUBLIC
-# define BRAND_TEXT_ENCODER_FAILED _("Cone could not open the %4.4s %s encoder.")
+# define BRAND_TEXT_ENCODER_FAILED _("SlopCone could not open the %4.4s %s encoder.")
 #else
 # define BRAND_TEXT_ENCODER_FAILED _("VLC could not open the %4.4s %s encoder.")
 #endif

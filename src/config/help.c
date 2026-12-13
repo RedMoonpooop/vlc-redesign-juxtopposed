@@ -52,12 +52,12 @@
 #endif
 
 /* redesign: brand layer, --version and the help console's title name the public profile's app
- * ("Cone Player 1.0.0, based on VLC <version>", RENAME_CONE_PLAYER.md R1); the vlc profile keeps
+ * ("SlopCone Player 1.0.0, based on VLC <version>", RENAME_CONE_PLAYER.md R1); the vlc profile keeps
  * VLC's texts */
 #ifdef VLC_BRAND_PUBLIC
 # define BRAND_TEXT_VERSION \
-    _("Cone Player %s, based on VLC %s (%s)\n"), BRAND_VERSION, VERSION_MESSAGE
-# define BRAND_CONSOLE_TITLE TEXT("Cone Player ") TEXT(BRAND_VERSION)
+    _("SlopCone Player %s, based on VLC %s (%s)\n"), BRAND_VERSION, VERSION_MESSAGE
+# define BRAND_CONSOLE_TITLE TEXT("SlopCone Player ") TEXT(BRAND_VERSION)
 #else
 # define BRAND_TEXT_VERSION _("VLC version %s (%s)\n"), VERSION_MESSAGE
 # define BRAND_CONSOLE_TITLE TEXT("VLC media player version ") TEXT(PACKAGE_VERSION)
@@ -67,7 +67,7 @@
 static void ShowConsole (void);
 static void PauseConsole (void);
 # ifdef VLC_BRAND_PUBLIC
-/* redesign: the output went into the terminal Cone was started from (ShowConsole) */
+/* redesign: the output went into the terminal SlopCone was started from (ShowConsole) */
 static bool console_attached = false;
 #  define BRAND_HELP_FILE "cone-help.txt"
 # else
@@ -734,7 +734,7 @@ static void ShowConsole( void )
     if( getenv( "PWD" ) ) return; /* Cygwin shell or Wine */
 
 #ifdef VLC_BRAND_PUBLIC
-    /* redesign: Cone.exe is a window program, which Windows starts without the console of the
+    /* redesign: SlopCone.exe is a window program, which Windows starts without the console of the
      * terminal it was typed in: started from one (Command Prompt, PowerShell), --version and
      * --help print into it, as a console program's output does */
     if( AttachConsole( ATTACH_PARENT_PROCESS ) )

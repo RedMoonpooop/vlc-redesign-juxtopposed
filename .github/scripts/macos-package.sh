@@ -1,8 +1,8 @@
 #!/bin/bash
-# "Cone Player.app" and its .dmg from a macOS build's make install (macos-build.sh package;
+# "SlopCone Player.app" and its .dmg from a macOS build's make install (macos-build.sh package;
 # redesign/MACOS_NOTES.md). The layout is VLC.app's (extras/package/macosx/package.mak) without
 # VLC's native interface:
-#   Contents/MacOS/Cone Player        VLC's macOS binary (bin/darwinvlc.m), renamed
+#   Contents/MacOS/SlopCone Player        VLC's macOS binary (bin/darwinvlc.m), renamed
 #   Contents/MacOS/vlc-preparser      VLC's helpers: the bundle's auxiliary executables
 #   Contents/MacOS/vlc-qt-check
 #   Contents/Frameworks/libvlc*.dylib, plugins/, Qt*.framework (macdeployqt)
@@ -18,7 +18,7 @@ OUT="$2"
 ARCH="$3"
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 VERSION="${BRAND_VERSION:-0.1.0}"
-NAME="Cone Player"
+NAME="SlopCone Player"
 APP="$OUT/$NAME.app"
 C="$APP/Contents"
 : "${QT_ROOT:?QT_ROOT is not set}"
@@ -39,7 +39,7 @@ cp -a "$SRC"/lib/libvlc*.dylib "$C/Frameworks/"
 find "$SRC/lib/vlc/plugins" -name 'lib*_plugin.dylib' -exec cp -a {} "$C/Frameworks/plugins/" \;
 echo "$(find "$C/Frameworks/plugins" -name '*.dylib' | wc -l | tr -d ' ') plugins"
 [ -e "$C/Frameworks/plugins/libqt_plugin.dylib" ] || { echo "::error::the Qt interface plugin was not built"; exit 1; }
-[ ! -e "$C/Frameworks/plugins/libmacosx_plugin.dylib" ] || { echo "::error::VLC's native macOS interface was built: Cone uses the Qt interface"; exit 1; }
+[ ! -e "$C/Frameworks/plugins/libmacosx_plugin.dylib" ] || { echo "::error::VLC's native macOS interface was built: SlopCone uses the Qt interface"; exit 1; }
 # the binaries find libvlc in the bundle: make install linked them with the install's library
 # folder as their search path, which is replaced
 for exe in "$C/MacOS/$NAME" "$C/MacOS/vlc-preparser"; do
@@ -55,7 +55,7 @@ cp -R "$SRC/share/vlc/lua" "$C/Resources/share/"
 cp -R "$ROOT/share/hrtfs" "$C/Resources/share/"
 [ -d "$SRC/share/locale" ] && cp -R "$SRC/share/locale" "$C/Resources/share/"
 
-# --- icon: Cone's logo at every size macOS asks for -------------------------------------------------
+# --- icon: SlopCone's logo at every size macOS asks for -------------------------------------------------
 ICONSET="$(mktemp -d)/cone.iconset"
 mkdir -p "$ICONSET"
 ICON_SRC="$ROOT/modules/gui/qt/pixmaps/brand/public/cone-256.png"
@@ -67,7 +67,7 @@ done
 iconutil -c icns "$ICONSET" -o "$C/Resources/cone.icns"
 
 # --- Info.plist -----------------------------------------------------------------------------------
-# own bundle identifier: Cone keeps its settings in ~/Library/Preferences/<identifier> and
+# own bundle identifier: SlopCone keeps its settings in ~/Library/Preferences/<identifier> and
 # ~/Library/Application Support/<identifier> (src/darwin/dirs.m), apart from VLC's
 cat > "$C/Info.plist" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
@@ -78,25 +78,25 @@ cat > "$C/Info.plist" <<EOF
     <key>CFBundleDisplayName</key><string>$NAME</string>
     <key>CFBundleExecutable</key><string>$NAME</string>
     <key>CFBundleIconFile</key><string>cone</string>
-    <key>CFBundleIdentifier</key><string>io.github.stickygonzales.coneplayer</string>
+    <key>CFBundleIdentifier</key><string>io.github.stickygonzales.slopconeplayer</string>
     <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
     <key>CFBundleName</key><string>$NAME</string>
     <key>CFBundlePackageType</key><string>APPL</string>
     <key>CFBundleShortVersionString</key><string>$VERSION</string>
     <key>CFBundleVersion</key><string>$VERSION</string>
-    <key>CFBundleGetInfoString</key><string>Cone Player $VERSION (experimental), based on VLC media player</string>
+    <key>CFBundleGetInfoString</key><string>SlopCone Player $VERSION (experimental), based on VLC media player</string>
     <key>NSHumanReadableCopyright</key><string>Built by StickyGonzales, based on VLC media player (GPLv2 or later). Not a VideoLAN product.</string>
     <key>LSMinimumSystemVersion</key><string>12.0</string>
     <key>LSApplicationCategoryType</key><string>public.app-category.entertainment</string>
     <key>NSHighResolutionCapable</key><true/>
     <key>NSSupportsAutomaticGraphicsSwitching</key><true/>
     <key>NSPrincipalClass</key><string>NSApplication</string>
-    <key>NSLocalNetworkUsageDescription</key><string>Cone Player looks for media servers and devices on your network (UPnP, Bonjour) for its Network view.</string>
-    <key>NSDesktopFolderUsageDescription</key><string>Cone Player plays the media and playlists you keep on your Desktop, and the files a playlist there lists.</string>
-    <key>NSDocumentsFolderUsageDescription</key><string>Cone Player plays the media and playlists you keep in Documents, and the files a playlist there lists.</string>
-    <key>NSDownloadsFolderUsageDescription</key><string>Cone Player plays the media and playlists you keep in Downloads, and the files a playlist there lists.</string>
-    <key>NSRemovableVolumesUsageDescription</key><string>Cone Player plays media from USB drives and memory cards.</string>
-    <key>NSNetworkVolumesUsageDescription</key><string>Cone Player plays media from network drives.</string>
+    <key>NSLocalNetworkUsageDescription</key><string>SlopCone Player looks for media servers and devices on your network (UPnP, Bonjour) for its Network view.</string>
+    <key>NSDesktopFolderUsageDescription</key><string>SlopCone Player plays the media and playlists you keep on your Desktop, and the files a playlist there lists.</string>
+    <key>NSDocumentsFolderUsageDescription</key><string>SlopCone Player plays the media and playlists you keep in Documents, and the files a playlist there lists.</string>
+    <key>NSDownloadsFolderUsageDescription</key><string>SlopCone Player plays the media and playlists you keep in Downloads, and the files a playlist there lists.</string>
+    <key>NSRemovableVolumesUsageDescription</key><string>SlopCone Player plays media from USB drives and memory cards.</string>
+    <key>NSNetworkVolumesUsageDescription</key><string>SlopCone Player plays media from network drives.</string>
     <key>CFBundleDocumentTypes</key>
     <array>
         <dict>
@@ -242,8 +242,8 @@ codesign --verify --deep --strict --verbose=2 "$APP"
 echo "app: $(du -sh "$APP" | cut -f1)"
 
 # --- dmg: the app and a link to Applications ---------------------------------------------------------
-DMG="$OUT/Cone-$VERSION${BRAND_PACKAGE_SUFFIX:-}-macos-$ARCH.dmg"
-STAGE="$(mktemp -d)/Cone Player"
+DMG="$OUT/SlopCone-$VERSION${BRAND_PACKAGE_SUFFIX:-}-macos-$ARCH.dmg"
+STAGE="$(mktemp -d)/SlopCone Player"
 mkdir -p "$STAGE"
 # ditto keeps the files' times: VLC checks its plug-in cache against them (to the second), and a
 # plain copy made every plug-in look modified ("stale plugins cache", run 41336561372)
@@ -251,6 +251,6 @@ ditto "$APP" "$STAGE/$NAME.app"
 ln -s /Applications "$STAGE/Applications"
 cp "$ROOT/COPYING" "$STAGE/COPYING.txt"
 rm -f "$DMG"
-hdiutil create -srcfolder "$STAGE" -volname "Cone Player" -format UDBZ -fs HFS+ -o "$DMG"
+hdiutil create -srcfolder "$STAGE" -volname "SlopCone Player" -format UDBZ -fs HFS+ -o "$DMG"
 hdiutil verify "$DMG"
 echo "dmg: $(basename "$DMG") ($(du -h "$DMG" | cut -f1))"

@@ -26,9 +26,9 @@
 #include "player/rd_osd_parse.hpp"
 
 /**
- * redesign (redesign/OSD_INVENTORY.md "Final style"): the on-screen messages in Cone's style.
+ * redesign (redesign/OSD_INVENTORY.md "Final style"): the on-screen messages in SlopCone's style.
  *
- * Cone build only: the interface creates "cone-osd" on the libvlc object, so the core hands its
+ * SlopCone build only: the interface creates "cone-osd" on the libvlc object, so the core hands its
  * messages here (src/video_output/video_text.c, video_widgets.c) instead of drawing them into the
  * video; RdOsd.qml in the player draws the latest one. The core draws them itself when no Qt
  * interface listens (the vlc profile, a cli-only start).

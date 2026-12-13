@@ -188,7 +188,7 @@ FocusScope {
     // compared as RdLibraryNav.mrlKey (decoded safely, drive letters as on disk)
     readonly property string playingMrl: Player.url.toString() !== "" ? RdLibraryNav.mrlKey(Player.url.toString()) : ""
 
-    // Cone extra (Decision 71): the autoplay item waiting in the queue
+    // SlopCone extra (Decision 71): the autoplay item waiting in the queue
     readonly property string upNextMrl: RdUpNext.queuedUrl.toString() !== "" ? RdLibraryNav.mrlKey(RdUpNext.queuedUrl.toString()) : ""
 
     function isUpNext(mrl) {

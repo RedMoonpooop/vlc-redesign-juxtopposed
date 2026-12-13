@@ -19,20 +19,20 @@ on:
     inputs:
       brand:
         # brand layer (modules/gui/qt/util/brand.hpp): vlc = VLC's name and cone (Sticky's test
-        # builds), public = "Cone" and its logo. Pushes build "public" (Decision 50).
+        # builds), public = "SlopCone" and its logo. Pushes build "public" (Decision 50).
         description: 'Brand profile'
         type: choice
         options: [vlc, public]
         default: public
       package-suffix:
         # brand layer: appended to the public profile's package names only (e.g. "-rc1":
-        # ConePlayer-1.0.0-rc1-win64.zip), never to the app's version
+        # SlopConePlayer-1.0.0-rc1-win64.zip), never to the app's version
         description: 'Package name suffix (public profile, e.g. -beta)'
         type: string
         default: ''
       signing-dry-run:
         # release signing (CODE_SIGNING_POLICY.md): runs the signing path of a release without
-        # SignPath, the unsigned Cone.exe standing in for the signed one, to check the packaging
+        # SignPath, the unsigned SlopCone.exe standing in for the signed one, to check the packaging
         description: 'Check the release signing path without SignPath (public profile)'
         type: boolean
         default: false
@@ -58,13 +58,13 @@ on:
         default: ''
     secrets:
       # release signing (CODE_SIGNING_POLICY.md, redesign/SUBMIT_TO_SIGNPATH.md): a release signs
-      # Cone.exe and the installer through SignPath only when this secret and the repository
+      # SlopCone.exe and the installer through SignPath only when this secret and the repository
       # variable SIGNPATH_ORGANIZATION_ID are set; otherwise it is built unsigned, as before
       SIGNPATH_API_TOKEN:
         required: false
     outputs:
       signed:
-        description: "'true' when Cone.exe and the installer were signed through SignPath"
+        description: "'true' when SlopCone.exe and the installer were signed through SignPath"
         value: ${{ jobs.win64.outputs.signed }}
 
 concurrency:
@@ -260,7 +260,7 @@ jobs:
         run: |
           ls -la win64/*.zip
           mkdir dist
-          # vlc-<version>-win64.zip, or ConePlayer-<version><suffix>-win64.zip in the public profile
+          # vlc-<version>-win64.zip, or SlopConePlayer-<version><suffix>-win64.zip in the public profile
           unzip -q "$(ls win64/*-win64.zip | head -n 1)" -d dist
           ls dist dist/*
 
@@ -274,7 +274,7 @@ jobs:
           path: dist/
           retention-days: 1
 
-      # brand layer: Cone's NSIS installer next to the zip (redesign/INSTALLER_NOTES.md); the zip is
+      # brand layer: SlopCone's NSIS installer next to the zip (redesign/INSTALLER_NOTES.md); the zip is
       # uploaded first, so a failing installer still leaves it; a failure here keeps a test build
       # green, a release fails
       # release signing (CODE_SIGNING_POLICY.md, redesign/SUBMIT_TO_SIGNPATH.md): "signpath" for a
@@ -293,7 +293,7 @@ jobs:
           MODE=off
           if [ "$RELEASE" = true ] && [ -n "$SIGNPATH_API_TOKEN" ] && [ -n "$SIGNPATH_ORGANIZATION_ID" ]; then
             MODE=signpath
-            MSG="Code signing: Cone.exe and the installer are signed through SignPath"
+            MSG="Code signing: SlopCone.exe and the installer are signed through SignPath"
           elif [ "$DRY_RUN" = true ]; then
             MODE=dry-run
             MSG="Code signing: dry run of the signing path, nothing is signed"
@@ -308,7 +308,7 @@ jobs:
           echo "$MSG"
           echo "$MSG" >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Cone installer
+      - name: SlopCone installer
         if: env.VLC_BRAND == 'public' && steps.signing.outputs.mode == 'off'
         continue-on-error: ${{ !inputs.release }}
         run: |
@@ -316,8 +316,8 @@ jobs:
             "$VLC_IMAGE" .github/scripts/win64-build.sh installer
           ls -la win64/*.exe
 
-      # the signing path: Cone.exe is signed first, then the installer and the zip are made with the
-      # signed Cone.exe, then the installer itself is signed; every SignPath request waits for an
+      # the signing path: SlopCone.exe is signed first, then the installer and the zip are made with the
+      # signed SlopCone.exe, then the installer itself is signed; every SignPath request waits for an
       # approver's manual approval in SignPath (up to 1 hour each: two waits and the build stay within the job's 350 minutes)
       - name: Stage the release files for signing
         if: steps.signing.outputs.mode == 'signpath' || steps.signing.outputs.mode == 'dry-run'
@@ -326,23 +326,23 @@ jobs:
             "$VLC_IMAGE" .github/scripts/win64-build.sh stage-for-signing
           ls -la sign/unsigned
 
-      - name: Upload the unsigned Cone.exe for SignPath
+      - name: Upload the unsigned SlopCone.exe for SignPath
         id: upload-exe
         if: steps.signing.outputs.mode == 'signpath'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          path: sign/unsigned/Cone.exe
+          path: sign/unsigned/SlopCone.exe
           archive: false
           if-no-files-found: error
           retention-days: 1
 
-      - name: Sign Cone.exe (SignPath, waits for the approval)
+      - name: Sign SlopCone.exe (SignPath, waits for the approval)
         if: steps.signing.outputs.mode == 'signpath'
         uses: signpath/github-action-submit-signing-request@f6d04783b4569d051e0c80105fe66e82819d0092 # v3.0
         with:
           api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
           organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
-          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG || 'cone-player' }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG || 'slopcone-player' }}
           signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG || 'release-signing' }}
           artifact-configuration-slug: ${{ vars.SIGNPATH_EXE_CONFIGURATION_SLUG || 'cone-exe' }}
           github-artifact-id: ${{ steps.upload-exe.outputs.artifact-id }}
@@ -351,7 +351,7 @@ jobs:
           output-artifact-directory: sign/signed-exe
           skip-decompress: true
 
-      - name: Installer and zip with the signed Cone.exe
+      - name: Installer and zip with the signed SlopCone.exe
         if: steps.signing.outputs.mode == 'signpath' || steps.signing.outputs.mode == 'dry-run'
         env:
           SIGNING_DRY_RUN: ${{ steps.signing.outputs.mode == 'dry-run' }}
@@ -359,7 +359,7 @@ jobs:
         run: |
           if [ "$SIGNING_DRY_RUN" = true ]; then
             mkdir -p sign/signed-exe
-            cp sign/unsigned/Cone.exe sign/signed-exe/Cone.exe
+            cp sign/unsigned/SlopCone.exe sign/signed-exe/SlopCone.exe
           fi
           FILES=(sign/signed-exe/*)
           [ ${#FILES[@]} -eq 1 ] && [ -f "${FILES[0]}" ] \
@@ -368,17 +368,17 @@ jobs:
           docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/build" -w /build -e HOME=/tmp \
             -e SIGNING_DRY_RUN -e BRAND_PACKAGE_SUFFIX \
             "$VLC_IMAGE" .github/scripts/win64-build.sh package-signed "$SIGNED"
-          # the zip holds exactly the signed Cone.exe
+          # the zip holds exactly the signed SlopCone.exe
           ZIP=$(ls win64/*-win64.zip | head -n 1)
-          unzip -p "$ZIP" '*/Cone.exe' | cmp - "$SIGNED" \
-            || { echo "::error::$ZIP does not hold the signed Cone.exe"; exit 1; }
-          echo "Cone.exe in $ZIP: $(sha256sum "$SIGNED" | cut -d' ' -f1)" | tee -a "$GITHUB_STEP_SUMMARY"
+          unzip -p "$ZIP" '*/SlopCone.exe' | cmp - "$SIGNED" \
+            || { echo "::error::$ZIP does not hold the signed SlopCone.exe"; exit 1; }
+          echo "SlopCone.exe in $ZIP: $(sha256sum "$SIGNED" | cut -d' ' -f1)" | tee -a "$GITHUB_STEP_SUMMARY"
           # the smoke checks take the zip that is released: the artifact again, from the new zip
           rm -rf dist
           mkdir dist
           unzip -q "$ZIP" -d dist
 
-      - name: Upload the zip with the signed Cone.exe for the smoke checks
+      - name: Upload the zip with the signed SlopCone.exe for the smoke checks
         if: steps.signing.outputs.mode == 'signpath' || steps.signing.outputs.mode == 'dry-run'
         uses: actions/upload-artifact@v4
         continue-on-error: true
@@ -393,7 +393,7 @@ jobs:
         if: steps.signing.outputs.mode == 'signpath'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          path: win64/coneplayer-*-win64.exe
+          path: win64/slopconeplayer-*-win64.exe
           archive: false
           if-no-files-found: error
           retention-days: 1
@@ -404,7 +404,7 @@ jobs:
         with:
           api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
           organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
-          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG || 'cone-player' }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG || 'slopcone-player' }}
           signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG || 'release-signing' }}
           artifact-configuration-slug: ${{ vars.SIGNPATH_INSTALLER_CONFIGURATION_SLUG || 'cone-installer' }}
           github-artifact-id: ${{ steps.upload-installer.outputs.artifact-id }}
@@ -419,7 +419,7 @@ jobs:
           FILES=(sign/signed-installer/*)
           [ ${#FILES[@]} -eq 1 ] && [ -f "${FILES[0]}" ] \
             || { echo "::error::expected one signed installer: ${FILES[*]}"; exit 1; }
-          TARGET=$(ls win64/coneplayer-*-win64.exe)
+          TARGET=$(ls win64/slopconeplayer-*-win64.exe)
           if cmp -s "${FILES[0]}" "$TARGET"; then
             echo "::error::the signed installer is the same file as the unsigned one"
             exit 1
@@ -428,11 +428,11 @@ jobs:
           echo "Signed installer $(basename "$TARGET"): $(sha256sum "$TARGET" | cut -d' ' -f1)" | tee -a "$GITHUB_STEP_SUMMARY"
 
       - uses: actions/upload-artifact@v4
-        if: env.VLC_BRAND == 'public' && hashFiles('win64/coneplayer-*-win64.exe') != ''
+        if: env.VLC_BRAND == 'public' && hashFiles('win64/slopconeplayer-*-win64.exe') != ''
         continue-on-error: true
         with:
           name: cone-installer-win64
-          path: win64/coneplayer-*-win64.exe
+          path: win64/slopconeplayer-*-win64.exe
           retention-days: 1
 
       # test builds only (a run of this workflow itself, not a release workflow calling it): the
@@ -447,16 +447,16 @@ jobs:
             "win64-$VLC_BRAND.zip=$(ls win64/*-win64.zip 2>/dev/null | head -n 1)" \
             "win64-installer.exe=$(ls win64/*-win64.exe 2>/dev/null | head -n 1)"
 
-      # release.yml: both packages exactly as built (ConePlayer-<version>-win64.zip and
-      # coneplayer-<version>-win64.exe, redesign/RENAME_CONE_PLAYER.md), for the release job of the
+      # release.yml: both packages exactly as built (SlopConePlayer-<version>-win64.zip and
+      # slopconeplayer-<version>-win64.exe, redesign/RENAME_CONE_PLAYER.md), for the release job of the
       # same run only; release-package.sh checks the names
       - uses: actions/upload-artifact@v4
         if: inputs.release
         with:
           name: cone-release-files
           path: |
-            win64/ConePlayer-*-win64.zip
-            win64/coneplayer-*-win64.exe
+            win64/SlopConePlayer-*-win64.zip
+            win64/slopconeplayer-*-win64.exe
           if-no-files-found: error
           retention-days: 1
 

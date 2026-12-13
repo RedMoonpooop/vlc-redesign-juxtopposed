@@ -43,8 +43,8 @@
 #include "../lib/libvlc_internal.h"
 
 /* redesign (brand layer, public profile): the name, application id and icon the sound mixer
- * (PulseAudio, PipeWire) and the start banner show for Cone, never VLC's; the id and icon are
- * the Linux packages' desktop ID and icon (cone-player.desktop, cone-player.png,
+ * (PulseAudio, PipeWire) and the start banner show for SlopCone, never VLC's; the id and icon are
+ * the Linux packages' desktop ID and icon (slopcone-player.desktop, slopcone-player.png,
  * redesign/LINUX_UX_NOTES.md) */
 #ifdef VLC_BRAND_PUBLIC
 # ifdef CONE_DESKTOP_ID
@@ -54,12 +54,12 @@
 #  define APP_ID APP_STRINGIFY(CONE_DESKTOP_ID)
 #  define APP_ICON_NAME APP_STRINGIFY(CONE_DESKTOP_ID)
 # else
-#  define APP_ID "cone-player"
-#  define APP_ICON_NAME "cone-player"
+#  define APP_ID "slopcone-player"
+#  define APP_ICON_NAME "slopcone-player"
 # endif
 # define APP_VERSION BRAND_VERSION
-# define USER_AGENT_NAME "Cone"
-# define START_BANNER_FORMAT "Cone " BRAND_VERSION ", based on VLC %s (revision %s)\n"
+# define USER_AGENT_NAME "SlopCone"
+# define START_BANNER_FORMAT "SlopCone " BRAND_VERSION ", based on VLC %s (revision %s)\n"
 #else
 # define APP_ID "org.VideoLAN.VLC"
 # define APP_VERSION PACKAGE_VERSION

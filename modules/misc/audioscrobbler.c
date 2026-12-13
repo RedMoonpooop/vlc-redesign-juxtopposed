@@ -53,15 +53,15 @@
 #include <vlc_player.h>
 #include <vlc_playlist.h>
 
-/* redesign (brand layer, public profile): the last.fm errors name Cone, not VLC; the vlc
+/* redesign (brand layer, public profile): the last.fm errors name SlopCone, not VLC; the vlc
  * profile compiles VLC's texts as before (redesign/CONE_RELEASE_NOTES.md "Dialog texts") */
 #ifdef VLC_BRAND_PUBLIC
 # define BRAND_TEXT_LASTFM_BADAUTH \
     _("last.fm username or password is incorrect. " \
-    "Please verify your settings and relaunch Cone.")
+    "Please verify your settings and relaunch SlopCone.")
 # define BRAND_TEXT_LASTFM_NO_USER \
     _("Please set a username or disable the " \
-    "audioscrobbler plugin, and restart Cone.\n" \
+    "audioscrobbler plugin, and restart SlopCone.\n" \
     "Visit https://www.last.fm/join/ to get an account.")
 #else
 # define BRAND_TEXT_LASTFM_BADAUTH \

@@ -321,7 +321,7 @@ void MainUI::registerQMLTypes()
     // redesign: shared by the dialogs and the player blocks below (Auto-sync of a download)
     AddSubtitles* addSubtitles = nullptr;
 
-    // redesign: Cone's one background queue (redesign/STORAGE_CLEANUP_NOTES.md). Made first, so
+    // redesign: SlopCone's one background queue (redesign/STORAGE_CLEANUP_NOTES.md). Made first, so
     // it is the first child to go when the interface closes: it stops every job at once and
     // waits for its threads before anything they use goes
     RdBackgroundQueue* background = new RdBackgroundQueue(this);
@@ -341,7 +341,7 @@ void MainUI::registerQMLTypes()
         qmlRegisterSingletonInstance<MainCtx>(uri, versionMajor, versionMinor, "MainCtx", m_mainCtx);
         // redesign: brand layer (util/brand.hpp)
         qmlRegisterSingletonInstance<BrandInfo>(uri, versionMajor, versionMinor, "Brand", new BrandInfo(this));
-        // redesign: Cone's update notice (idle in the vlc profile)
+        // redesign: SlopCone's update notice (idle in the vlc profile)
         qmlRegisterSingletonInstance<RdUpdateCheck>(uri, versionMajor, versionMinor, "RdUpdateCheck",
                                                     new RdUpdateCheck(m_intf, this));
         assert(MainCtx::getInstance());
@@ -471,7 +471,7 @@ void MainUI::registerQMLTypes()
         // redesign: subtitles above the control bar while it covers the picture (beta)
         qmlRegisterSingletonInstance<RdSubtitleLift>(uri, versionMajor, versionMinor, "RdSubtitleLift",
                                                      new RdSubtitleLift(m_intf->p_mainPlayerController, this));
-        // redesign: the on-screen messages in Cone's style (redesign/OSD_INVENTORY.md "Final style")
+        // redesign: the on-screen messages in SlopCone's style (redesign/OSD_INVENTORY.md "Final style")
         qmlRegisterSingletonInstance<RdOsd>(uri, versionMajor, versionMinor, "RdOsd", new RdOsd(m_intf, this));
         qmlRegisterType<RdWaveformItem>(uri, versionMajor, versionMinor, "RdWaveformItem");
         // redesign: subtitle timeline seek bar (P3-16): the selected external subtitle file's
@@ -479,7 +479,7 @@ void MainUI::registerQMLTypes()
         qmlRegisterSingletonInstance<RdSubtitleTimeline>(uri, versionMajor, versionMinor, "RdSubtitleTimeline",
                                                          new RdSubtitleTimeline(m_intf, m_intf->p_mainPlayerController, this));
         qmlRegisterType<RdSubtitleTimelineItem>(uri, versionMajor, versionMinor, "RdSubtitleTimelineItem");
-        // redesign (Cone build): Auto-sync of the selected subtitle track (SUBTITLE_AUTO_SYNC_NOTES.md);
+        // redesign (SlopCone build): Auto-sync of the selected subtitle track (SUBTITLE_AUTO_SYNC_NOTES.md);
         // a download from OpenSubtitles is synced when its setting is on. Queued: the dialog
         // signals with the player locked
         RdSubSync* subSync = new RdSubSync(m_intf, m_intf->p_mainPlayerController, this);
@@ -491,10 +491,10 @@ void MainUI::registerQMLTypes()
         // media, and the profiles (top bar layout, settings)
         qmlRegisterSingletonInstance<RdNowPlaying>(uri, versionMajor, versionMinor, "RdNowPlaying",
                                                    new RdNowPlaying(m_mainCtx, m_intf->p_mainPlayerController, this));
-        // redesign: Cone's own data per show and movie, kept tidy (STORAGE_CLEANUP_NOTES.md);
+        // redesign: SlopCone's own data per show and movie, kept tidy (STORAGE_CLEANUP_NOTES.md);
         // before Up Next, so it is read before the first show is detected
         RdStorage* storage = new RdStorage(m_intf, m_intf->p_mainPlayerController, this);
-        // Cone extra (Decision 71): autoplay of the next episode of a show folder
+        // SlopCone extra (Decision 71): autoplay of the next episode of a show folder
         RdUpNext* upNext = new RdUpNext(m_intf, m_mainCtx, effects, this);
         qmlRegisterSingletonInstance<RdUpNext>(uri, versionMajor, versionMinor, "RdUpNext", upNext);
         upNext->setStorage(storage);

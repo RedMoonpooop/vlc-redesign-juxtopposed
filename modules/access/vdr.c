@@ -65,12 +65,12 @@ See http://www.vdr-wiki.de/ and http://www.tvdr.de/ for more information.
 #include <vlc_configuration.h>
 #include <vlc_memstream.h>
 
-/* redesign (brand layer, public profile): the file errors name Cone, not VLC; the vlc profile
+/* redesign (brand layer, public profile): the file errors name SlopCone, not VLC; the vlc profile
  * compiles VLC's texts as before (redesign/CONE_RELEASE_NOTES.md "Dialog texts") */
 #ifdef VLC_BRAND_PUBLIC
-# define BRAND_TEXT_READ_FAILED _("Cone could not read the file (%s).")
+# define BRAND_TEXT_READ_FAILED _("SlopCone could not read the file (%s).")
 # define BRAND_TEXT_OPEN_FILE_FAILED \
-    _("Cone could not" \
+    _("SlopCone could not" \
     " open the file \"%s\" (%s).")
 #else
 # define BRAND_TEXT_READ_FAILED _("VLC could not read the file (%s).")

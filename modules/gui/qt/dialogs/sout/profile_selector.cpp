@@ -453,7 +453,7 @@ VLCProfileEditor::VLCProfileEditor( const QString& qs_name, const QString& value
 #ifdef VLC_BRAND_PUBLIC
     /* brand layer: the .ui text names VLC */
     ui.label->setText( qtr( "You just need to fill one of the three following parameters, "
-                            "Cone will autodetect the other using the original aspect ratio" ) );
+                            "SlopCone will autodetect the other using the original aspect ratio" ) );
 #endif
     ui.buttonGroup->setObjectName( CATPROP2NAME( CATANDPROP( "muxer", "mux" ) ) );
     if( !qs_name.isEmpty() )
@@ -654,7 +654,7 @@ void VLCProfileEditor::muxSelected()
         ui.muxerwarning->setText(
                     QString( "<img src=\":/menu/info.svg\" width=%2 height=%2/> %1" )
 #ifdef VLC_BRAND_PUBLIC
-                    .arg( qtr( "This muxer is not provided directly by Cone: It could be missing." ) )
+                    .arg( qtr( "This muxer is not provided directly by SlopCone: It could be missing." ) )
 #else
                     .arg( qtr( "This muxer is not provided directly by VLC: It could be missing." ) )
 #endif

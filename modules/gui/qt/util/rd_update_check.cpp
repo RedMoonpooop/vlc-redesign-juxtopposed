@@ -75,12 +75,12 @@ constexpr qint64 recheckAfterSecs = 6 * 60 * 60;
 // a failed automatic check (Wi-Fi not up yet at the start, a timeout) is tried again after these
 // delays, in the same session; then not before the next start
 constexpr int retryDelays[] = { 60 * 1000, 5 * 60 * 1000, 15 * 60 * 1000 };
-// tests only (CONE_UPDATE_CHECK_TEST_FILE set): the retry delays ten times shorter (6 s, 30 s,
+// tests only (SLOPCONE_UPDATE_CHECK_TEST_FILE set): the retry delays ten times shorter (6 s, 30 s,
 // 90 s), so "offline at the start, then online" can be tested in a minute
 constexpr int testRetryScale = 10;
 // tests only: a file whose content stands for GitHub's answer (HTTP 200), so the notice can be
 // tested on a real build without a server (redesign/UPDATE_SKIP_NOTES.md); unset in normal use
-const char testAnswerVariable[] = "CONE_UPDATE_CHECK_TEST_FILE";
+const char testAnswerVariable[] = "SLOPCONE_UPDATE_CHECK_TEST_FILE";
 
 // "1.2.3" out of "1.2.3", "v1.2.3" or "v1.2.3-beta"; empty when there is none
 QString versionOf(const QString& text)
@@ -210,7 +210,7 @@ void RdUpdateCheck::startupCheck()
 #ifdef VLC_BRAND_PUBLIC
     // the option, and VLC's rule for its own checker: nothing goes out before the first-run
     // privacy question has been answered
-    if (!var_InheritBool(m_intf, "qt-cone-update-check") || var_InheritBool(m_intf, "qt-privacy-ask"))
+    if (!var_InheritBool(m_intf, "qt-slopcone-update-check") || var_InheritBool(m_intf, "qt-privacy-ask"))
         return;
 
     QSettings* settings = m_intf->mainSettings;
@@ -246,7 +246,7 @@ void RdUpdateCheck::automaticCheck()
 {
 #ifdef VLC_BRAND_PUBLIC
     // the option may have been turned off since the start
-    if (!var_InheritBool(m_intf, "qt-cone-update-check"))
+    if (!var_InheritBool(m_intf, "qt-slopcone-update-check"))
         return;
     // a request already on its way ("Check now") answers this one too
     m_automaticPending = true;
@@ -369,7 +369,7 @@ void RdUpdateCheck::startRequest()
         // only what the request itself carries: the address, a User-Agent (GitHub's API asks
         // for one) and the format of the answer
         const SubtitleWeb::Headers headers = {
-            { QByteArrayLiteral("User-Agent"), QByteArrayLiteral("Cone-Player") },
+            { QByteArrayLiteral("User-Agent"), QByteArrayLiteral("SlopCone-Player") },
             { QByteArrayLiteral("Accept"), QByteArrayLiteral("application/vnd.github+json") },
         };
         vlc_interrupt_t* previous = vlc_interrupt_set(interrupt);

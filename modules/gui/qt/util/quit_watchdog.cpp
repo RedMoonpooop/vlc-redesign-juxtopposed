@@ -49,7 +49,7 @@
 #endif
 
 /* redesign (Decision (Claude) 2026-10-20, quit watchdog): a quit that never finishes (a
- * player thread stuck in teardown, redesign/QUIT_WATCHDOG_NOTES.md) must not leave Cone
+ * player thread stuck in teardown, redesign/QUIT_WATCHDOG_NOTES.md) must not leave SlopCone
  * running without a window. The plug-in is never unloaded (cannot_unload_broken_library in
  * qt.cpp), so the detached threads below always have their code. */
 
@@ -139,7 +139,7 @@ void saveState(qt_intf_t *p_intf)
     saveResumePosition(p_intf);
 }
 
-/* stderr, then the VLC logger (the Cone log) while the interface object exists; runs on its
+/* stderr, then the VLC logger (the SlopCone log) while the interface object exists; runs on its
  * own thread: the caller ends the process after kLogGrace whatever happens here */
 void logFired(long long seconds)
 {
@@ -148,7 +148,7 @@ void logFired(long long seconds)
             seconds, at.c_str());
     std::unique_lock<std::mutex> lock(s_logLock, std::try_to_lock);
     if (lock.owns_lock() && s_logObj != nullptr)
-        msg_Err(s_logObj, "quit watchdog: Cone did not finish quitting within %lld s, ending the "
+        msg_Err(s_logObj, "quit watchdog: SlopCone did not finish quitting within %lld s, ending the "
                         "process at %s (the settings and the resume position were saved when the "
                         "quit started)", seconds, at.c_str());
     /* the file logger's stream is fully buffered on Windows (_IOLBF acts as _IOFBF): flush it
@@ -167,7 +167,7 @@ void logFired(long long seconds)
 #ifdef _WIN32
 /* must be the same as in modules/control/win_msg.c and src/win32/specific.c */
 # ifdef VLC_BRAND_PUBLIC
-#  define IPC_NAME L"Cone ipc " VERSION
+#  define IPC_NAME L"SlopCone ipc " VERSION
 # else
 #  define IPC_NAME L"VLC ipc " VERSION
 # endif
@@ -242,10 +242,10 @@ void QuitWatchdog::arm(qt_intf_t *p_intf)
         std::lock_guard<std::mutex> lock(s_logLock);
         s_logObj = VLC_OBJECT(p_intf);
     }
-    /* the timer runs before anything else, so a save that blocks cannot keep Cone alive */
+    /* the timer runs before anything else, so a save that blocks cannot keep SlopCone alive */
     const auto timeout = recording ? kQuitTimeoutRecording : kQuitTimeout;
     if (startTimer(timeout))
-        msg_Dbg(p_intf, "quit watchdog: armed at %s, Cone ends itself if it is still running in "
+        msg_Dbg(p_intf, "quit watchdog: armed at %s, SlopCone ends itself if it is still running in "
                         "%lld s", clockText().c_str(), static_cast<long long>(timeout.count()));
     releaseOneInstanceOnce(p_intf);
 
@@ -292,7 +292,7 @@ void QuitWatchdog::armWithoutSaving(qt_intf_t *p_intf)
     }
     if (startTimer(kQuitTimeout))
         msg_Dbg(VLC_OBJECT(vlc_object_instance(p_intf)), "quit watchdog: armed at %s (a quit that "
-                "did not start in the interface), Cone ends itself if it is still running in %lld s",
+                "did not start in the interface), SlopCone ends itself if it is still running in %lld s",
                 clockText().c_str(), static_cast<long long>(kQuitTimeout.count()));
     releaseOneInstanceOnce(p_intf);
 }

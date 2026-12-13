@@ -38,7 +38,7 @@
 #include <audioclient.h>
 #include <mmdeviceapi.h>
 
-/* redesign (brand layer, public profile): Cone's own audio session, apart from an installed
+/* redesign (brand layer, public profile): SlopCone's own audio session, apart from an installed
  * VLC's; must be same as in mmdevice.c */
 #ifdef VLC_BRAND_PUBLIC
 DEFINE_GUID (GUID_VLC_AUD_OUT, 0xd6fea21e, 0x9ef9, 0x4b64,

@@ -23,7 +23,7 @@
 #include <QVector>
 
 /**
- * Cone extra (Up Next, UP_NEXT_PLAN.md 5.4): where the credits of an episode start, so the Up
+ * SlopCone extra (Up Next, UP_NEXT_PLAN.md 5.4): where the credits of an episode start, so the Up
  * Next card can show while they roll.
  *
  * Hard rule: the point always lies inside the credits window, the last 8 minutes of the episode
@@ -94,7 +94,7 @@ QVector<Line> parseSubtitleFile(const QString& text, const QString& extension);
 // MarginV,Effect,Text"): its text
 QString assPacketText(const QString& packet);
 
-// redesign (Cone extra, UP_NEXT_CREDITS_SCAN_NOTES.md): where the credits start, from what is
+// redesign (SlopCone extra, UP_NEXT_CREDITS_SCAN_NOTES.md): where the credits start, from what is
 // known, in this order (the first that has a point inside the window wins):
 //   1. the show's Fixed point (Playback tab, "Up Next for <show>")
 //   2. a credits chapter
@@ -173,7 +173,7 @@ constexpr qint64 kQuickHalfMs = 60 * 1000;
 // quick check is skipped
 constexpr qint64 kUsualLengthSlackMs = 5 * 60 * 1000;
 
-// a local video file Cone scans: by its extension (never audio files, streams or images)
+// a local video file SlopCone scans: by its extension (never audio files, streams or images)
 bool isScannableVideo(const QString& fileName);
 
 enum class ScanKind { Quick, Full };

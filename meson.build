@@ -44,7 +44,7 @@ vlc_build_root = meson.current_build_dir()
 cdata = configuration_data()
 
 # redesign: brand layer (modules/gui/qt/util/brand.hpp, redesign/BUILD_NOTES.md)
-# vlc: VLC's name and cone; public: "Cone Player" and its logo. Mirrors configure.ac --with-brand.
+# vlc: VLC's name and cone; public: "SlopCone Player" and its logo. Mirrors configure.ac --with-brand.
 brand_profiles = {
     'vlc': {
         'product_name': 'VLC media player',
@@ -64,26 +64,26 @@ brand_profiles = {
         'progid': 'VLC',
     },
     'public': {
-        # the shown name is "Cone Player" (redesign/RENAME_CONE_PLAYER.md, R1); the exe, the settings
-        # folders, registry keys, ProgIDs and GUIDs keep the identity name "Cone" (R3, R4)
-        'product_name': 'Cone Player',
+        # the shown name is "SlopCone Player" (redesign/RENAME_CONE_PLAYER.md, R1); the exe, the settings
+        # folders, registry keys, ProgIDs and GUIDs keep the identity name "SlopCone" (R3, R4)
+        'product_name': 'SlopCone Player',
         'company': 'StickyGonzales',
         'internal_name': 'cone',
         # the installer's file name, never with a space (R2)
         'installer_name': 'coneplayer',
-        'exe_name': 'Cone',
+        'exe_name': 'SlopCone',
         'icon_src': 'extras/package/win32/brand/public/cone.ico',
         'icon_rc': 'brand/public/cone.ico',
         'icon_file': 'cone.ico',
         'website': 'https://github.com/StickyGonzales/vlc-redesign-juxtopposed',
         'finish_link': 'https://github.com/StickyGonzales/vlc-redesign-juxtopposed',
-        'regkey': 'Software\\Cone',
-        'install_dir': 'Cone',
+        'regkey': 'Software\\SlopCone',
+        'install_dir': 'SlopCone',
         'product_id': '{f00e45bf-087b-49ef-90e7-4cd5e2e4bd72}',
         # the installer's welcome / finish bitmap shows VLC's cone: NSIS's default one instead
         'nsis_bitmap_true': ';',
         # prefix of the installer's ProgIDs, verbs, autoplay handlers and default programs entry
-        'progid': 'Cone',
+        'progid': 'SlopCone',
     },
 }
 brand = brand_profiles[get_option('brand')]
@@ -115,12 +115,12 @@ if get_option('brand') == 'public'
                  'cone-64.png', 'cone-128.png', 'cone-256.png',
                  'prefs-sample-modern.png', 'prefs-sample-classic.png']
         if not brand_fs.is_file('modules/gui/qt/pixmaps/brand/public' / f)
-            error('-Dbrand=public needs the Cone logo file modules/gui/qt/pixmaps/brand/public/' + f
+            error('-Dbrand=public needs the SlopCone logo file modules/gui/qt/pixmaps/brand/public/' + f
                   + '; build with -Dbrand=vlc until it is added')
         endif
     endforeach
     if not brand_fs.is_file(brand['icon_src'])
-        error('-Dbrand=public needs the Cone logo file ' + brand['icon_src']
+        error('-Dbrand=public needs the SlopCone logo file ' + brand['icon_src']
               + '; build with -Dbrand=vlc until it is added')
     endif
     # the in-app logo follows the accent color: the SVG colorizer replaces #FF8800
@@ -130,11 +130,11 @@ if get_option('brand') == 'public'
                   + ' must fill the logo with #FF8800, the accent slot of the SVG colorizer')
         endif
     endforeach
-    # VLC's update checker downloads VLC releases from videolan.org: never in Cone
+    # VLC's update checker downloads VLC releases from videolan.org: never in SlopCone
     if get_option('update-check').allowed()
         error('-Dbrand=public has no update checker: drop -Dupdate-check')
     endif
-    # Decision 63: Cone has no skins interface, the design is its only one
+    # Decision 63: SlopCone has no skins interface, the design is its only one
     # (modules/gui/skins2/meson.build leaves the module out)
     if get_option('skins2').enabled()
         error('-Dbrand=public has no skins interface: drop -Dskins2=enabled')

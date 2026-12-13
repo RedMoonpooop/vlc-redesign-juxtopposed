@@ -619,7 +619,7 @@ ExtV4l2::ExtV4l2( qt_intf_t *_p_intf, QWidget *_parent )
     QVBoxLayout *layout = new QVBoxLayout( this );
 #ifdef VLC_BRAND_PUBLIC
     help = new QLabel( qtr( "No v4l2 instance found.\n"
-                            "Please check that the device has been opened with Cone and is playing.\n\n"
+                            "Please check that the device has been opened with SlopCone and is playing.\n\n"
                             "Controls will automatically appear here." )
 #else
     help = new QLabel( qtr("No v4l2 instance found.\n"

@@ -35,7 +35,7 @@ SettingsPage {
     SettingsSection {
         title: qsTr("Appearance")
 
-        // read when Cone starts: VLC's registry key on Windows, Cone's interface settings on
+        // read when SlopCone starts: VLC's registry key on Windows, SlopCone's interface settings on
         // Linux (qt.cpp); macOS keeps the system language
         SettingsRow {
             text: qsTr("Interface language")
@@ -114,10 +114,10 @@ SettingsPage {
             text: qsTr("Check for updates automatically")
         }
 
-        // Cone's own update notice (util/rd_update_check.cpp); the vlc profile has VLC's row
+        // SlopCone's own update notice (util/rd_update_check.cpp); the vlc profile has VLC's row
         // above instead, and neither exists in the other profile
         SettingsOption {
-            option: "qt-cone-update-check"
+            option: "qt-slopcone-update-check"
             text: qsTr("Check for updates")
         }
 
@@ -230,7 +230,7 @@ SettingsPage {
             }
 
             // VLC options applied at every start, as if typed after the program name (a core
-            // option of the Cone build, src/libvlc.c; Figma "Settings - global-1": an empty
+            // option of the SlopCone build, src/libvlc.c; Figma "Settings - global-1": an empty
             // field). Options that change or remove the interface are ignored (Decision 66), as
             // the note under the field says
             SettingsOption {

@@ -1,6 +1,6 @@
 <?xml version='1.0'?>
 <Include>
-    <!-- redesign: brand layer (configure option with-brand). Cone's names, ProgIDs, registry keys,
+    <!-- redesign: brand layer (configure option with-brand). SlopCone's names, ProgIDs, registry keys,
          upgrade code and component GUIDs are its own, so installing or removing it never
          touches an installed VLC (redesign/CONE_RELEASE_NOTES.md) -->
     <?if "@BRAND_PROGID@" = "VLC" ?>
@@ -34,9 +34,9 @@
     <?define GuidCompVideoFileAssociation = "869e8d63-30fe-47a0-bb36-0f98ae80a9d0" ?>
     <?define GuidCompOtherFileAssociation = "da4482a9-c3bd-4fcc-84eb-e5cf9e09b65e" ?>
     <?else ?>
-    <!-- the short name, which is also the identity name "Cone" (the folder, the Start menu folder,
+    <!-- the short name, which is also the identity name "SlopCone" (the folder, the Start menu folder,
          the RegisteredApplications value), and the NSIS installer's Settings > Apps key: both
-         stay "Cone" with the full name "Cone Player" (redesign/RENAME_CONE_PLAYER.md R1, R4) -->
+         stay "SlopCone" with the full name "SlopCone Player" (redesign/RENAME_CONE_PLAYER.md R1, R4) -->
     <?define ShortProductName = "@BRAND_PROGID@" ?>
     <?define NsisUninstallName = "@BRAND_PROGID@" ?>
     <?define ProductName = "@BRAND_PRODUCT_NAME@" ?>
@@ -69,7 +69,7 @@
     <?define GuidCompOtherFileAssociation = "67022ca8-dfc1-4f58-801d-9328c01524a8" ?>
     <?endif ?>
 
-    <!-- the product's version: Cone's own in the public profile (Decision 58), VLC's in the vlc profile -->
+    <!-- the product's version: SlopCone's own in the public profile (Decision 58), VLC's in the vlc profile -->
     <?define VerMajor = "@BRAND_VERSION_MAJOR@" ?>
     <?define VerMinor = "@BRAND_VERSION_MINOR@" ?>
     <?define VerPatch = "@BRAND_VERSION_REVISION@" ?>

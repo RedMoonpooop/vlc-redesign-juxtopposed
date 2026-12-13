@@ -55,7 +55,7 @@ RdStorage* g_storage = nullptr;
 
 // how long a drive may take to answer before it counts as not there
 constexpr int kDriveTimeoutMs = 2000;
-// the daily check is due at most once a day; looked at every hour while Cone is open
+// the daily check is due at most once a day; looked at every hour while SlopCone is open
 constexpr int kDailyLookMs = 3600 * 1000;
 // a change is written this long after the last one
 constexpr int kSaveDelayMs = 2000;
@@ -99,7 +99,7 @@ private:
     QHash<QString, QPair<Presence, QString>> m_answers;
 };
 
-// a path on a drive Cone read this session: its mount point (from the mount table, the drive
+// a path on a drive SlopCone read this session: its mount point (from the mount table, the drive
 // is not touched) is one of theirs. "/" holds only what no other mount point holds
 bool onSessionDrive(const QString& path, const QStringList& roots)
 {
@@ -142,8 +142,8 @@ QString localPathOf(const char* uri)
     return result;
 }
 
-// deletes the files that are Cone's own (in one of `allowed`; never anything outside its folders)
-// and returns those done with: deleted, already gone, or not Cone's. One Windows still holds open
+// deletes the files that are SlopCone's own (in one of `allowed`; never anything outside its folders)
+// and returns those done with: deleted, already gone, or not SlopCone's. One Windows still holds open
 // (a subtitle in use) stays for a later try
 QStringList removeOwnFiles(const QStringList& files, const QStringList& allowed)
 {
@@ -195,7 +195,7 @@ RdStorage::RdStorage(qt_intf_t* intf, PlayerController* player, QObject* parent)
             QFile file(storePath());
             if (file.open(QIODevice::ReadOnly))
                 *data = QJsonDocument::fromJson(file.readAll()).object();
-            // the system drive always counts as read: where Cone's data and the home folder are
+            // the system drive always counts as read: where SlopCone's data and the home folder are
             system->append(rdvolume::volumeOf(QDir::homePath(), kDriveTimeoutMs));
             system->append(rdvolume::volumeOf(QFileInfo(storePath()).absolutePath(), kDriveTimeoutMs));
         },
@@ -236,7 +236,7 @@ RdStorage::~RdStorage()
     if (g_storage == this)
         g_storage = nullptr;
     // a delete the queue has not run yet (held back while a file opened, then the quit dropped
-    // it): run now, a few of Cone's own files
+    // it): run now, a few of SlopCone's own files
     bool pendingDone = false;
     if (m_loaded && !m_model.pendingDeletes().isEmpty())
     {
@@ -380,7 +380,7 @@ void RdStorage::seen(const Seen& seen)
                 m_sessionRoots.append(seen.volumeRoot);
         }
         const qint64 time = now();
-        // a show or movie Cone has no data for: an earlier one with the same files?
+        // a show or movie SlopCone has no data for: an earlier one with the same files?
         if (!m_model.has(entry.path))
         {
             if (const std::optional<Match> match = m_model.findMatch(entry))
@@ -551,7 +551,7 @@ void RdStorage::dailyTick()
     }
     m_dailyRunning = true;
 
-    // what the check looks at: only folders on the drives Cone read this session
+    // what the check looks at: only folders on the drives SlopCone read this session
     struct Item
     {
         QString path;
@@ -576,7 +576,7 @@ void RdStorage::dailyTick()
                     return;
                 Presence presence = item.volume.isEmpty() ? Presence::Unchecked : Presence::Disconnected;
                 QString volumeNow;
-                // a drive Cone has not read this session is never woken
+                // a drive SlopCone has not read this session is never woken
                 if (onSessionDrive(item.path, roots))
                     presence = presenceOf(fs, item.path, item.volume, &volumeNow);
                 answers->insert(Model::key(item.path), { presence, volumeNow });

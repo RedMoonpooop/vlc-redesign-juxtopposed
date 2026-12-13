@@ -1,10 +1,10 @@
-# The AUR package cone-player-bin (extras/package/aur, redesign/SUBMIT_TO_AUR.md): on every
+# The AUR package slopcone-player-bin (extras/package/aur, redesign/SUBMIT_TO_AUR.md): on every
 # published Linux release (a linux-v... tag, pre-releases included) it sets the PKGBUILD to that
 # release's tarball (version, sha256), builds and checks it with makepkg and namcap in an Arch
 # container, and pushes PKGBUILD and .SRCINFO to the AUR with the SSH key in the repository secret
 # AUR_SSH_PRIVATE_KEY. Without that secret, or on a run that is not a release, it only builds and
-# checks (a dry run). By hand: Actions > aur-cone-player-bin > Run workflow (tag, push yes/no).
-name: aur-cone-player-bin
+# checks (a dry run). By hand: Actions > aur-slopcone-player-bin > Run workflow (tag, push yes/no).
+name: aur-slopcone-player-bin
 
 on:
   release:
@@ -21,13 +21,13 @@ on:
         default: false
   # changes to the package itself on its branch: a dry run with the newest Linux release
   push:
-    branches: [wip/aur-cone-player-bin]
+    branches: [wip/aur-slopcone-player-bin]
     paths:
       - 'extras/package/aur/**'
-      - '.github/workflows/aur-cone-player-bin.yml'
+      - '.github/workflows/aur-slopcone-player-bin.yml'
 
 concurrency:
-  group: aur-cone-player-bin
+  group: aur-slopcone-player-bin
   cancel-in-progress: false
 
 permissions:
@@ -71,7 +71,7 @@ jobs:
           [ -n "$TAG" ] && [ "$TAG" != null ] || { echo "::error::no Linux release found"; exit 1; }
           FILEVER=${TAG#linux-v}
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
-          echo "file=Cone-$FILEVER-linux-x86_64.tar.xz" >> "$GITHUB_OUTPUT"
+          echo "file=SlopCone-$FILEVER-linux-x86_64.tar.xz" >> "$GITHUB_OUTPUT"
           echo "Linux release: $TAG" | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Update the PKGBUILD
@@ -80,7 +80,7 @@ jobs:
           FILE: ${{ steps.release.outputs.file }}
         run: |
           useradd -m builder
-          mkdir -p /pkg && cp extras/package/aur/cone-player-bin/PKGBUILD /pkg/
+          mkdir -p /pkg && cp extras/package/aur/slopcone-player-bin/PKGBUILD /pkg/
           curl -sSLf --retry 3 -o "/pkg/$FILE" \
             "https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/$FILE"
           extras/package/aur/update-pkgbuild.sh "$TAG" "/pkg/$FILE" /pkg/PKGBUILD | tee -a "$GITHUB_STEP_SUMMARY"
@@ -95,22 +95,22 @@ jobs:
           deps=("${depends[@]}"); for o in "${optdepends[@]}"; do deps+=("${o%%:*}"); done
           pacman -S --noconfirm --needed "${deps[@]}" >/dev/null
           namcap PKGBUILD
-          namcap cone-player-bin-*.pkg.tar.zst > namcap.txt || true
+          namcap slopcone-player-bin-*.pkg.tar.zst > namcap.txt || true
           if grep " E: " namcap.txt | grep -v "ELF files outside of a valid path ('opt/')"; then
             echo "::error::namcap reported an error (above)"; exit 1
           fi
           echo "namcap: $(grep -c ' W: ' namcap.txt) warnings (bundled libraries in /opt, see redesign/SUBMIT_TO_AUR.md)" >> "$GITHUB_STEP_SUMMARY"
-          pacman -U --noconfirm cone-player-bin-*.pkg.tar.zst >/dev/null
-          su builder -c "cone-player --version" > version.txt 2>&1 || true
+          pacman -U --noconfirm slopcone-player-bin-*.pkg.tar.zst >/dev/null
+          su builder -c "slopcone-player --version" > version.txt 2>&1 || true
           head -n 1 version.txt | tee -a "$GITHUB_STEP_SUMMARY"
-          grep -q '^Cone Player' version.txt || { echo "::error::cone-player --version did not answer"; cat version.txt; exit 1; }
+          grep -q '^SlopCone Player' version.txt || { echo "::error::slopcone-player --version did not answer"; cat version.txt; exit 1; }
           if grep -q 'stale plugins cache' version.txt; then echo "::error::VLC's plugin cache is stale"; exit 1; fi
-          pacman -R --noconfirm cone-player-bin >/dev/null
-          [ ! -e /opt/cone-player ] || { echo "::error::/opt/cone-player left behind"; exit 1; }
+          pacman -R --noconfirm slopcone-player-bin >/dev/null
+          [ ! -e /opt/slopcone-player ] || { echo "::error::/opt/slopcone-player left behind"; exit 1; }
 
       - uses: actions/upload-artifact@v4
         with:
-          name: cone-player-bin-aur
+          name: slopcone-player-bin-aur
           path: |
             /pkg/PKGBUILD
             /pkg/.SRCINFO
@@ -137,7 +137,7 @@ jobs:
           [ "$FP" = "$AUR_HOST_FINGERPRINT" ] || { echo "::error::aur.archlinux.org host key $FP, expected $AUR_HOST_FINGERPRINT"; exit 1; }
           cp /tmp/aur_host ~/.ssh/known_hosts
           export GIT_SSH_COMMAND="ssh -i ~/.ssh/aur -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes"
-          git clone ssh://aur@aur.archlinux.org/cone-player-bin.git /aur
+          git clone ssh://aur@aur.archlinux.org/slopcone-player-bin.git /aur
           cp /pkg/PKGBUILD /pkg/.SRCINFO /aur/
           cd /aur
           git config user.name "StickyGonzales"

@@ -506,7 +506,7 @@ Plan Model::daily(qint64 now, Probe& probe, const QSet<QString>& connected)
             continue;
         Entry& entry = found.value();
 
-        // its drive is one Cone read this session: the folder itself is looked at
+        // its drive is one SlopCone read this session: the folder itself is looked at
         if (!entry.volume.isEmpty() && connected.contains(entry.volume))
         {
             QString volumeNow;

@@ -1,14 +1,14 @@
 #!/bin/sh
-# Removes Cone Player installed by install.sh for the current user: the program, the command, the
-# menu entry and the icons. Your settings, media library and caches stay (~/.config/Cone,
-# ~/.local/share/Cone, ~/.cache/Cone), unless you add --purge.
+# Removes SlopCone Player installed by install.sh for the current user: the program, the command, the
+# menu entry and the icons. Your settings, media library and caches stay (~/.config/SlopCone,
+# ~/.local/share/SlopCone, ~/.cache/SlopCone), unless you add --purge.
 #   uninstall.sh [--purge]
 set -e
 
 DATA=${XDG_DATA_HOME:-$HOME/.local/share}
-APP=$DATA/cone-player
+APP=$DATA/slopcone-player
 BIN=$HOME/.local/bin
-ID=cone-player
+ID=slopcone-player
 PURGE=0
 [ "$1" = --purge ] && PURGE=1
 
@@ -24,9 +24,9 @@ esac
 [ -n "$CONE_UNINSTALL_COPY" ] && trap 'rm -f "$CONE_UNINSTALL_COPY"' EXIT
 
 if [ ! -d "$APP" ] && [ ! -f "$DATA/applications/$ID.desktop" ]; then
-    echo "Cone Player is not installed for this user ($APP)."
+    echo "SlopCone Player is not installed for this user ($APP)."
 else
-    echo "Removing Cone Player from $APP"
+    echo "Removing SlopCone Player from $APP"
 fi
 
 rm -rf "$APP" "$APP.new"
@@ -44,6 +44,6 @@ command -v gtk-update-icon-cache >/dev/null 2>&1 && gtk-update-icon-cache -q -t 
 
 if [ "$PURGE" = 1 ]; then
     echo "Removing the settings, media library and caches"
-    rm -rf "${XDG_CONFIG_HOME:-$HOME/.config}/Cone" "$DATA/Cone" "${XDG_CACHE_HOME:-$HOME/.cache}/Cone"
+    rm -rf "${XDG_CONFIG_HOME:-$HOME/.config}/SlopCone" "$DATA/SlopCone" "${XDG_CACHE_HOME:-$HOME/.cache}/SlopCone"
 fi
 echo "Done."

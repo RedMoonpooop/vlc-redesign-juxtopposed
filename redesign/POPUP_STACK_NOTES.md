@@ -59,7 +59,7 @@ Branch `wip/fix-popup-stack`. Draft pull request into `wip/next-test`. StickyGon
   - the notices slid on a window resize.
 - **Smoke check on Linux and Windows** (`check_popup_stack` / `Check-PopupStack`):
   1. Watch "Smoke Show S01E03" to 2:00, then quit.
-  2. Open it again with the update notice forced on (`CONE_UPDATE_CHECK_TEST_FILE`).
+  2. Open it again with the update notice forced on (`SLOPCONE_UPDATE_CHECK_TEST_FILE`).
   3. Both the toast and the notice show. They don't overlap, the notice is above the toast, the gap is 10 px (6 to 14 accepted) and the centers are within 2 px.
   4. After the toast closes, the notice moves down into its place.
   5. Cone quits cleanly: a killed Cone makes the next start ask to restore its playlist, which blocked the next checks in build-linux #123.
@@ -101,7 +101,7 @@ Build: build-windows on `wip/fix-popup-stack`, Cone portable.
 
 To force the update notice, run in PowerShell before starting Cone:
 ```
-$env:CONE_UPDATE_CHECK_TEST_FILE = '<WORK_DIR>\answer.json'
+$env:SLOPCONE_UPDATE_CHECK_TEST_FILE = '<WORK_DIR>\answer.json'
 ```
 The file holds `{"tag_name": "v9.9.9", "html_url": "https://github.com/StickyGonzales/vlc-redesign-juxtopposed/releases/tag/v9.9.9"}`. If Cone checked for updates in the last 6 hours, remove `AnsweredAt` from the `[RdUpdateCheck]` part of `portable\Cone\vlc-qt-interface.ini` first.
 

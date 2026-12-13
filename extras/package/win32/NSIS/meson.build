@@ -90,7 +90,7 @@ spad_nsi = configure_file(
 
 install_data('nsProcess.nsh',    install_dir : 'NSIS')
 install_data('vlc_branding.bmp', install_dir : 'NSIS')
-# redesign: brand layer, Cone's installer images and texts
+# redesign: brand layer, SlopCone's installer images and texts
 if get_option('brand') == 'public'
     install_data(vlc_src_root / 'extras/package/win32/brand/public/nsis-welcome.bmp',
                  vlc_src_root / 'extras/package/win32/brand/public/nsis-header.bmp',

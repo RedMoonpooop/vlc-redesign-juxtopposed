@@ -54,11 +54,11 @@
 
 #include "../src/win32/mta_holder.h"
 
-/* redesign (brand layer, public profile): the capture error names Cone, not VLC; the vlc
+/* redesign (brand layer, public profile): the capture error names SlopCone, not VLC; the vlc
  * profile compiles VLC's text as before (redesign/CONE_RELEASE_NOTES.md "Dialog texts") */
 #ifdef VLC_BRAND_PUBLIC
 # define BRAND_TEXT_CAPTURE_FAILED \
-    _("Cone cannot open ANY capture device. " \
+    _("SlopCone cannot open ANY capture device. " \
     "Check the error log for details.")
 #else
 # define BRAND_TEXT_CAPTURE_FAILED \

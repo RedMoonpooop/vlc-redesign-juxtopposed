@@ -1,4 +1,4 @@
-# Smoke checks of the Cone macOS builds (the Apple Silicon .dmg on macos-15, the Intel .dmg on
+# Smoke checks of the SlopCone macOS builds (the Apple Silicon .dmg on macos-15, the Intel .dmg on
 # macos-15-intel) on clean GitHub macOS runners, after every macOS build (build-macos.yml calls it);
 # redesign/MACOS_NOTES.md. The checks:
 # .github/scripts/macos-smoke.py. The runner has a real desktop session; sound goes to VLC's dummy

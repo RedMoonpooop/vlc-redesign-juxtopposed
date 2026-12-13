@@ -18,7 +18,7 @@
 #ifndef RD_CREDITS_SCANS_HPP
 #define RD_CREDITS_SCANS_HPP
 
-// redesign (Cone extra, Up Next, UP_NEXT_CREDITS_SCAN_NOTES.md section 5): the background
+// redesign (SlopCone extra, Up Next, UP_NEXT_CREDITS_SCAN_NOTES.md section 5): the background
 // credits scans of a show's episodes and what they found, per file and per show.
 //
 // - The first episodes of a show get a full scan of their last 8 minutes (audio fingerprint,

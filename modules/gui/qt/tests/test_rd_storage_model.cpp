@@ -16,7 +16,7 @@
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston MA 02110-1301, USA.
  *****************************************************************************/
 
-// Cone's storage cleanup rules (redesign/STORAGE_CLEANUP_NOTES.md). QtCore only: the drives are a
+// SlopCone's storage cleanup rules (redesign/STORAGE_CLEANUP_NOTES.md). QtCore only: the drives are a
 // fake file system.
 
 #ifdef HAVE_CONFIG_H
@@ -362,7 +362,7 @@ void testDriveGone()
     check(legacy.daily(T0 + days(366), probe, {}).forgetEntries == QStringList{ QStringLiteral("H:/Old Show") },
           "drive gone: a legacy entry forgotten after a year");
 
-    // a legacy entry seen on a drive Cone reads: its volume is recorded
+    // a legacy entry seen on a drive SlopCone reads: its volume is recorded
     FakeFs here;
     here.add(QStringLiteral("/v/Show"), QStringLiteral("ROOT"));
     FsProbe hereProbe(here);
@@ -446,10 +446,10 @@ void testJson()
 void testOneSpelling()
 {
     Model model;
-    // Windows: C:\Cone\portable/subtitles//opensubtitles/./e1.srt; elsewhere the doubled slash
+    // Windows: C:\SlopCone\portable/subtitles//opensubtitles/./e1.srt; elsewhere the doubled slash
     // and the "." are what differs
-    const QString scanned = QStringLiteral("/Cone/portable/subtitles/opensubtitles/e1.srt");
-    const QString written = QDir::toNativeSeparators(QStringLiteral("/Cone/portable"))
+    const QString scanned = QStringLiteral("/SlopCone/portable/subtitles/opensubtitles/e1.srt");
+    const QString written = QDir::toNativeSeparators(QStringLiteral("/SlopCone/portable"))
                           + QStringLiteral("/subtitles//opensubtitles/./e1.srt");
     model.addArtifact(written, ArtifactKind::Download, QStringLiteral("/s/Show/e1.mkv"), T0);
     check(model.hasArtifact(scanned), "one spelling: the scan finds the download written with backslashes");
@@ -476,18 +476,18 @@ void testOneSpelling()
 void testPendingDeletes()
 {
     Model model;
-    const QString file = QDir::toNativeSeparators(QStringLiteral("/Cone/portable"))
+    const QString file = QDir::toNativeSeparators(QStringLiteral("/SlopCone/portable"))
                        + QStringLiteral("/subtitles//opensubtitles/e2.srt");
     model.addPendingDeletes({ file });
     const Model back = Model::fromJson(QJsonDocument::fromJson(QJsonDocument(model.toJson()).toJson()).object());
     check(back.pendingDeletes() == QStringList{ Model::artifactPath(file) }, "pending deletes: saved and read back");
     Model done = back;
-    done.deleted({ QStringLiteral("/Cone/portable/subtitles/opensubtitles/e2.srt") });
+    done.deleted({ QStringLiteral("/SlopCone/portable/subtitles/opensubtitles/e2.srt") });
     check(done.pendingDeletes().isEmpty(), "pending deletes: gone once deleted (either spelling)");
     check(!done.toJson().contains(QStringLiteral("pendingDelete")), "pending deletes: nothing saved when none");
     // the same file written again before its delete ran: kept
     Model again = back;
-    again.addArtifact(QStringLiteral("/Cone/portable/subtitles/opensubtitles/e2.srt"), ArtifactKind::Download,
+    again.addArtifact(QStringLiteral("/SlopCone/portable/subtitles/opensubtitles/e2.srt"), ArtifactKind::Download,
                       QStringLiteral("/s/Show/e2.mkv"), T0);
     check(again.pendingDeletes().isEmpty() && !again.isPendingDelete(file), "pending deletes: a file written again is not deleted");
 }

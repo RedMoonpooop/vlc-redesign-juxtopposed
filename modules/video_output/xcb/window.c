@@ -929,11 +929,11 @@ static int OpenCommon(vlc_window_t *wnd, char *display, xcb_connection_t *conn,
 
     set_wm_hints(conn, window);
 #ifdef VLC_BRAND_PUBLIC
-    /* redesign (brand layer, public profile): Cone's window class, the one of its interface and
-     * desktop file (cone.desktop, StartupWMClass=cone), so the taskbar shows Cone's icon for the
-     * video and visualizer window and groups it with Cone */
+    /* redesign (brand layer, public profile): SlopCone's window class, the one of its interface and
+     * desktop file (slopcone-player.desktop, StartupWMClass=slopcone-player), so the taskbar shows SlopCone's icon for the
+     * video and visualizer window and groups it with SlopCone */
     xcb_change_property(conn, XCB_PROP_MODE_REPLACE, window, XA_WM_CLASS,
-                        XA_STRING, 8, 10, "cone\0Cone");
+                        XA_STRING, 8, 31, "slopcone-player\0slopcone-player");
 #else
     xcb_change_property(conn, XCB_PROP_MODE_REPLACE, window, XA_WM_CLASS,
                         XA_STRING, 8, 8, "vlc\0Vlc");

@@ -18,7 +18,7 @@
 #ifndef RD_STORAGE_MODEL_HPP
 #define RD_STORAGE_MODEL_HPP
 
-// Cone's own data per show and per movie, and the rules that clean it up
+// SlopCone's own data per show and per movie, and the rules that clean it up
 // (redesign/STORAGE_CLEANUP_NOTES.md). QtCore only: no VLC, no file system access (the
 // presence of a folder is asked through Probe), so every rule has a unit test
 // (tests/test_rd_storage_model.cpp).
@@ -26,7 +26,7 @@
 // - an entry: a show (its root folder) or a movie (its file), with the volume it is on (an ID,
 //   never a drive letter or a mount folder), a fingerprint (the name and exact size of each
 //   episode, or of the movie file), when it was last played and since when it is missing
-// - artifacts: Cone's files that belong to a video: Up Next pictures, waveforms, downloaded
+// - artifacts: SlopCone's files that belong to a video: Up Next pictures, waveforms, downloaded
 //   subtitles (with when they were last used and whether they were ever selected)
 // - volumes: when each one was last connected
 #include <QHash>
@@ -69,7 +69,7 @@ struct FileId
 struct Entry
 {
     Kind kind = Kind::Show;
-    // the show's root folder or the movie file, as Cone saw it
+    // the show's root folder or the movie file, as SlopCone saw it
     QString path;
     // the volume it is on; empty for an entry saved before the fingerprints (until it plays)
     QString volume;
@@ -93,7 +93,7 @@ struct Artifact
 // what the rules decided; the caller does it (files, the stores of Up Next and of the subtitles)
 struct Plan
 {
-    // Cone's own files to delete (pictures, waveforms, downloaded subtitles)
+    // SlopCone's own files to delete (pictures, waveforms, downloaded subtitles)
     QStringList deleteFiles;
     // shows and movies whose saved data goes: Up Next's answer, track choice and credits, and the
     // subtitle links of their videos
@@ -136,7 +136,7 @@ enum class Presence
     // its volume is not there: another one at its drive letter or mount folder, an empty mount
     // folder, or a network share that did not answer in time
     Disconnected,
-    // not looked at: it would mean reading a drive Cone has not read this session
+    // not looked at: it would mean reading a drive SlopCone has not read this session
     Unchecked,
 };
 
@@ -194,7 +194,7 @@ public:
     // path only, until it plays
     bool importLegacy(const QString& path, Kind kind, qint64 lastPlayed);
 
-    // a show or movie Cone plays now: its fingerprint, volume and the time
+    // a show or movie SlopCone plays now: its fingerprint, volume and the time
     void recordPlay(const Entry& seen, qint64 now);
 
     // an earlier entry with the same files at another path: at least kMinShowMatches episodes
@@ -205,7 +205,7 @@ public:
     // moves the matched entry to the new path; returns the artifacts whose video moved
     QVector<Moved> relocate(const Match& match, const Entry& seen, qint64 now);
 
-    // the volumes Cone read from this session (the system drive among them)
+    // the volumes SlopCone read from this session (the system drive among them)
     void markConnected(const QSet<QString>& volumes, qint64 now);
 
     void addArtifact(const QString& file, ArtifactKind kind, const QString& media, qint64 now);
@@ -235,7 +235,7 @@ public:
 
     // everything tied to one entry
     Plan forget(const QString& entryKey);
-    // its pictures and waveforms only (Cone makes them again if the show comes back)
+    // its pictures and waveforms only (SlopCone makes them again if the show comes back)
     Plan dropRebuildable(const QString& entryKey);
 
     // takes the files of a plan out of the registry (the caller deletes them)

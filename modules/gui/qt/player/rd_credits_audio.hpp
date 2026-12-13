@@ -18,7 +18,7 @@
 #ifndef RD_CREDITS_AUDIO_HPP
 #define RD_CREDITS_AUDIO_HPP
 
-// redesign (Cone extra, Up Next, UP_NEXT_CREDITS_SCAN_NOTES.md section 3): the credits music
+// redesign (SlopCone extra, Up Next, UP_NEXT_CREDITS_SCAN_NOTES.md section 3): the credits music
 // usually repeats in every episode of a show. The audio of the end of an episode becomes a
 // fingerprint, 8 values a second, each 32 bits telling how the loudness of 33 bands between
 // 300 Hz and 2 kHz changes from band to band and from one moment to the next (the classic

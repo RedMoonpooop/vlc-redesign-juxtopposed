@@ -29,7 +29,7 @@ Widgets.IconToolButton {
 
     text: VLCIcons.previous
     rdIcon: "previous"
-    // Cone: in a show, the episode before (RdUpNext) when the queue holds nothing before it
+    // SlopCone: in a show, the episode before (RdUpNext) when the queue holds nothing before it
     enabled: MainPlaylistController.hasPrev || RdUpNext.hasPrevious
     onClicked: {
         if (MainPlaylistController.hasPrev)

@@ -4633,7 +4633,7 @@ dnl Skins2 module
 dnl
 AC_ARG_ENABLE([skins2],
   AS_HELP_STRING([--enable-skins2], [skins interface module (default auto)]))
-dnl redesign: brand layer (Decision 63), Cone has no skins interface: the design is its only one
+dnl redesign: brand layer (Decision 63), SlopCone has no skins interface: the design is its only one
 AS_IF([test "${with_brand}" = "public"], [
   AS_IF([test "${enable_skins2}" = "yes"], [
     AC_MSG_ERROR([--with-brand=public has no skins interface: drop --enable-skins2])
@@ -5281,7 +5281,7 @@ AC_SUBST([COPYRIGHT_YEARS])
 
 dnl
 dnl  redesign: brand layer (modules/gui/qt/util/brand.hpp, redesign/BUILD_NOTES.md)
-dnl  vlc: VLC's name and cone; public: "Cone Player" and its logo
+dnl  vlc: VLC's name and cone; public: "SlopCone Player" and its logo
 dnl
 AC_ARG_WITH([brand],
   AS_HELP_STRING([--with-brand=PROFILE],
@@ -5332,7 +5332,7 @@ AS_CASE(["${with_brand}"],
         modules/gui/qt/pixmaps/brand/public/prefs-sample-classic.png \
         extras/package/win32/brand/public/cone.ico; do
       AS_IF([test -f "${srcdir}/${brand_file}"],, [
-        AC_MSG_ERROR([--with-brand=public needs the Cone logo file ${brand_file}; build with --with-brand=vlc until it is added])
+        AC_MSG_ERROR([--with-brand=public needs the SlopCone logo file ${brand_file}; build with --with-brand=vlc until it is added])
       ])
     done
     dnl the in-app logo follows the accent color: the SVG colorizer replaces the color FF8800
@@ -5341,29 +5341,29 @@ AS_CASE(["${with_brand}"],
         AC_MSG_ERROR([modules/gui/qt/pixmaps/brand/public/${brand_file} must fill the logo with the color FF8800 (the accent slot of the SVG colorizer)])
       ])
     done
-    dnl the shown name is "Cone Player" (redesign/RENAME_CONE_PLAYER.md, R1); the exe, the settings
-    dnl folders, registry keys, ProgIDs and GUIDs keep the identity name "Cone" (R3, R4)
-    BRAND_PRODUCT_NAME="Cone Player"
+    dnl the shown name is "SlopCone Player" (redesign/RENAME_CONE_PLAYER.md, R1); the exe, the settings
+    dnl folders, registry keys, ProgIDs and GUIDs keep the identity name "SlopCone" (R3, R4)
+    BRAND_PRODUCT_NAME="SlopCone Player"
     BRAND_COMPANY="StickyGonzales"
-    BRAND_INTERNAL_NAME="cone"
+    BRAND_INTERNAL_NAME="slopcone"
     dnl file names of the installer and the portable package, never with a space (R2)
-    BRAND_INSTALLER_NAME="coneplayer"
-    BRAND_PACKAGE_NAME="ConePlayer"
-    BRAND_EXE="Cone.exe"
+    BRAND_INSTALLER_NAME="slopconeplayer"
+    BRAND_PACKAGE_NAME="SlopConePlayer"
+    BRAND_EXE="SlopCone.exe"
     BRAND_ICON_SRC="extras/package/win32/brand/public/cone.ico"
     BRAND_ICON_RC="brand/public/cone.ico"
     BRAND_ICON_FILE="cone.ico"
     BRAND_WEBSITE="https://github.com/StickyGonzales/vlc-redesign-juxtopposed"
     BRAND_FINISH_LINK="https://github.com/StickyGonzales/vlc-redesign-juxtopposed"
-    BRAND_REGKEY='Software\Cone'
-    BRAND_INSTALL_DIR='Cone'
+    BRAND_REGKEY='Software\SlopCone'
+    BRAND_INSTALL_DIR='SlopCone'
     BRAND_PRODUCT_ID="{f00e45bf-087b-49ef-90e7-4cd5e2e4bd72}"
     dnl prefix of the installer's ProgIDs, verbs, autoplay handlers and default programs entry:
-    dnl Cone's own, so installing or removing it never touches an installed VLC's
-    BRAND_PROGID="Cone"
+    dnl SlopCone's own, so installing or removing it never touches an installed VLC's
+    BRAND_PROGID="SlopCone"
     dnl the installer's welcome / finish bitmap shows VLC's cone: NSIS's default one instead
     BRAND_NSIS_BITMAP_TRUE=";"
-    dnl VLC's update checker downloads VLC releases from videolan.org: never in Cone
+    dnl VLC's update checker downloads VLC releases from videolan.org: never in SlopCone
     AS_IF([test "${enable_update_check}" = "yes"], [
       AC_MSG_ERROR([--with-brand=public has no update checker: drop --enable-update-check])
     ])
@@ -5375,8 +5375,8 @@ AS_CASE(["${with_brand}"],
     BRAND_VERSION_MINOR=`echo "${BRAND_VERSION}" | cut -d. -f2`
     BRAND_VERSION_REVISION=`echo "${BRAND_VERSION}" | cut -d. -f3`
     BRAND_VERSION_EXTRA="0"
-    AC_DEFINE_UNQUOTED([BRAND_VERSION], ["${BRAND_VERSION}"], [Version of the public brand (Cone)])
-    AC_DEFINE([VLC_BRAND_PUBLIC], [1], [Define to build the public brand (Cone) instead of VLC's name and cone])
+    AC_DEFINE_UNQUOTED([BRAND_VERSION], ["${BRAND_VERSION}"], [Version of the public brand (SlopCone)])
+    AC_DEFINE([VLC_BRAND_PUBLIC], [1], [Define to build the public brand (SlopCone) instead of VLC's name and cone])
   ],
   [AC_MSG_ERROR([--with-brand must be vlc or public (got ${with_brand})])])
 AM_CONDITIONAL([BRAND_PUBLIC], [test "${with_brand}" = "public"])

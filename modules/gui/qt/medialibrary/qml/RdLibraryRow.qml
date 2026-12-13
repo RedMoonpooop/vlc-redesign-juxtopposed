@@ -39,7 +39,7 @@ T.AbstractButton {
     property real progress: -1
     property bool watched: false
     property bool playing: false
-    // Cone extra (Decision 71): the next episode autoplay will play, an "Up next" tag after the
+    // SlopCone extra (Decision 71): the next episode autoplay will play, an "Up next" tag after the
     // title (UP_NEXT_PLAN.md 4.8)
     property bool upNext: false
     // folders, categories, action rows ("+ Add") and Home rows use the secondary text color

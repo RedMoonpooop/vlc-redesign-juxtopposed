@@ -1,4 +1,4 @@
-# Smoke checks of a Cone Player Windows build on a GitHub Windows runner (redesign/CI_SMOKE_NOTES.md).
+# Smoke checks of a SlopCone Player Windows build on a GitHub Windows runner (redesign/CI_SMOKE_NOTES.md).
 #
 #   powershell -File win64-smoke.ps1 -ZipDir <unpacked portable zip> -Installer <setup .exe> -Media <dir> -Out <dir>
 #
@@ -8,19 +8,19 @@
 #   subtitle file loads, a click on the seek bar moves playback, Settings opens (Ctrl+P), quitting
 #   (Ctrl+Q) ends the process; H.264: within 3 s and without the quit watchdog; HEVC: a quit the
 #   watchdog ends is a warning (known HEVC quit stall, STATUS.md), only a process that outlives the
-#   watchdog fails; the settings land in the zip's portable folder, none in %APPDATA%\Cone.
+#   watchdog fails; the settings land in the zip's portable folder, none in %APPDATA%\SlopCone.
 #   portable zip, notices: a watched file opened with the update notice forced on shows the resume
 #   toast and the update notice stacked, not overlapping; the notice takes the toast's place after it.
-#   restore question (zip): Ctrl+Q while Cone asks to restore the playlist keeps it for the next
+#   restore question (zip): Ctrl+Q while SlopCone asks to restore the playlist keeps it for the next
 #   start, which asks again; No clears it.
 #   cast discovery (zip and installed): the microdns and upnp plug-ins load and their renderer
 #   probes are in the plug-in cache (vlc-cache-gen on a copy for the zip, the installer's own cache).
-#   installer: a silent install, the installed Cone plays, silent reinstalls keep or leave out the
+#   installer: a silent install, the installed SlopCone plays, silent reinstalls keep or leave out the
 #   desktop shortcut as it is, a silent uninstall removes it.
 # Software rendering on the runner: no picture quality or sound checks.
 # Input goes through UI Automation and Win32 (like redesign/tools/perf/vlcperf.ps1); playback state
 # comes from VLC's cli interface on 127.0.0.1. Results: <Out>\summary.md, <Out>\smoke-log.txt,
-# screenshots and Cone's logs; the exit code is 1 when a check failed.
+# screenshots and SlopCone's logs; the exit code is 1 when a check failed.
 param(
     [Parameter(Mandatory)][string]$ZipDir,
     [Parameter(Mandatory)][string]$Installer,
@@ -205,7 +205,7 @@ function Focus-Window($h) {
         [RdSmoke]::AttachThreadInput($t2, $t1, $false) | Out-Null
         Start-Sleep -Milliseconds 300
     }
-    if ([RdSmoke]::GetForegroundWindow() -ne $h) { throw 'Cone is not the foreground window, no input sent' }
+    if ([RdSmoke]::GetForegroundWindow() -ne $h) { throw 'SlopCone is not the foreground window, no input sent' }
 }
 # a key with modifiers: virtual-key codes, e.g. Keys @(0x11, 0x50) = Ctrl+P. With the hardware scan
 # code, as a keyboard sends it: Qt's shortcuts (Ctrl+P) ignore a key event without one
@@ -247,9 +247,9 @@ function Wait-Rc([int]$seconds) {
     while ($sw.Elapsed.TotalSeconds -lt $seconds) {
         try { $c = New-Object Net.Sockets.TcpClient; $c.Connect('127.0.0.1', $RcPort); $c.Close(); return } catch { Start-Sleep -Milliseconds 300 }
     }
-    throw "Cone's cli interface did not open port $RcPort within $seconds s"
+    throw "SlopCone's cli interface did not open port $RcPort within $seconds s"
 }
-# an element of Cone's window by its accessible name, shown on screen (a closed dialog's items can
+# an element of SlopCone's window by its accessible name, shown on screen (a closed dialog's items can
 # stay in the tree, off screen)
 function Uia-Find($hwnd, [string]$name, [int]$timeoutMs) {
     $root = [System.Windows.Automation.AutomationElement]::FromHandle($hwnd)
@@ -283,7 +283,7 @@ function Cursor-Pixels([IntPtr]$h) {
         return $n
     } finally { $bmp.Dispose(); $icon.Dispose() }
 }
-# the pointer over Cone at the screen point x, y: the pixels of the cursor set by the window under
+# the pointer over SlopCone at the screen point x, y: the pixels of the cursor set by the window under
 # it (its thread's cursor). A runner has no mouse: Windows suppresses the pointer there (flags 2,
 # no cursor on the screen), but the cursor the app set is kept. The screen cursor, the flags and
 # the window's class go into $script:PointerInfo for the check's message
@@ -364,18 +364,18 @@ function Check-Pointer($s) {
     } | Out-Null
 }
 
-# ---------------------------------------------------------------- one Cone session
+# ---------------------------------------------------------------- one SlopCone session
 
-# starts Cone with a video and its subtitles; returns the process, its window and its log file
-# $firstStart: Cone's first start (the onboarding), as on a fresh install
-# a session the checks end by killing Cone (Stop-Cone) leaves its playlist saved for a restore, and
+# starts SlopCone with a video and its subtitles; returns the process, its window and its log file
+# $firstStart: SlopCone's first start (the onboarding), as on a fresh install
+# a session the checks end by killing SlopCone (Stop-SlopCone) leaves its playlist saved for a restore, and
 # the next start would ask "The application closed abruptly ... restore the playlist?" in front of
 # its window: each start forgets that, except in the restore question's own checks
 $script:KeepRestore = $false
 function Clear-RestoreState([string]$exe) {
     if ($script:KeepRestore) { return }
-    foreach ($ini in @((Join-Path (Split-Path -Parent $exe) 'portable\Cone\vlc-qt-interface.ini'),
-                       (Join-Path $env:APPDATA 'Cone\vlc-qt-interface.ini'))) {
+    foreach ($ini in @((Join-Path (Split-Path -Parent $exe) 'portable\SlopCone\vlc-qt-interface.ini'),
+                       (Join-Path $env:APPDATA 'SlopCone\vlc-qt-interface.ini'))) {
         if (-not (Test-Path $ini)) { continue }
         $all = [IO.File]::ReadAllLines($ini)
         $kept = [string[]]@($all | Where-Object { $_ -notmatch '^RecoveryFilePath=' })
@@ -385,7 +385,7 @@ function Clear-RestoreState([string]$exe) {
         }
     }
 }
-function Start-Cone([string]$exe, [string]$video, [string]$subs, [string]$tag, [bool]$firstStart = $false) {
+function Start-SlopCone([string]$exe, [string]$video, [string]$subs, [string]$tag, [bool]$firstStart = $false) {
     $log = Join-Path $Out "cone-$tag.log"
     Remove-Item $log -ErrorAction SilentlyContinue
     $privacy = if ($firstStart) { '--qt-privacy-ask' } else { '--no-qt-privacy-ask' }
@@ -398,7 +398,7 @@ function Start-Cone([string]$exe, [string]$video, [string]$subs, [string]$tag, [
     $p = Start-Process -FilePath $exe -ArgumentList $a -WorkingDirectory (Split-Path -Parent $exe) -PassThru
     return @{ proc = $p; hwnd = [IntPtr]::Zero; log = $log; tag = $tag }
 }
-function Stop-Cone($s) {
+function Stop-SlopCone($s) {
     if (-not $s -or $s.proc.HasExited) { return }
     Log "ending $($s.tag) (pid $($s.proc.Id)) after the checks"
     try { $s.proc.Kill() } catch {}
@@ -409,7 +409,7 @@ function Check-Window($s) {
     Check "$($s.tag): main window appears" {
         $sw = [Diagnostics.Stopwatch]::StartNew()
         while ($sw.Elapsed.TotalSeconds -lt 30) {
-            if ($s.proc.HasExited) { throw "Cone exited during the start (exit code $($s.proc.ExitCode))" }
+            if ($s.proc.HasExited) { throw "SlopCone exited during the start (exit code $($s.proc.ExitCode))" }
             $h = [RdSmoke]::FindMainWindow($s.proc.Id)
             if ($h -ne [IntPtr]::Zero) {
                 $s.hwnd = $h
@@ -419,7 +419,7 @@ function Check-Window($s) {
             }
             Start-Sleep -Milliseconds 200
         }
-        throw 'no Cone window within 30 s'
+        throw 'no SlopCone window within 30 s'
     }
 }
 function Check-Time($s) {
@@ -438,10 +438,10 @@ function Check-Subtitle($s) {
         "selected: $(($sel | Select-Object -First 1).Trim())"
     }
 }
-# Cone's on-screen message (RdOsdMessage.qml): a volume key shows it with "Volume ...", and it goes away
+# SlopCone's on-screen message (RdOsdMessage.qml): a volume key shows it with "Volume ...", and it goes away
 function Check-Osd($s) {
     # the speed key: the runner has no audio device, so a volume key shows nothing
-    Check "$($s.tag): a key shows Cone's on-screen message" {
+    Check "$($s.tag): a key shows SlopCone's on-screen message" {
         Focus-Window $s.hwnd
         Keys @(0xDD)   # ]: faster
         $e = Uia-Find $s.hwnd 'On-screen message' 3000
@@ -712,12 +712,12 @@ function Check-Settings($s) {
     Check "$($s.tag): Settings opens" { Open-Settings $s }
 }
 # the playback speed slider (the sidebar's Playback tab): a real drag across it while the video
-# plays, then Cone must still answer: its window processes messages, the cli gives the time and
+# plays, then SlopCone must still answer: its window processes messages, the cli gives the time and
 # the time moves on. Before the fix each speed change made the interface lock the player twice
-# and Cone froze (redesign/FIX_SPEED_FREEZE_NOTES.md)
+# and SlopCone froze (redesign/FIX_SPEED_FREEZE_NOTES.md)
 function Check-SpeedDrag($s) {
-    Check "$($s.tag): speed slider drag, Cone keeps responding" {
-        if ($s.proc.HasExited) { throw "Cone is not running (exit code $($s.proc.ExitCode))" }
+    Check "$($s.tag): speed slider drag, SlopCone keeps responding" {
+        if ($s.proc.HasExited) { throw "SlopCone is not running (exit code $($s.proc.ExitCode))" }
         Focus-Window $s.hwnd
         Show-Bars $s.hwnd
         $gear = Uia-Find $s.hwnd 'Playback Settings' 5000
@@ -755,10 +755,10 @@ function Check-SpeedDrag($s) {
             Start-Sleep -Milliseconds 150
         } finally { [RdSmoke]::mouse_event(0x0004, 0, 0, 0, [IntPtr]::Zero) }
         Start-Sleep -Milliseconds 500
-        if ($s.proc.HasExited) { throw "Cone exited during the drag (exit code $($s.proc.ExitCode))" }
+        if ($s.proc.HasExited) { throw "SlopCone exited during the drag (exit code $($s.proc.ExitCode))" }
         # Responding: the window answers a message within 5 s (a frozen interface does not)
         $s.proc.Refresh()
-        if (-not $s.proc.Responding) { Shot "$($s.tag)-speed-frozen"; throw 'after the drag Cone''s window does not respond (the interface froze)' }
+        if (-not $s.proc.Responding) { Shot "$($s.tag)-speed-frozen"; throw 'after the drag SlopCone''s window does not respond (the interface froze)' }
         try {
             $rate = [double]::Parse([regex]::Match((Rc 'rate'), '(?m)^[>\s]*([0-9]+[.,]?[0-9]*)\s*$').Groups[1].Value.Replace(',', '.'), [Globalization.CultureInfo]::InvariantCulture)
             Rc 'rate 1' | Out-Null
@@ -773,8 +773,8 @@ function Check-SpeedDrag($s) {
     }
 }
 # Ctrl+Q; $hevc: a quit the watchdog ends is a warning (known HEVC quit stall), otherwise a failure
-function Quit-Cone($s, [bool]$hevc) {
-    if ($s.proc.HasExited) { throw 'Cone had already exited' }
+function Quit-SlopCone($s, [bool]$hevc) {
+    if ($s.proc.HasExited) { throw 'SlopCone had already exited' }
     Focus-Window $s.hwnd
     $sw = [Diagnostics.Stopwatch]::StartNew()
     Keys @(0x11, 0x51)   # Ctrl+Q
@@ -783,10 +783,10 @@ function Quit-Cone($s, [bool]$hevc) {
     if (-not $ended) {
         Shot "$($s.tag)-quit-hang"
         try { $s.proc.Kill() } catch {}
-        throw "Cone was still running $QuitLimitSeconds s after Ctrl+Q (the $WatchdogSeconds s watchdog did not end it)"
+        throw "SlopCone was still running $QuitLimitSeconds s after Ctrl+Q (the $WatchdogSeconds s watchdog did not end it)"
     }
     Start-Sleep -Milliseconds 300
-    $wd = (Test-Path $s.log) -and (Select-String -Path $s.log -Pattern 'quit watchdog: Cone did not finish quitting' -SimpleMatch -Quiet)
+    $wd = (Test-Path $s.log) -and (Select-String -Path $s.log -Pattern 'quit watchdog: SlopCone did not finish quitting' -SimpleMatch -Quiet)
     if ($wd) {
         if ($hevc) { return @('warn', "ended by the quit watchdog after $secs s (known HEVC quit stall, STATUS.md)") }
         throw "ended by the quit watchdog after $secs s"
@@ -796,9 +796,9 @@ function Quit-Cone($s, [bool]$hevc) {
 }
 # the retry of a failed quit is a new session of the same file: start, play 4 s, quit
 function Check-Quit($s, [bool]$hevc, [string]$exe, [string]$video, [string]$subs) {
-    Check "$($s.tag): quit" { Quit-Cone $s $hevc } {
-        Stop-Cone $s
-        $s2 = Start-Cone $exe $video $subs "$($s.tag)-again"
+    Check "$($s.tag): quit" { Quit-SlopCone $s $hevc } {
+        Stop-SlopCone $s
+        $s2 = Start-SlopCone $exe $video $subs "$($s.tag)-again"
         try {
             $sw = [Diagnostics.Stopwatch]::StartNew()
             while (($s2.hwnd = [RdSmoke]::FindMainWindow($s2.proc.Id)) -eq [IntPtr]::Zero) {
@@ -806,8 +806,8 @@ function Check-Quit($s, [bool]$hevc, [string]$exe, [string]$video, [string]$subs
                 Start-Sleep -Milliseconds 200
             }
             Start-Sleep -Seconds 4
-            Quit-Cone $s2 $hevc
-        } finally { Stop-Cone $s2 }
+            Quit-SlopCone $s2 $hevc
+        } finally { Stop-SlopCone $s2 }
     }
 }
 
@@ -828,7 +828,7 @@ function Check-PluginsLoad($s) {
 
 # cast discovery (STATUS #131 retest): VLC's two cast discoveries, microdns (mDNS, Chromecast) and
 # upnp, load on Windows and offer their "renderer probe", which the Render list asks for.
-# - Their plug-ins load: Cone started without its interface (-I dummy) and both discoveries asked
+# - Their plug-ins load: SlopCone started without its interface (-I dummy) and both discoveries asked
 #   for by name; VLC logs '... module matching "microdns": 1 candidates' when the DLL loaded.
 # - Their renderer probes register: vlc-cache-gen (what the installer and Settings > Rescan run)
 #   writes a plug-in cache naming each probe; on a copy of the plug-ins, so the zip keeps no cache
@@ -849,7 +849,7 @@ function Check-CastDiscovery([string]$tag, [string]$exe, [string]$cache = '') {
         $found = @()
         foreach ($name in 'microdns', 'upnp') {
             $line = Select-String -Path $log -SimpleMatch "services_discovery module matching `"$name`"" | Select-Object -First 1
-            if (-not $line) { throw "Cone never looked for $name (log: $log)" }
+            if (-not $line) { throw "SlopCone never looked for $name (log: $log)" }
             if ($line.Line -notmatch ': 1 candidates') { throw "$name did not load: $($line.Line.Trim())" }
             $found += $name
         }
@@ -880,7 +880,7 @@ function Check-CastDiscovery([string]$tag, [string]$exe, [string]$cache = '') {
 
 # the restore question (redesign/RETEST_FOLLOWUPS_NOTES.md section 3): after a session that ended
 # abruptly, the next start asks "The application closed abruptly ... restore the playlist?". Ctrl+Q
-# while it asks ends Cone and keeps the saved playlist: the next start asks again (after #128 it did
+# while it asks ends SlopCone and keeps the saved playlist: the next start asks again (after #128 it did
 # not); No clears it, so the start after that does not ask
 function Find-RestoreQuestion([int]$procId, [int]$timeoutMs) {
     # by its window title (Win32), then its UI Automation element (for the No button)
@@ -894,7 +894,7 @@ function Find-RestoreQuestion([int]$procId, [int]$timeoutMs) {
 }
 function No-RestoreQuestion($s, [string]$what) {
     Shot "$($s.tag)-no-question"
-    "$what (Cone's windows: $([RdSmoke]::ListWindows($s.proc.Id)))"
+    "$what (SlopCone's windows: $([RdSmoke]::ListWindows($s.proc.Id)))"
 }
 function Quit-Window($s) {
     if ($s.proc.HasExited) { return }
@@ -906,9 +906,9 @@ function Quit-Window($s) {
 }
 function Check-RestoreQuestion([string]$exe) {
     $video = Join-Path $Media 'test-h264.mp4'; $subs = Join-Path $Media 'test.srt'
-    $ini = Join-Path (Split-Path -Parent $exe) 'portable\Cone\vlc-qt-interface.ini'
+    $ini = Join-Path (Split-Path -Parent $exe) 'portable\SlopCone\vlc-qt-interface.ini'
     try {
-        $s = Start-Cone $exe $video $subs 'restore-killed'
+        $s = Start-SlopCone $exe $video $subs 'restore-killed'
         try {
             if (-not (Check-Window $s)) { return }
             # the playlist is saved for a restore 10 s after it last changed (on the runner it can
@@ -927,7 +927,7 @@ function Check-RestoreQuestion([string]$exe) {
                 }
                 throw 'the playlist was not saved for a restore within 60 s'
             } | Out-Null
-        } finally { Stop-Cone $s }   # ended abruptly
+        } finally { Stop-SlopCone $s }   # ended abruptly
         $script:KeepRestore = $true
         # what the next start finds: the setting naming the saved playlist, and that file
         $saved = $null
@@ -937,19 +937,19 @@ function Check-RestoreQuestion([string]$exe) {
             $size = if (Test-Path -LiteralPath $path) { "$((Get-Item -LiteralPath $path).Length) bytes" } else { 'missing' }
             Log "restore: saved playlist $path ($size)"
         } else { Log "restore: no RecoveryFilePath in $ini after the killed session" }
-        $s = Start-Cone $exe $video $subs 'restore-quit'
+        $s = Start-SlopCone $exe $video $subs 'restore-quit'
         try {
             if (-not (Check-Window $s)) { return }
-            Check 'restore: Ctrl+Q while Cone asks to restore the playlist ends Cone' {
+            Check 'restore: Ctrl+Q while SlopCone asks to restore the playlist ends SlopCone' {
                 $q = Find-RestoreQuestion $s.proc.Id 15000
                 if (-not $q) { throw (No-RestoreQuestion $s 'no "The application closed abruptly" question after a killed session') }
                 Focus-Window ([IntPtr]$q.Current.NativeWindowHandle)
                 Keys @(0x11, 0x51)   # Ctrl+Q
-                if (-not $s.proc.WaitForExit(20000)) { throw 'Cone did not end within 20 s of Ctrl+Q' }
+                if (-not $s.proc.WaitForExit(20000)) { throw 'SlopCone did not end within 20 s of Ctrl+Q' }
                 "ended (exit code $($s.proc.ExitCode))"
             } | Out-Null
-        } finally { Stop-Cone $s }
-        $s = Start-Cone $exe $video $subs 'restore-again'
+        } finally { Stop-SlopCone $s }
+        $s = Start-SlopCone $exe $video $subs 'restore-again'
         try {
             if (-not (Check-Window $s)) { return }
             Check 'restore: the question comes back after a quit without an answer' {
@@ -964,8 +964,8 @@ function Check-RestoreQuestion([string]$exe) {
                 'asked again, answered No'
             } | Out-Null
             Quit-Window $s
-        } finally { Stop-Cone $s }
-        $s = Start-Cone $exe $video $subs 'restore-gone'
+        } finally { Stop-SlopCone $s }
+        $s = Start-SlopCone $exe $video $subs 'restore-gone'
         try {
             if (-not (Check-Window $s)) { return }
             Check 'restore: answering No clears the saved playlist' {
@@ -973,7 +973,7 @@ function Check-RestoreQuestion([string]$exe) {
                 'no question within 8 s'
             } | Out-Null
             Quit-Window $s
-        } finally { Stop-Cone $s }
+        } finally { Stop-SlopCone $s }
     } finally {
         $script:KeepRestore = $false
         # the question never stands in front of the later checks' windows
@@ -987,7 +987,7 @@ function Check-RestoreQuestion([string]$exe) {
 
 # the quit feels instant (redesign/QUIT_INSTANT_NOTES.md): closed like the window's close button (a
 # WM_CLOSE, no keyboard focus needed), the window is hidden within 0.5 s and the process is gone within
-# the watchdog's 5 s. With CONE_TEST_HANG_QUIT the quit blocks on purpose after the watchdog is armed:
+# the watchdog's 5 s. With SLOPCONE_TEST_HANG_QUIT the quit blocks on purpose after the watchdog is armed:
 # only the watchdog can end it, and the process must be gone within 6 s
 function Close-AndTime($s, [string]$what, [double]$limit) {
     $sw = [Diagnostics.Stopwatch]::StartNew()
@@ -999,34 +999,34 @@ function Close-AndTime($s, [string]$what, [double]$limit) {
         Start-Sleep -Milliseconds 25
     }
     $gone = if ($s.proc.HasExited) { $sw.Elapsed.TotalSeconds } else { $null }
-    if ($null -eq $gone) { try { $s.proc.Kill() } catch {}; throw "$what`: Cone was still running $([math]::Round($limit + 2, 1)) s after the close" }
+    if ($null -eq $gone) { try { $s.proc.Kill() } catch {}; throw "$what`: SlopCone was still running $([math]::Round($limit + 2, 1)) s after the close" }
     if ($null -eq $hidden -or $hidden -gt 0.5) { throw "$what`: the window was hidden only after $([math]::Round([double]$hidden, 2)) s (limit 0.5 s)" }
     if ($gone -gt $limit) { throw "$what`: the process ended after $([math]::Round($gone, 2)) s (limit $limit s)" }
     "window hidden after $([math]::Round($hidden, 2)) s, process gone after $([math]::Round($gone, 2)) s"
 }
 function Check-QuitInstant([string]$exe) {
     $video = Join-Path $Media 'test-h264.mp4'; $subs = Join-Path $Media 'test.srt'
-    $s = Start-Cone $exe $video $subs 'quit-instant'
+    $s = Start-SlopCone $exe $video $subs 'quit-instant'
     try {
         if (-not (Check-Window $s)) { return }
         Start-Sleep -Seconds 4
         Check 'quit-instant: the window goes at once, the process within 5 s' { Close-AndTime $s 'close' $WatchdogSeconds } | Out-Null
-    } finally { Stop-Cone $s }
-    $env:CONE_TEST_HANG_QUIT = '1'
-    try { $s = Start-Cone $exe $video $subs 'quit-hang' } finally { Remove-Item Env:CONE_TEST_HANG_QUIT -ErrorAction SilentlyContinue }
+    } finally { Stop-SlopCone $s }
+    $env:SLOPCONE_TEST_HANG_QUIT = '1'
+    try { $s = Start-SlopCone $exe $video $subs 'quit-hang' } finally { Remove-Item Env:SLOPCONE_TEST_HANG_QUIT -ErrorAction SilentlyContinue }
     try {
         if (-not (Check-Window $s)) { return }
         Start-Sleep -Seconds 4
         Check 'quit-hang: a quit that never finishes is ended by the watchdog within 6 s' {
             $r = Close-AndTime $s 'hung close' 6
-            if (-not (Select-String -Path $s.log -Pattern 'quit watchdog: Cone did not finish quitting' -SimpleMatch -Quiet)) { throw "$r, but the log has no watchdog line" }
+            if (-not (Select-String -Path $s.log -Pattern 'quit watchdog: SlopCone did not finish quitting' -SimpleMatch -Quiet)) { throw "$r, but the log has no watchdog line" }
             "$r (ended by the watchdog)"
         } | Out-Null
-    } finally { Stop-Cone $s }
+    } finally { Stop-SlopCone $s }
 }
 
-# Up Next (Cone extra): a click on the card's "Next episode" moves on to the next episode, and that
-# episode is still playing 5 s later (on Windows it stopped at once and Cone showed the home page,
+# Up Next (SlopCone extra): a click on the card's "Next episode" moves on to the next episode, and that
+# episode is still playing 5 s later (on Windows it stopped at once and SlopCone showed the home page,
 # redesign/FIX_UP_NEXT_NEXT_STOP_NOTES.md). The show's 7-minute episodes show the card in their last
 # minute; no --input-repeat, which keeps autoplay away
 function Episode-Of([string]$status) {
@@ -1074,7 +1074,7 @@ function Check-UpNextNext([string]$exe) {
     } catch {
         Add-Result 'upnext' 'fail' "unexpected error: $($_.Exception.Message)"
     } finally {
-        Stop-Cone $s
+        Stop-SlopCone $s
     }
 }
 
@@ -1093,7 +1093,7 @@ function Start-ConeArgs([string]$exe, [string]$tag, [string[]]$extra) {
 function Quit-Cli($s) {
     try { Rc 'quit' | Out-Null } catch {}
     $s.proc.WaitForExit(15000) | Out-Null
-    Stop-Cone $s
+    Stop-SlopCone $s
 }
 # an episode watched to its end, played again by Up Next, starts from the beginning: resumed, it
 # began at its last frame, ended at once and autoplay ran on through the show (bug 1)
@@ -1169,7 +1169,7 @@ function Uia-FindSuffix($hwnd, [string]$suffix, [int]$timeoutMs) {
 }
 
 # the notices at the bottom stack (redesign/POPUP_STACK_NOTES.md): a file watched to 2:00 opened
-# again with the update notice forced on (CONE_UPDATE_CHECK_TEST_FILE) shows the resume toast and
+# again with the update notice forced on (SLOPCONE_UPDATE_CHECK_TEST_FILE) shows the resume toast and
 # the update notice one above the other, never overlapping, on the same center line, 10 px apart;
 # when the toast goes (it closes by itself 10 s after it shows) the notice slides down into its place.
 # The earlier sessions made real update checks: their stored answer is removed first, so this one
@@ -1180,7 +1180,7 @@ function Check-PopupStack([string]$exe) {
     $answer = Join-Path $Out 'update-answer.json'
     '{"tag_name": "v9.9.9", "html_url": "https://github.com/StickyGonzales/vlc-redesign-juxtopposed/releases/tag/v9.9.9"}' |
         Set-Content -Path $answer -Encoding ASCII
-    $ini = Join-Path $ZipDir 'ConePlayer-*\portable\Cone\vlc-qt-interface.ini'
+    $ini = Join-Path $ZipDir 'SlopConePlayer-*\portable\SlopCone\vlc-qt-interface.ini'
     function Clear-UpdateAnswer {
         foreach ($f in @(Get-ChildItem $ini -ErrorAction SilentlyContinue)) {
             $keep = Get-Content $f.FullName | Where-Object { $_ -notmatch '^(AnsweredAt|LatestVersion|ReleasePage|DismissedOn|SkippedVersion)=' }
@@ -1191,7 +1191,7 @@ function Check-PopupStack([string]$exe) {
     try {
         # watch to 2:00 of 7:00 and quit: the media library keeps the progress
         $log = Join-Path $Out "cone-$tag-watch.log"
-        $a = @('--no-qt-privacy-ask', '--no-qt-video-autoresize', '--no-qt-cone-update-check', '--file-logging', "--logfile=`"$log`"",
+        $a = @('--no-qt-privacy-ask', '--no-qt-video-autoresize', '--no-qt-slopcone-update-check', '--file-logging', "--logfile=`"$log`"",
                '--log-verbose=2', '--extraintf=cli', "--rc-host=127.0.0.1:$RcPort", '--rc-quiet', "`"$video`"")
         Log "start $exe $($a -join ' ')"
         Clear-RestoreState $exe
@@ -1210,11 +1210,11 @@ function Check-PopupStack([string]$exe) {
         $log = Join-Path $Out "cone-$tag.log"
         $a = @('--no-qt-privacy-ask', '--no-qt-video-autoresize', '--file-logging', "--logfile=`"$log`"",
                '--log-verbose=2', '--extraintf=cli', "--rc-host=127.0.0.1:$RcPort", '--rc-quiet', "`"$video`"")
-        Log "start $exe $($a -join ' ') (CONE_UPDATE_CHECK_TEST_FILE=$answer)"
-        $env:CONE_UPDATE_CHECK_TEST_FILE = $answer
+        Log "start $exe $($a -join ' ') (SLOPCONE_UPDATE_CHECK_TEST_FILE=$answer)"
+        $env:SLOPCONE_UPDATE_CHECK_TEST_FILE = $answer
         Clear-RestoreState $exe
         try { $p = Start-Process -FilePath $exe -ArgumentList $a -WorkingDirectory (Split-Path -Parent $exe) -PassThru }
-        finally { Remove-Item Env:CONE_UPDATE_CHECK_TEST_FILE -ErrorAction SilentlyContinue }
+        finally { Remove-Item Env:SLOPCONE_UPDATE_CHECK_TEST_FILE -ErrorAction SilentlyContinue }
         $s = @{ proc = $p; hwnd = [IntPtr]::Zero; log = $log; tag = $tag }
         if (-not (Check-Window $s)) { return }
         Check "$tag`: the resume toast and the update notice stack without overlapping" {
@@ -1247,13 +1247,13 @@ function Check-PopupStack([string]$exe) {
             }
             "resume toast $rt, update notice $ut above it, $gap px apart, centers $([int]$dc) px apart; then the notice moved down to the toast's place"
         } | Out-Null
-        # a clean quit: a killed Cone makes the next start ask to restore its playlist
+        # a clean quit: a killed SlopCone makes the next start ask to restore its playlist
         try { Rc 'quit' | Out-Null } catch {}
         $s.proc.WaitForExit(15000) | Out-Null
     } catch {
         Add-Result $tag 'fail' "unexpected error: $($_.Exception.Message)"
     } finally {
-        Stop-Cone $s
+        Stop-SlopCone $s
         Clear-UpdateAnswer
     }
 }
@@ -1262,7 +1262,7 @@ function Check-PopupStack([string]$exe) {
 function Run-Session([string]$exe, [string]$codec, [bool]$full, [string]$tag) {
     $video = Join-Path $Media "test-$codec.mp4"
     $subs = Join-Path $Media 'test.srt'
-    $s = Start-Cone $exe $video $subs $tag
+    $s = Start-SlopCone $exe $video $subs $tag
     try {
         if (-not (Check-Window $s)) { return }
         Start-Sleep -Seconds 2
@@ -1287,7 +1287,7 @@ function Run-Session([string]$exe, [string]$codec, [bool]$full, [string]$tag) {
     } catch {
         Add-Result "$tag" 'fail' "unexpected error: $($_.Exception.Message)"
     } finally {
-        Stop-Cone $s
+        Stop-SlopCone $s
     }
 }
 
@@ -1312,7 +1312,7 @@ function Click-Element($e) {
 # plays from the beginning after Finish (on Linux the onboarding is closed with Escape)
 function Run-FirstStart([string]$exe) {
     $tag = 'first-start'
-    $s = Start-Cone $exe (Join-Path $Media 'test-h264.mp4') (Join-Path $Media 'test.srt') $tag $true
+    $s = Start-SlopCone $exe (Join-Path $Media 'test-h264.mp4') (Join-Path $Media 'test.srt') $tag $true
     try {
         if (-not (Check-Window $s)) { return }
         $shown = Check "$tag`: the onboarding shows" {
@@ -1364,19 +1364,19 @@ function Run-FirstStart([string]$exe) {
     } catch {
         Add-Result "$tag" 'fail' "unexpected error: $($_.Exception.Message)"
     } finally {
-        Stop-Cone $s
+        Stop-SlopCone $s
     }
 }
 
-# Explorer's Open with / a double-click while Cone plays (redesign/FIX_OPEN_IN_RUNNING_WINDOW_NOTES.md):
+# Explorer's Open with / a double-click while SlopCone plays (redesign/FIX_OPEN_IN_RUNNING_WINDOW_NOTES.md):
 # a second start with --started-from-file hands its file to the running window and exits; the
-# running window must play it at once (it was only added to the end of the queue). The first Cone
+# running window must play it at once (it was only added to the end of the queue). The first SlopCone
 # here is started without --started-from-file, like one opened from the Start menu
 function Run-OpenInRunning([string]$exe) {
     $tag = 'open-in-running'
     $first = Join-Path $Media 'test-h264.mp4'
     $second = Join-Path $Media 'test-hevc.mp4'
-    $s = Start-Cone $exe $first (Join-Path $Media 'test.srt') $tag
+    $s = Start-SlopCone $exe $first (Join-Path $Media 'test.srt') $tag
     try {
         if (-not (Check-Window $s)) { return }
         Check "$tag`: a second start with a file plays it in the running window" {
@@ -1399,7 +1399,7 @@ function Run-OpenInRunning([string]$exe) {
                 if ($status -match 'test-hevc' -and $status -match 'play state: 3') { break }
                 Start-Sleep -Milliseconds 500
             }
-            if ($s.proc.HasExited) { throw 'the running Cone exited' }
+            if ($s.proc.HasExited) { throw 'the running SlopCone exited' }
             if ($status -notmatch 'test-hevc') {
                 $queue = (Rc 'playlist') -split "`n" | Where-Object { $_ -match 'test-' } | ForEach-Object { $_.Trim() }
                 throw "the running window still plays the first file after 8 s (queue: $($queue -join ' / '))"
@@ -1411,7 +1411,7 @@ function Run-OpenInRunning([string]$exe) {
     } catch {
         Add-Result "$tag" 'fail' "unexpected error: $($_.Exception.Message)"
     } finally {
-        Stop-Cone $s
+        Stop-SlopCone $s
     }
 }
 
@@ -1419,27 +1419,27 @@ function Run-OpenInRunning([string]$exe) {
 
 Log "screen $([System.Windows.Forms.Screen]::PrimaryScreen.Bounds), Windows $([Environment]::OSVersion.Version)"
 
-# 1. portable zip: a portable folder next to Cone.exe keeps every setting in the zip's folder
-$zipExe = Get-ChildItem $ZipDir -Recurse -Filter Cone.exe | Select-Object -First 1
+# 1. portable zip: a portable folder next to SlopCone.exe keeps every setting in the zip's folder
+$zipExe = Get-ChildItem $ZipDir -Recurse -Filter SlopCone.exe | Select-Object -First 1
 if (-not $zipExe) {
-    Add-Result 'portable zip: Cone.exe' 'fail' "no Cone.exe in $ZipDir"
+    Add-Result 'portable zip: SlopCone.exe' 'fail' "no SlopCone.exe in $ZipDir"
 } else {
     $portable = Join-Path $zipExe.DirectoryName 'portable'
     New-Item -ItemType Directory -Force $portable | Out-Null
-    $appData = Join-Path $env:APPDATA 'Cone'
+    $appData = Join-Path $env:APPDATA 'SlopCone'
     if (Test-Path $appData) { Log "note: $appData existed before the run" }
     $appDataBefore = Test-Path $appData
 
     Run-Session $zipExe.FullName 'h264' $true 'zip-h264'
     Check 'zip: settings land in the portable folder' {
-        $ini = Join-Path $portable 'Cone\vlc-qt-interface.ini'
+        $ini = Join-Path $portable 'SlopCone\vlc-qt-interface.ini'
         if (-not (Test-Path $ini)) { throw "no $ini after the session (portable folder: $((Get-ChildItem $portable -Recurse -Name) -join ', '))" }
         if (-not $appDataBefore -and (Test-Path $appData)) { throw "$appData was created too: $((Get-ChildItem $appData -Recurse -Name) -join ', ')" }
-        "portable: $((Get-ChildItem $portable -Recurse -File -Name | Select-Object -First 8) -join ', '); nothing in %APPDATA%\Cone"
+        "portable: $((Get-ChildItem $portable -Recurse -File -Name | Select-Object -First 8) -join ', '); nothing in %APPDATA%\SlopCone"
     } | Out-Null
     Run-Session $zipExe.FullName 'hevc' $true 'zip-hevc'
-    # before the first-start and open-in-running checks: after those (a Cone raised by a second
-    # start, then ended) the runner no longer lets the next Cone take the foreground for a click
+    # before the first-start and open-in-running checks: after those (a SlopCone raised by a second
+    # start, then ended) the runner no longer lets the next SlopCone take the foreground for a click
     # (build-windows #206)
     Check-CastDiscovery 'zip' $zipExe.FullName
     Check-RestoreQuestion $zipExe.FullName
@@ -1452,23 +1452,23 @@ if (-not $zipExe) {
     Run-OpenInRunning $zipExe.FullName
 }
 
-# 2. installer: silent install, the installed Cone plays, silent uninstall
-$installDir = Join-Path $env:ProgramFiles 'Cone'
+# 2. installer: silent install, the installed SlopCone plays, silent uninstall
+$installDir = Join-Path $env:ProgramFiles 'SlopCone'
 $installed = Check 'installer: silent install' {
     if (-not (Test-Path $Installer)) { throw "no installer at $Installer" }
     $p = Start-Process -FilePath $Installer -ArgumentList '/S' -PassThru -Wait
     if ($p.ExitCode -ne 0) { throw "the installer ended with exit code $($p.ExitCode)" }
-    if (-not (Test-Path (Join-Path $installDir 'Cone.exe'))) { throw "no $installDir\Cone.exe after the install" }
-    $key = 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Cone'
+    if (-not (Test-Path (Join-Path $installDir 'SlopCone.exe'))) { throw "no $installDir\SlopCone.exe after the install" }
+    $key = 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\SlopCone'
     if (-not (Test-Path $key)) { throw "no uninstall entry $key" }
     "installed in $installDir ($((Get-ItemProperty $key).DisplayName) $((Get-ItemProperty $key).DisplayVersion))"
 }
 if ($installed) {
-    Run-Session (Join-Path $installDir 'Cone.exe') 'h264' $false 'installed-h264'
-    Check-CastDiscovery 'installed' (Join-Path $installDir 'Cone.exe') (Join-Path $installDir 'plugins\plugins.dat')
+    Run-Session (Join-Path $installDir 'SlopCone.exe') 'h264' $false 'installed-h264'
+    Check-CastDiscovery 'installed' (Join-Path $installDir 'SlopCone.exe') (Join-Path $installDir 'plugins\plugins.dat')
     # the desktop shortcut on a reinstall follows the install as it is (#73,
     # redesign/FIX_UPGRADE_SHORTCUT_NOTES.md): kept when it is there, not brought back once removed
-    $lnk = Join-Path ([Environment]::GetFolderPath('CommonDesktopDirectory')) 'Cone Player.lnk'
+    $lnk = Join-Path ([Environment]::GetFolderPath('CommonDesktopDirectory')) 'SlopCone Player.lnk'
     function Reinstall-Silent {
         $p = Start-Process -FilePath $Installer -ArgumentList '/S' -PassThru -Wait
         if ($p.ExitCode -ne 0) { throw "the installer ended with exit code $($p.ExitCode)" }
@@ -1488,7 +1488,7 @@ if ($installed) {
         if (Test-Path $lnk) { throw "could not remove $lnk" }
         Reinstall-Silent
         if (Test-Path $lnk) { throw "the reinstall created $lnk again" }
-        if (-not (Test-Path (Join-Path $installDir 'Cone.exe'))) { throw "no $installDir\Cone.exe after the reinstall" }
+        if (-not (Test-Path (Join-Path $installDir 'SlopCone.exe'))) { throw "no $installDir\SlopCone.exe after the reinstall" }
         'not created again'
     } | Out-Null
     Check 'installer: silent uninstall' {
@@ -1497,8 +1497,8 @@ if ($installed) {
         # _?= runs the uninstaller in place, so Start-Process waits for it
         $p = Start-Process -FilePath $un -ArgumentList '/S', "_?=$installDir" -PassThru -Wait
         if ($p.ExitCode -ne 0) { throw "the uninstaller ended with exit code $($p.ExitCode)" }
-        if (Test-Path (Join-Path $installDir 'Cone.exe')) { throw "$installDir\Cone.exe is still there" }
-        if (Test-Path 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Cone') { throw 'the uninstall entry is still there' }
+        if (Test-Path (Join-Path $installDir 'SlopCone.exe')) { throw "$installDir\SlopCone.exe is still there" }
+        if (Test-Path 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\SlopCone') { throw 'the uninstall entry is still there' }
         Remove-Item $un -Force -ErrorAction SilentlyContinue
         $left = if (Test-Path $installDir) { (Get-ChildItem $installDir -Recurse -Name) -join ', ' } else { '' }
         if ($left) { return @('warn', "removed; left in $installDir`: $left") }
@@ -1511,7 +1511,7 @@ if ($installed) {
 $fails = @($script:Results | Where-Object { $_.Status -eq 'fail' })
 $warns = @($script:Results | Where-Object { $_.Status -eq 'warn' })
 $md = New-Object System.Text.StringBuilder
-[void]$md.AppendLine('## Cone smoke checks (Windows runner)')
+[void]$md.AppendLine('## SlopCone smoke checks (Windows runner)')
 [void]$md.AppendLine('')
 [void]$md.AppendLine("$(@($script:Results).Count) checks: $(@($script:Results | Where-Object { $_.Status -eq 'pass' }).Count) passed, $($warns.Count) warnings, $($fails.Count) failed.")
 [void]$md.AppendLine('')
@@ -1528,8 +1528,8 @@ if ($script:Retries.Count) {
 } else { [void]$md.AppendLine('Retries: none.') }
 $md.ToString() | Set-Content -Path (Join-Path $Out 'summary.md') -Encoding UTF8
 if ($env:GITHUB_STEP_SUMMARY) { $md.ToString() | Add-Content -Path $env:GITHUB_STEP_SUMMARY -Encoding UTF8 }
-foreach ($w in $warns) { Write-Host "::warning title=Cone smoke check::$($w.Check): $($w.Detail)" }
-foreach ($f in $fails) { Write-Host "::error title=Cone smoke check failed::$($f.Check): $($f.Detail)" }
+foreach ($w in $warns) { Write-Host "::warning title=SlopCone smoke check::$($w.Check): $($w.Detail)" }
+foreach ($f in $fails) { Write-Host "::error title=SlopCone smoke check failed::$($f.Check): $($f.Detail)" }
 if ($fails.Count) { Log "$($fails.Count) check(s) failed"; exit 1 }
 Log 'all checks passed'
 exit 0

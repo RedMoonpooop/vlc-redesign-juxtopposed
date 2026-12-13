@@ -1,11 +1,11 @@
 #!/bin/sh
-# Cone's QtCore-only unit tests (the test_rd_* programs of modules/gui/qt/Makefile.am): built
+# SlopCone's QtCore-only unit tests (the test_rd_* programs of modules/gui/qt/Makefile.am): built
 # with the system's Qt 6 and run; the build workflows do not run them. A failed test fails the
 # script. Used by unit-tests.yml; locally: .github/scripts/unit-tests.sh <out dir>
 # SANITIZE=1: built with AddressSanitizer and UndefinedBehaviorSanitizer, and any report (a leak
 # included) fails the test (redesign/PERF_AUDIT_NOTES.md)
 set -eu
-OUT="${1:-/tmp/cone-unit-tests}"
+OUT="${1:-/tmp/slopcone-unit-tests}"
 mkdir -p "$OUT"
 cd "$(dirname "$0")/../../modules/gui/qt"
 CFLAGS="$(pkg-config --cflags Qt6Core) -std=c++17 -fPIC -Wall -Wextra -I."

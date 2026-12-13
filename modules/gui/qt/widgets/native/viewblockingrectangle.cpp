@@ -20,7 +20,7 @@
 // assertions here too. Without it this file kept them in release builds, and on macOS the check
 // that the reused node is a QSGRectangleNode fails for a node that is one (the class has no key
 // function, so its RTTI is emitted in every binary and Apple's runtime compares it by address):
-// Cone ended on a start from Finder on the Intel runner (build-macos run 31)
+// SlopCone ended on a start from Finder on the Intel runner (build-macos run 31)
 #ifdef HAVE_CONFIG_H
 # include "config.h"
 #endif

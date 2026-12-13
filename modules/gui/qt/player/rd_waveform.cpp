@@ -190,7 +190,7 @@ void RdWaveform::startScan()
     if (!queue)
         return;
     // a job of the background queue: one at a time with the others, paused while the user
-    // seeks or a more urgent job runs, not in Cone's first minute. The cache first, then a
+    // seeks or a more urgent job runs, not in SlopCone's first minute. The cache first, then a
     // scan, whose result is cached
     const int generation = ++m_generation;
     std::shared_ptr<RdWaveformScanner> scanner = m_running;

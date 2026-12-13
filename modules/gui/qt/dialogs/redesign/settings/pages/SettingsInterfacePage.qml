@@ -37,7 +37,7 @@ SettingsPage {
 
     SettingsSection {
         title: qsTr("Skin")
-        // only in builds with VLC's skinnable interface; Cone has none (Decision 63)
+        // only in builds with VLC's skinnable interface; SlopCone has none (Decision 63)
         shown: !Brand.isPublic
 
         // only in builds with VLC's skinnable interface

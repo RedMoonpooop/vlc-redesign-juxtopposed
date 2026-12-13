@@ -58,12 +58,12 @@
 #include <vlc_renderer_discovery.h>
 #include <vlc_hash.h>
 
-/* redesign (brand layer, public profile): the "media can't be opened" error names Cone, not
+/* redesign (brand layer, public profile): the "media can't be opened" error names SlopCone, not
  * VLC; the vlc profile compiles VLC's text as before (redesign/CONE_RELEASE_NOTES.md "Dialog
  * texts") */
 #ifdef VLC_BRAND_PUBLIC
 # define BRAND_TEXT_OPEN_FAILED \
-    _("Cone is unable to open the MRL '%s'." \
+    _("SlopCone is unable to open the MRL '%s'." \
     " Check the log for details.")
 #else
 # define BRAND_TEXT_OPEN_FAILED \

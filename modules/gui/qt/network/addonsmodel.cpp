@@ -329,7 +329,7 @@ QVariant AddonsModel::data( const QModelIndex& index, int role ) const
             if ( !( item->entry->e_flags & ADDON_MANAGEABLE ) )
             {
 #ifdef VLC_BRAND_PUBLIC
-                return qtr("This addon has been installed manually. Cone can't manage it by itself.");
+                return qtr("This addon has been installed manually. SlopCone can't manage it by itself.");
 #else
                 return qtr("This addon has been installed manually. VLC can't manage it by itself.");
 #endif
@@ -641,7 +641,7 @@ bool AddonsModelPrivate::initializeModel()
 void AddonsModelPrivate::addonFound( AddonPtr addon )
 {
 #ifdef VLC_BRAND_PUBLIC
-    // redesign: brand layer (Decision 63), Cone has no skins interface: skins are not offered in
+    // redesign: brand layer (Decision 63), SlopCone has no skins interface: skins are not offered in
     // any add-ons list (Settings > Extensions, Plugins and extensions); one an earlier test build
     // installed still shows, so it can be removed
     {
