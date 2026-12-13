@@ -152,7 +152,24 @@ build()
     PKG_CONFIG_PATH="$POSTPROC_PREFIX/lib/pkgconfig${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}" \
     ../configure --prefix="$PREFIX" --with-contrib="$CONTRIB_PREFIX" \
         "${brand[@]}" "${extra[@]}" \
-        || { echo "::group::config.log (configure failed)"; grep -nE -B2 -A6 'error|Error|failed|cannot|No such|not found|depfiles|fragment' config.log | tail -n 120; echo "--- last 40 lines ---"; tail -n 40 config.log; echo "::endgroup::"; exit 1; }
+        || { echo "::group::config.log (configure failed)"; grep -nE -B2 -A6 'error|Error|failed|cannot|No such|not found|depfiles|fragment' config.log | tail -n 120; echo "--- last 40 lines ---"; tail -n 40 config.log; echo "::endgroup::";
+             # reproduce the depfiles step exactly and show the offending generated-Makefile line
+             # with its whitespace visible (a space-instead-of-TAB recipe is then obvious)
+             if [ -f modules/gui/qt/Makefile ]; then
+                 echo "--- depfiles reproduction for modules/gui/qt/Makefile ---"
+                 ( cd modules/gui/qt \
+                   && sed -e '/# am--include-marker/d' Makefile > /tmp/depfiles-test.mk \
+                   && make -f /tmp/depfiles-test.mk am--depfiles 2>&1 | head -n 6 ) || true
+                 ln=$( ( cd modules/gui/qt \
+                          && sed -e '/# am--include-marker/d' Makefile > /tmp/depfiles-test.mk \
+                          && make -f /tmp/depfiles-test.mk am--depfiles 2>&1 \
+                          | sed -n 's/.*:\([0-9]*\): \*\*\*.*/\1/p' | head -n 1 ) ) || true
+                 if [ -n "$ln" ]; then
+                     echo "--- modules/gui/qt/Makefile lines $((ln-3))..$((ln+3)) (cat -A) ---"
+                     sed -n "$((ln-3)),$((ln+3))p" modules/gui/qt/Makefile | cat -A || true
+                 fi
+             fi
+             exit 1; }
     grep -E "^(#define VLC_BRAND_PUBLIC|#define BRAND_VERSION)" config.h || true
     # configure can exit non-zero from config.status's depfiles bootstrap, but the runner's log
     # only shows config.status's generic message; the real reason is the last lines of config.log.
