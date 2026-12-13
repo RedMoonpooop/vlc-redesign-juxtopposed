@@ -278,7 +278,6 @@ FocusScope {
 
     // Events
 
-<<<<<<< HEAD:modules/gui/qt/player/qml/Player.qml
     // keys go to VLC's hotkeys, except while a modal redesign popup is open (RdPanels.modalCount).
     // In the compact library a row with keyboard focus or the search field still gets its keys
     // (InterfaceWindowHandler::applyKeyEvent), a row clicked with the mouse does not: Space
@@ -302,10 +301,6 @@ FocusScope {
         RdNoticeStack.resumeWidth = 0
         RdNoticeStack.playerShown = false
     }
-=======
-    Component.onCompleted: MainCtx.preferHotkeys = Qt.binding(() => !controlBar.menu)
-    Component.onDestruction: MainCtx.preferHotkeys = false
->>>>>>> upstream/master:modules/gui/qt/player/qml/PlayerView.qml
 
     Keys.priority: Keys.AfterItem
 
@@ -1234,36 +1229,9 @@ FocusScope {
                             Navigation.downItem: syncToPlaybackCheckBox.visible ? syncToPlaybackCheckBox
                                                                                 : (Player.isInteractive ? toggleControlBarButton : controlBar)
 
-<<<<<<< HEAD:modules/gui/qt/player/qml/Player.qml
                             Accessible.role: Accessible.Button
                             Accessible.name: qsTr("Toggle lyrics view")
                             AccessibleCompat.id: "audioLyricsButton"
-=======
-                                AccessibleCompat.id: "audioVisualizationButton"
-                            }
-
-                            Widgets.IconToolButton {
-                                text: VLCIcons.topbar_music
-                                font.pixelSize: VLCStyle.icon_audioPlayerButton
-                                visible: Player.hasLyrics
-                                checked: MainCtx.lyricsMode
-                                onClicked: MainCtx.lyricsMode = !MainCtx.lyricsMode
-                                description: qsTr("Lyrics")
-
-                                Accessible.role: Accessible.Button
-                                Accessible.name: qsTr("Toggle lyrics view")
-                                AccessibleCompat.id: "audioLyricsButton"
-                            }
-
-                            Widgets.IconToolButton{
-                                text: VLCIcons.skip_for
-                                font.pixelSize: VLCStyle.icon_audioPlayerButton
-                                onClicked: Player.jumpFwd()
-                                description: qsTr("Step forward")
-
-                                AccessibleCompat.id: "audioStepForwardButton"
-                            }
->>>>>>> upstream/master:modules/gui/qt/player/qml/PlayerView.qml
                         }
 
                         // "Sync to Playback" checkbox pinned to bottom of right panel
