@@ -66,7 +66,6 @@ Widgets.IconToolButton {
         else
             menuLoader.item.open()
     }
-    onClicked: menuLoader.item.visible ? menuLoader.item.close() : menuLoader.item.open()
 
     // Children
 
