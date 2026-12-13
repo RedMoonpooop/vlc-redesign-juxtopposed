@@ -393,8 +393,6 @@ void MainUI::registerQMLTypes()
         qmlRegisterTypesAndRevisions<DialogId>( uri, versionMajor );
         assert(DialogsProvider::getInstance());
         qmlRegisterSingletonInstance<DialogsProvider>(uri, versionMajor, versionMinor, "DialogsProvider", DialogsProvider::getInstance());
-        assert(DialogErrorModel::getInstance<false>());
-        qmlRegisterSingletonInstance<DialogErrorModel>(uri, versionMajor, versionMinor, "DialogErrorModel", DialogErrorModel::getInstance<false>());
         // redesign: hotkey configuration of the Keyboard Shortcuts dialog
         qmlRegisterType<HotkeysModel>( uri, versionMajor, versionMinor, "HotkeysModel" );
         // redesign (W8.3): settings side of the onboarding

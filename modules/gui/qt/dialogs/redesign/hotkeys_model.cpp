@@ -467,7 +467,7 @@ bool HotkeysModel::save()
     if (config_SaveConfigFile(intf) != 0)
     {
         saved = false;
-        if (DialogErrorModel* errors = DialogErrorModel::getInstance<false>())
+        if (DialogErrorModel* errors = DialogErrorModel::getInstance())
             errors->pushError(qtr("Cannot save Configuration"),
                               qtr("Preferences file could not be saved"));
     }
