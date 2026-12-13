@@ -37,18 +37,22 @@ ccache_setup()
     export CCACHE_BASEDIR=/build
     mkdir -p "$CCACHE_DIR"
     # cmake (contrib's utf8proc and other CMake-based deps) rejects a multi-token compiler: it
-    # takes CC verbatim as CMAKE_C_COMPILER and tries to exec the whole string as one path. A
-    # two-token "ccache gcc" works for autotools but breaks there. So ccache uses its masquerade
-    # mode (its documented method): gcc/g++ symlinks to ccache in a dir ahead of the real compiler
-    # in PATH, and CC/CXX are the single tokens "gcc"/"g++". ccache then resolves the real gcc/g++
-    # itself (skipping its own symlink dir), so there is no recursion and cmake gets one clean path.
+    # takes CC verbatim as CMAKE_C_COMPILER and tries to exec the whole string as one path, so a
+    # two-token "ccache gcc" (fine for autotools) breaks it. ccache's masquerade mode needs gcc/g++
+    # names on PATH, but with the symlink dir leading PATH a plain "ccache gcc" masquerade can
+    # resolve back to itself. So the gcc/g++ on PATH are tiny wrappers that exec ccache with the
+    # REAL compiler (resolved here, before the wrapper dir is on PATH): one token for cmake, and
+    # unambiguous for ccache.
     CCACHE_BIN_DIR=/build/.ccache-tool/bin
     mkdir -p "$CCACHE_BIN_DIR"
-    ln -sf "$CCACHE" "$CCACHE_BIN_DIR/gcc"
-    ln -sf "$CCACHE" "$CCACHE_BIN_DIR/g++"
+    REAL_GCC=$(command -v gcc)
+    REAL_GPP=$(command -v g++)
+    printf '#!/bin/sh\nexec %s %s "$@"\n' "$CCACHE" "$REAL_GCC" > "$CCACHE_BIN_DIR/gcc"
+    printf '#!/bin/sh\nexec %s %s "$@"\n' "$CCACHE" "$REAL_GPP" > "$CCACHE_BIN_DIR/g++"
+    chmod +x "$CCACHE_BIN_DIR/gcc" "$CCACHE_BIN_DIR/g++"
     export PATH="$CCACHE_BIN_DIR:$PATH"
     export CC=gcc CXX=g++
-    echo "ccache: $("$CCACHE" --version | head -n 1) at $CCACHE (as $CCACHE_BIN_DIR/gcc)"
+    echo "ccache: $("$CCACHE" --version | head -n 1) at $CCACHE (wrappers -> $REAL_GCC / $REAL_GPP)"
     "$CCACHE" --zero-stats >/dev/null
     trap ccache_report EXIT
 }
@@ -135,10 +139,6 @@ build()
     # a release build without run-time assertions, as the Windows build (extras/package/win32/
     # build.sh -r): VLC's configure keeps them on by default, and a failed one ends the player
     local extra=(--disable-debug)
-    # one-shot CI build: dependency tracking only pays off for incremental rebuilds, and its
-    # config.status bootstrap compiles a probe with $CC, which trips when CC is the ccache
-    # masquerade symlink. Skipping it removes that step entirely (configure's own suggestion).
-    extra+=(--disable-dependency-tracking)
     # public: no skins interface (SlopCone has only the redesign); the update checker is off on
     # Linux anyway (configure's default)
     if [ "$VLC_BRAND" = public ]; then extra+=(--disable-skins2); fi
