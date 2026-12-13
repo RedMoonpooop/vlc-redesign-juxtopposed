@@ -89,6 +89,14 @@ RUN pip3 install --no-cache-dir "aqtinstall==${AQT_VERSION}" \
  && ln -s qmake /opt/qt/${QT_VERSION}/gcc_64/bin/qmake6 2>/dev/null || true \
  && rm -rf /root/.cache
 
+# medialibrary 0.15.0 (pulled in by the VLC master sync) needs meson >= 0.63; Ubuntu 22.04's apt
+# meson is 0.61.2. Install a current meson via pip so it shadows the apt one on PATH. Pinning keeps
+# the build reproducible; meson is pure Python so it stays compatible with glibc 2.35.
+ARG MESON_VERSION=1.6.1
+RUN pip3 install --no-cache-dir "meson==${MESON_VERSION}" \
+ && meson --version | grep -qE '^(1\.[6-9]|[2-9])' \
+ && rm -rf /root/.cache
+
 ENV QT_DIR=/opt/qt/6.8.3/gcc_64
 ENV PATH=/opt/qt/6.8.3/gcc_64/bin:$PATH \
     PKG_CONFIG_PATH=/opt/qt/6.8.3/gcc_64/lib/pkgconfig:/usr/local/share/pkgconfig:/usr/local/lib/x86_64-linux-gnu/pkgconfig
