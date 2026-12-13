@@ -1493,7 +1493,7 @@ libqml_module_maininterface_a_QML = \
 	maininterface/qml/SideNavigationDelegate.qml \
 	maininterface/qml/NoMedialibHome.qml \
 	maininterface/qml/TrayPopup.qml \
-	maininterface/qml/RdUpdateNotice.qml
+	maininterface/qml/RdUpdateNotice.qml \
 	maininterface/qml/OpenFileSplitButton.qml
 
 if UPDATE_CHECK
@@ -1927,7 +1927,7 @@ libqml_module_widgets_a_QML = \
 	widgets/qml/RdChoiceDropdown.qml \
 	widgets/qml/RdEqCurve.qml \
 	widgets/qml/RdListRow.qml \
-	widgets/qml/RdListView.qml
+	widgets/qml/RdListView.qml \
 	widgets/qml/DefaultShaderEffect.qml
 if HAVE_QT_QUICK_PRIVATE
 libqt_plugin_la_CXXFLAGS += -DQT_QUICK_PRIVATE
