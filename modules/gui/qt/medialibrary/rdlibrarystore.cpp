@@ -206,7 +206,7 @@ void RdLibraryStore::openDialogLater(std::function<void()> dialog)
     m_dialogPending = true;
     QMetaObject::invokeMethod(this, [this, dialog = std::move(dialog)]() {
         // the menus, popups and panels close first, as for VLC's own pickers
-        if (DialogsProvider* provider = Singleton<DialogsProvider>::getInstance<false>())
+        if (DialogsProvider* provider = DialogsProvider::getInstance())
             emit provider->dialogOpening();
         dialog();
         m_dialogPending = false;

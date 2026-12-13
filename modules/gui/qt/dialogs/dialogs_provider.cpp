@@ -107,7 +107,7 @@
 /* redesign: a native file picker opens (modal, no QEvent::Show on a VLC dialog) */
 static void notifyDialogOpening()
 {
-    if( DialogsProvider *provider = Singleton<DialogsProvider>::getInstance<false>() )
+    if( DialogsProvider *provider = DialogsProvider::getInstance() )
         emit provider->dialogOpening();
 }
 
