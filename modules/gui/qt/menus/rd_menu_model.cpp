@@ -672,15 +672,15 @@ void RdMenuModel::buildPlayerMenu(QMenu* menu)
     submenu->menuAction()->setEnabled(hasInput);
 
     submenu = addSubmenu(menu, qtr("Video"), "video_two-tone-yes");
-    VLCMenuBar::VideoMenu(p_intf, submenu);
+    VLCMenuBar::VideoMenu(submenu);
     submenu->menuAction()->setEnabled(hasInput);
 
     submenu = addSubmenu(menu, qtr("Audio"), "audio_two-tone-yes");
-    VLCMenuBar::AudioMenu(p_intf, submenu);
+    VLCMenuBar::AudioMenu(submenu);
     submenu->menuAction()->setEnabled(hasInput);
 
     submenu = addSubmenu(menu, qtr("Subtitle"), "subtitles_two-tone-yes");
-    VLCMenuBar::SubtitleMenu(p_intf, submenu, true);
+    VLCMenuBar::SubtitleMenu(submenu, true);
     submenu->menuAction()->setEnabled(hasInput);
 
     menu->addSeparator();
@@ -721,7 +721,7 @@ void RdMenuModel::buildPlaybackMenu(QMenu* menu)
 
     menu->addSeparator();
 
-    VLCMenuBar::PopupMenuControlEntries(menu, p_intf);
+    VLCMenuBar::PopupMenuControlEntries(menu, true);
 
     QAction* action = menu->addAction(qtr("Previous Title"), player, &PlayerController::titlePrev);
     action->setVisible(player->hasTitles());
