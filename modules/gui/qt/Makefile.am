@@ -2020,13 +2020,10 @@ libqt_plugin_la_SHADER_FRAG = shaders/FadingEdge.frag \
                               shaders/RoundedRectangleShadow.frag \
                               shaders/RoundedRectangleShadow_hollow.frag \
                               shaders/VoronoiSnow.frag \
-                              shaders/DualKawaseBlur_upsample.frag \
-                              shaders/DualKawaseBlur_downsample.frag \
-                              shaders/DualKawaseBlur_upsample_postprocess.frag \
-                              shaders/VolumeCone.frag \
-                              shaders/RdDashedFrame.frag
-                              shaders/Arc.frag \
-                              shaders/FadingEdgeMask.frag
+	shaders/DualKawaseBlur_upsample.frag \
+	shaders/DualKawaseBlur_downsample.frag \
+	shaders/DualKawaseBlur_upsample_postprocess.frag \
+	shaders/VolumeCone.frag
 
 libqt_plugin_la_SHADER_VERT = shaders/TexturedPoint2D.vert \
                               shaders/FadingEdgeX.vert \
@@ -2066,6 +2063,15 @@ QSB_PARAMS_VERBOSE_0 = -s
 QSB_PARAMS_VERBOSE__0 = $(QSB_PARAMS_VERBOSE_0)
 
 EXTRA_DIST += shaders/Common.glsl shaders/SDF.glsl
+
+# redesign shaders, appended to the upstream list above (the merge had split this
+# list: RdDashedFrame.frag lost its continuation backslash, which ended the
+# assignment early and left Arc.frag / FadingEdgeMask.frag as orphaned lines that
+# make parsed as a broken rule -> "missing separator" in the generated Makefile)
+libqt_plugin_la_SHADER_FRAG += \
+	shaders/RdDashedFrame.frag \
+	shaders/Arc.frag \
+	shaders/FadingEdgeMask.frag
 
 $(libqt_plugin_la_SHADER_FRAG:.frag=.frag.qsb) $(libqt_plugin_la_SHADER_VERT:.vert=.vert.qsb): shaders/Common.glsl shaders/SDF.glsl
 
