@@ -135,6 +135,10 @@ build()
     # a release build without run-time assertions, as the Windows build (extras/package/win32/
     # build.sh -r): VLC's configure keeps them on by default, and a failed one ends the player
     local extra=(--disable-debug)
+    # one-shot CI build: dependency tracking only pays off for incremental rebuilds, and its
+    # config.status bootstrap compiles a probe with $CC, which trips when CC is the ccache
+    # masquerade symlink. Skipping it removes that step entirely (configure's own suggestion).
+    extra+=(--disable-dependency-tracking)
     # public: no skins interface (SlopCone has only the redesign); the update checker is off on
     # Linux anyway (configure's default)
     if [ "$VLC_BRAND" = public ]; then extra+=(--disable-skins2); fi
@@ -150,7 +154,9 @@ build()
         "${brand[@]}" "${extra[@]}" \
         || { tail -n 80 config.log; exit 1; }
     grep -E "^(#define VLC_BRAND_PUBLIC|#define BRAND_VERSION)" config.h || true
-    make -j"$NCPU"
+    # configure can succeed yet config.status fail while bootstrapping the depfiles fragments;
+    # the reason only lives in config.log, so show its tail when the build trips right after
+    make -j"$NCPU" || { echo "::group::config.log tail (build failed)"; tail -n 120 config.log; echo "::endgroup::"; exit 1; }
     rm -rf "$STAGE"
     make install DESTDIR="$STAGE"
     # the plugin cache, as VLC's packages ship it (vlc-cache-gen on the installed plugins)
