@@ -906,7 +906,6 @@ T.ProgressBar {
                 State {
                     name: "buffering not started"
                     when: control.visible && bufferRect.loadingDisplay
-                    when: control.visible && Player.buffering === 0 && Player.isStarted
                     PropertyChanges {
                         bufferRect.width: bufferRect.bufferAnimWidth
                         bufferRect.visible: true
