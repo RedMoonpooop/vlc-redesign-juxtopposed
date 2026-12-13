@@ -36,8 +36,19 @@ ccache_setup()
     # every path is under /build in the image, so the results stay valid between runs
     export CCACHE_BASEDIR=/build
     mkdir -p "$CCACHE_DIR"
-    export CC="$CCACHE gcc" CXX="$CCACHE g++"
-    echo "ccache: $("$CCACHE" --version | head -n 1) at $CCACHE"
+    # cmake (contrib's utf8proc and other CMake-based deps) rejects a multi-token compiler: it
+    # takes CC verbatim as CMAKE_C_COMPILER and tries to exec the whole string as one path. A
+    # two-token "ccache gcc" works for autotools but breaks there. So ccache uses its masquerade
+    # mode (its documented method): gcc/g++ symlinks to ccache in a dir ahead of the real compiler
+    # in PATH, and CC/CXX are the single tokens "gcc"/"g++". ccache then resolves the real gcc/g++
+    # itself (skipping its own symlink dir), so there is no recursion and cmake gets one clean path.
+    CCACHE_BIN_DIR=/build/.ccache-tool/bin
+    mkdir -p "$CCACHE_BIN_DIR"
+    ln -sf "$CCACHE" "$CCACHE_BIN_DIR/gcc"
+    ln -sf "$CCACHE" "$CCACHE_BIN_DIR/g++"
+    export PATH="$CCACHE_BIN_DIR:$PATH"
+    export CC=gcc CXX=g++
+    echo "ccache: $("$CCACHE" --version | head -n 1) at $CCACHE (as $CCACHE_BIN_DIR/gcc)"
     "$CCACHE" --zero-stats >/dev/null
     trap ccache_report EXIT
 }
