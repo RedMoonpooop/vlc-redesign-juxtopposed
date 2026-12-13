@@ -48,6 +48,8 @@
 
 #include <vlc_es.h>
 
+Q_MOC_INCLUDE(<QWindow>)
+
 #define TITLE_EXTENSIONS_MEDIA qtr( "Media Files" )
 #define TITLE_EXTENSIONS_VIDEO qtr( "Video Files" )
 #define TITLE_EXTENSIONS_AUDIO qtr( "Audio Files" )
@@ -70,6 +72,7 @@ enum {
 };
 
 class QEvent;
+class QWindow;
 class QSignalMapper;
 class VLCMenuBar;
 
@@ -90,11 +93,13 @@ class EpgDialog;
 class UpdateDialog;
 class PrefsDialog;
 
-class DialogsProvider : public QObject, public Singleton<DialogsProvider>
+class DialogsProvider : public QObject, public QMLSingleton<DialogsProvider>
 {
     Q_OBJECT
+    QML_ELEMENT
+    QML_SINGLETON
     friend class VLCMenuBar;
-    friend class Singleton<DialogsProvider>;
+    friend class QMLSingleton<DialogsProvider>;
 
 public:
     enum Mode
@@ -126,16 +131,6 @@ public:
     // then go to rdPopupMenuRequested() instead of the native popup menu
     Q_PROPERTY(bool rdPopupMenu MEMBER m_rdPopupMenu NOTIFY rdPopupMenuChanged FINAL)
 
-    static DialogsProvider *getInstance()
-    {
-        const auto instance = Singleton<DialogsProvider>::getInstance<false>();
-        assert( instance );
-        return instance;
-    }
-    static DialogsProvider *getInstance( qt_intf_t *p_intf )
-    {
-        return Singleton<DialogsProvider>::getInstance( p_intf );
-    }
     QStringList showSimpleOpen( const QString& help = QString(),
                                 int filters = EXT_FILTER_MEDIA |
                                 EXT_FILTER_VIDEO | EXT_FILTER_AUDIO |
@@ -165,6 +160,7 @@ private:
     virtual ~DialogsProvider() override;
 
     void loadMediaFile( es_format_category_e category, int filter, const QString& dialogTitle );
+    void openFileGenericDialog( intf_dialog_args_t * );
 
     qt_intf_t *p_intf;
 
@@ -249,8 +245,6 @@ public slots:
     void keyboardShortcutsDialog();
     void setPopupMenu();
     void destroyPopupMenu();
-
-    void openFileGenericDialog( intf_dialog_args_t * );
 
     void simpleOpenDialog( bool start = true );
 

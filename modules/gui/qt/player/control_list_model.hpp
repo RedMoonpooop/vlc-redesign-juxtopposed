@@ -21,10 +21,13 @@
 
 #include <QAbstractListModel>
 #include <QVector>
+#include <QQmlEngine>
 
 class ControlListModel : public QAbstractListModel
 {
     Q_OBJECT
+    QML_ELEMENT
+    QML_UNCREATABLE("ControlListModel is not creatable from QML")
     Q_PROPERTY(int count READ rowCount NOTIFY countChanged FINAL)
 
 public:
@@ -84,6 +87,8 @@ public:
         NAVIGATION_BOX,
         AUDIO_TRACKS_BUTTON,    // redesign (0x2B): audio tracks + output device popup
         SUBTITLE_TRACKS_BUTTON, // redesign (0x2C): subtitle tracks popup
+        VOLUME_LEGACY,
+        RESERVED_0X2C,
         RESERVED_0X2D,
         RESERVED_0X2E,
         RESERVED_0X2F,
@@ -138,6 +143,7 @@ public:
 
     static_assert(RESERVED_0X1F == 0x1F, "missaligned");
     static_assert(AUDIO_TRACKS_BUTTON == 0x2B, "missaligned");
+    static_assert(RESERVED_0X2C == 0x2C, "missaligned");
     static_assert(RESERVED_0X3F == 0x3F, "missaligned");
     static_assert(RD_MEDIA_TITLE == 0x95, "missaligned");
 

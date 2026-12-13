@@ -44,6 +44,13 @@ T.Pane {
     // implicitContentWidth / implicitContentHeight: the Pane derives those from its only content
     // child and reads 0 as soon as it has two (the wheel area below), which made the control 0 px
     // wide in the control bar, its row drawn over the buttons on its right
+    property alias slider: volControl
+    property alias button: volumeBtn
+    property alias tickMark: tickmark
+    property alias mouseArea: sliderMouseArea
+    property alias toolTipVisibilityBinding: toolTipVisibilityBinding
+    // TODO: Check if with Qt 7, it is access it via `slider.PointingToolTipAttached`:
+    readonly property Widgets.PointingToolTipAttached sliderPointingToolTip: volControl.Widgets.PointingToolTipAttached
     implicitWidth: Math.max(implicitBackgroundWidth + leftInset + rightInset,
                             contentWidth + leftPadding + rightPadding)
     implicitHeight: Math.max(implicitBackgroundHeight + topInset + bottomInset,
@@ -267,6 +274,8 @@ T.Pane {
             }
 
             Binding on Widgets.PointingToolTipAttached.visible {
+                id: toolTipVisibilityBinding
+
                 when: sliderMouseArea.pressed
                 value: true
             }

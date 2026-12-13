@@ -24,9 +24,14 @@
 
 @implementation NSFont (VLCAdditions)
 
-+ (NSFont *)VLClibrarySectionHeaderFont
++ (NSFont *)VLCLibraryPageTitleFont
 {
     return [NSFont systemFontOfSize:24. weight:NSFontWeightBold];
+}
+
++ (NSFont *)VLClibrarySectionHeaderFont
+{
+    return [NSFont systemFontOfSize:20. weight:NSFontWeightBold];
 }
 
 + (NSFont *)VLCLibrarySubsectionHeaderFont
@@ -45,6 +50,21 @@
         return [NSFont preferredFontForTextStyle:NSFontTextStyleCaption1 options:@{}];
     }
     return [NSFont systemFontOfSize:10 weight:NSFontWeightRegular];
+}
+
++ (NSFont *)VLCLibraryCompactSectionHeaderFont
+{
+    return [NSFont systemFontOfSize:18. weight:NSFontWeightBold];
+}
+
++ (NSFont *)VLCLibraryCompactSubsectionSubheaderFont
+{
+    return [NSFont systemFontOfSize:NSFont.systemFontSize weight:NSFontWeightMedium];
+}
+
++ (NSFont *)VLCLibrarySmallSubsectionSubheaderFont
+{
+    return [NSFont systemFontOfSize:12. weight:NSFontWeightMedium];
 }
 
 @end

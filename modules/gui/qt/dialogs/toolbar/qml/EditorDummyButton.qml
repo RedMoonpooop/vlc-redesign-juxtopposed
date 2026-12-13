@@ -18,9 +18,10 @@
 import QtQuick
 // TabBar / Label: upstream dropped QtQuick.Controls (fc71047387) but still uses them
 import QtQuick.Controls.Basic
+import QtQuick.Templates as T
 import VLC.Style
 
-Label {
+T.Label {
     font.pixelSize: VLCStyle.icon_medium
     font.family: VLCIcons.fontFamily
 

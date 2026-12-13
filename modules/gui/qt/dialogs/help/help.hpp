@@ -32,6 +32,8 @@
 #include "widgets/native/qvlcframe.hpp"
 #include "util/singleton.hpp"
 
+#include <QQmlEngine>
+
 /* Auto-generated from .ui files */
 #include "ui_about.h"
 #include "ui_update.h"
@@ -76,6 +78,8 @@ class UpdateModelPrivate;
 class UpdateModel : public QObject
 {
     Q_OBJECT
+    QML_ELEMENT
+    QML_SINGLETON
 
 public:
     enum Status {
@@ -89,6 +93,7 @@ public:
     Q_ENUM(Status)
 
     Q_PROPERTY(Status updateStatus READ updateStatus RESET resetStatus NOTIFY updateStatusChanged FINAL)
+    Q_PROPERTY(Status updateStatusOnAcknowledgment READ updateStatusOnAcknowledgment WRITE setUpdateStatusOnAcknowledgment NOTIFY updateStatusOnAcknowledgmentChanged FINAL)
     Q_PROPERTY(int major READ getMajor NOTIFY updateStatusChanged FINAL)
     Q_PROPERTY(int minor READ getMinor NOTIFY updateStatusChanged FINAL)
     Q_PROPERTY(int revision READ getRevision NOTIFY updateStatusChanged FINAL)
@@ -101,6 +106,8 @@ public:
 public:
     explicit UpdateModel(qt_intf_t * p_intf);
     ~UpdateModel();
+
+    static UpdateModel* create(QQmlEngine*, QJSEngine*);
 
     Q_INVOKABLE void checkUpdate(bool explicitCheck = false);
 
@@ -119,11 +126,14 @@ public:
     double getProgress() const;
     bool explicitCheck() const;
     void resetExplicitCheck();
+    Status updateStatusOnAcknowledgment() const;
+    void setUpdateStatusOnAcknowledgment(Status status);
 
 signals:
     void updateStatusChanged();
     void progressChanged();
     void explicitCheckChanged();
+    void updateStatusOnAcknowledgmentChanged(UpdateModel::Status);
 
 private:
     void _setExplicitCheck(bool) const

@@ -28,6 +28,7 @@
 #import "extensions/NSString+Helpers.h"
 
 #import "library/VLCLibraryController.h"
+#import "library/VLCLyricEntry.h"
 
 #import <vlc_url.h>
 #import <vlc_preparser.h>
@@ -297,7 +298,15 @@ static const struct input_item_parser_cbs_t parserCallbacks =
 
 - (NSString *)decodedMRL
 {
-    char *psz_url = vlc_uri_decode(input_item_GetURI(_vlcInputItem));
+    char *uri = input_item_GetURI(_vlcInputItem);
+    if (uri == NULL)
+        return @"";
+    char *psz_url = vlc_uri_decode(uri);
+    if (psz_url == NULL)
+    {
+        free(uri);
+        return @"";
+    }
     NSString *returnValue = toNSStr(psz_url);
     FREENULL(psz_url);
     return returnValue;
@@ -322,30 +331,27 @@ static const struct input_item_parser_cbs_t parserCallbacks =
     return @"";
 }
 
-- (NSArray<NSString *> *)extraMetaNames
-{
-    char **ppsz_names;
-    const unsigned i_count = input_item_GetMetaExtraNames(_vlcInputItem, &ppsz_names);
-    if (i_count == 0) {
-        return @[];
-    }
-
-    NSMutableArray * const names = [NSMutableArray arrayWithCapacity:i_count];
-    for (unsigned i = 0; i < i_count; i++) {
-        [names addObject:toNSStr(ppsz_names[i])];
-        free(ppsz_names[i]);
-    }
-    free(ppsz_names);
-
-    return [names copy];
-}
-
 - (nullable NSString *)extraMetaForKey:(NSString *)key
 {
     char * const psz_value = input_item_GetMetaExtra(_vlcInputItem, [key UTF8String]);
     NSString * const returnValue = toNSStr(psz_value);
     free(psz_value);
     return returnValue;
+}
+
+- (nullable NSString *)synchronizedLyricsData
+{
+    return [self extraMetaForKey:@"sylt-data"];
+}
+
+- (BOOL)hasSynchronizedLyrics
+{
+    return self.synchronizedLyricsData.length > 0;
+}
+
+- (NSArray<VLCLyricEntry *> *)synchronizedLyrics
+{
+    return [VLCLyricEntry entriesFromSYLTData:self.synchronizedLyricsData];
 }
 
 - (vlc_tick_t)duration
@@ -356,6 +362,31 @@ static const struct input_item_parser_cbs_t parserCallbacks =
 - (enum input_item_type_e)inputType
 {
     return _vlcInputItem->i_type;
+}
+
+- (NSString *)inputTypeDescription
+{
+    switch (self.inputType) {
+        case ITEM_TYPE_UNKNOWN:
+            return NSTR("Unknown");
+        case ITEM_TYPE_FILE:
+            return self.MRL.fileTypeDescription;
+        case ITEM_TYPE_DIRECTORY:
+            return NSTR("Directory");
+        case ITEM_TYPE_DISC:
+            return NSTR("Disc");
+        case ITEM_TYPE_CARD:
+            return NSTR("Card");
+        case ITEM_TYPE_STREAM:
+            return NSTR("Stream");
+        case ITEM_TYPE_PLAYLIST:
+            return NSTR("Playlist");
+        case ITEM_TYPE_NODE:
+            return NSTR("Node");
+        case ITEM_TYPE_NUMBER:
+            return NSTR("Undefined");
+    }
+    return NSTR("Unknown");
 }
 
 - (NSURL *)artworkURL

@@ -77,11 +77,33 @@ void StringListMenu::popup(const QPoint &point, const QVariantList &stringList)
 
     for (int i = 0; i != stringList.size(); ++i)
     {
-        const auto str = stringList[i].toString();
-        m->addAction(str, this, [this, i, str]()
+        const QVariant& variant = stringList[i];
+        QString str;
+        QString icon;
+
+        if (variant.typeId() == QMetaType::QString)
         {
-            emit selected(i, str);
-        });
+            str = variant.toString();
+        }
+        else
+        {
+            assert(variant.typeId() == QMetaType::QVariantMap);
+            const auto variantMap = variant.toMap();
+
+            str = variantMap[QStringLiteral("text")].toString();
+            icon = variantMap[QStringLiteral("icon_svg")].toString();
+        }
+
+        const auto action = m->addAction(str, this, [this, i, str]()
+                                         {
+                                             emit selected(i, str);
+                                         });
+
+        if (!icon.isEmpty())
+        {
+            assert(action);
+            action->setIcon(ColorizedSvgIcon::colorizedIconForWidget(icon, m));
+        }
     }
 
     m->popup(point);
@@ -272,13 +294,13 @@ void QmlGlobalMenu::popup(QPoint pos)
     NavigMenu( p_intf, submenu );
 
     submenu = m_menu->addMenu(qtr( "&Audio" ));
-    AudioMenu( p_intf, submenu );
+    AudioMenu( submenu );
 
     submenu = m_menu->addMenu(qtr( "&Video" ));
-    VideoMenu( p_intf, submenu );
+    VideoMenu( submenu );
 
     submenu = m_menu->addMenu(qtr( "Subti&tle" ));
-    SubtitleMenu( p_intf, submenu );
+    SubtitleMenu( submenu );
 
     submenu = m_menu->addMenu(qtr( "Tool&s" ));
     ToolsMenu( p_intf, submenu );
@@ -397,13 +419,13 @@ void QmlMenuBar::setupMenuEntry(QMenu* menu, MenuEntry entry)
         NavigMenu(p_intf, menu);
         break;
     case VIDEO:
-        VideoMenu(p_intf, menu);
+        VideoMenu( menu );
         break;
     case AUDIO:
-        AudioMenu(p_intf, menu);
+        AudioMenu( menu );
         break;
     case SUBTITLE:
-        SubtitleMenu(p_intf, menu);
+        SubtitleMenu( menu );
         break;
     case TOOL:
         ToolsMenu(p_intf, menu);
@@ -444,21 +466,21 @@ void QmlMenuBar::popupPlaybackMenu( QQuickItem* button )
 void QmlMenuBar::popupAudioMenu(QQuickItem* button )
 {
     popupMenuCommon(button, [this](QMenu* menu) {
-        AudioMenu( m_ctx->getIntf(), menu );
+        AudioMenu( menu );
     });
 }
 
 void QmlMenuBar::popupVideoMenu( QQuickItem* button )
 {
     popupMenuCommon(button, [this](QMenu* menu) {
-        VideoMenu( m_ctx->getIntf(), menu );
+        VideoMenu( menu );
     });
 }
 
 void QmlMenuBar::popupSubtitleMenu( QQuickItem* button )
 {
     popupMenuCommon(button, [this](QMenu* menu) {
-        SubtitleMenu( m_ctx->getIntf(), menu );
+        SubtitleMenu( menu );
     });
 }
 

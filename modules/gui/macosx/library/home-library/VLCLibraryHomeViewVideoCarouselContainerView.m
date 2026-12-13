@@ -22,17 +22,21 @@
 
 #import "VLCLibraryHomeViewVideoCarouselContainerView.h"
 
-#import "extensions/NSFont+VLCAdditions.h"
 #import "extensions/NSString+Helpers.h"
 
-#import "library/VLCLibraryCarouselViewItemView.h"
-#import "library/VLCLibraryDataTypes.h"
+#import "library/VLCLibraryCollectionViewDelegate.h"
+#import "library/VLCLibraryCarouselCollectionViewItem.h"
+#import "library/VLCLibraryWindow.h"
+#import "library/VLCLibraryWindowSplitViewController.h"
+#import "library/VLCLibrarySegment.h"
+#import "library/VLCLibraryWindowNavigationSidebarViewController.h"
 
-#import "library/home-library/VLCLibraryHomeViewVideoContainerViewDataSource.h"
+#import "library/home-library/VLCLibraryHomeViewMediaContainerViewDataSource.h"
 
 #import "views/VLCUIUnits.h"
+#import "main/VLCMain.h"
 
-#include "library/video-library/VLCLibraryVideoGroupDescriptor.h"
+#include "library/VLCLibraryMediaGroupDescriptor.h"
 
 @implementation VLCLibraryHomeViewVideoCarouselContainerView
 
@@ -40,30 +44,44 @@
 @synthesize videoGroup = _videoGroup;
 @synthesize dataSource = _dataSource;
 
-- (void)setup
+- (NSNotificationName)displayedCollectionChangedNotification
 {
-    [super setup];
-    [self setupDataSource];
+    return VLCLibraryMediaCollectionViewDataSourceDisplayedCollectionChangedNotification;
 }
 
 - (void)setupDataSource
 {
-    _dataSource = [[VLCLibraryHomeViewVideoContainerViewDataSource alloc] init];
-    self.dataSource.carouselView = self.carouselView;
+    self.collectionViewDelegate.itemsAspectRatio = VLCLibraryCollectionViewItemAspectRatioVideoItem;
+    self.collectionViewDelegate.staticItemSize = NSMakeSize(VLCUIUnits.carouselViewVideoItemViewWidth, self.itemHeight);
+
+    _dataSource = [[VLCLibraryHomeViewMediaContainerViewDataSource alloc] init];
+    _dataSource.collectionViewItemIdentifier = VLCLibraryCarouselCollectionViewItemIdentifier;
+    self.dataSource.collectionView = self.collectionView;
     [self.dataSource setup];
 }
 
-- (void)setGroupDescriptor:(VLCLibraryVideoCollectionViewGroupDescriptor *)groupDescriptor
+- (void)setGroupDescriptor:(VLCLibraryMediaCollectionViewGroupDescriptor *)groupDescriptor
 {
     _groupDescriptor = groupDescriptor;
     _videoGroup = groupDescriptor.group;
     self.dataSource.groupDescriptor = groupDescriptor;
-    if (groupDescriptor.group == VLCMediaLibraryParentGroupTypeRecentVideos) {
-        self.titleView.stringValue = _NS("Recent videos");
-    } else {
-        self.titleView.stringValue = groupDescriptor.name;
-    }
- }
+    self.headerView.title = self.videoGroup == VLCMediaLibraryParentGroupTypeRecentVideos
+        ? _NS("Recently watched")
+        : groupDescriptor.name;
+    [self displayedCollectionChanged:nil];
+}
+
+- (void)displayedCollectionChanged:(NSNotification *)notification
+{
+    [super displayedCollectionChanged:notification];
+    self.hidden = self.videoGroup == VLCMediaLibraryParentGroupTypeRecentVideos && self.headerView.itemCount == 0;
+}
+
+- (void)openLibrary:(id)sender
+{
+    [VLCMain.sharedInstance.libraryWindow.splitViewController.navSidebarViewController
+        selectSegment:VLCLibraryVideoSegmentType];
+}
 
 - (void)setVideoGroup:(VLCMediaLibraryParentGroupType)group
 {
@@ -71,22 +89,8 @@
         return;
     }
 
-    VLCLibraryVideoCollectionViewGroupDescriptor * const descriptor = [[VLCLibraryVideoCollectionViewGroupDescriptor alloc] initWithVLCVideoLibraryGroup:group];
+    VLCLibraryMediaCollectionViewGroupDescriptor * const descriptor = [[VLCLibraryMediaCollectionViewGroupDescriptor alloc] initWithLibraryGroup:group];
     [self setGroupDescriptor:descriptor];
-}
-
-- (void)presentLibraryItem:(id<VLCMediaLibraryItemProtocol>)libraryItem
-{
-    if (libraryItem == nil) {
-        return;
-    }
-
-    NSIndexPath * const indexPath = [self.dataSource indexPathForLibraryItem:libraryItem];
-    if (indexPath == nil) {
-        return;
-    }
-
-    [self.carouselView scrollToItemAtIndex:indexPath.item animated:YES];
 }
 
 @end

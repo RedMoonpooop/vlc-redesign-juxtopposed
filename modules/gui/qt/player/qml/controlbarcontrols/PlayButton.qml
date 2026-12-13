@@ -86,6 +86,25 @@ T.Control {
     T.ToolTip.delay: VLCStyle.delayToolTipAppear
     T.ToolTip.text: root.Accessible.name
 
+    // States
+    states: [
+        State {
+            name: "hovered"
+            when: cursorInside
+            PropertyChanges {
+                hoverShadow.opacity: 1.0
+            }
+        }
+    ]
+    transitions: Transition {
+        from: ""; to: "*"
+        reversible: true
+        NumberAnimation {
+            properties: "opacity"
+            easing.type: Easing.InOutSine
+            duration: VLCStyle.duration_veryShort
+        }
+    }
     // Keys
 
     Keys.onPressed: (event) => {

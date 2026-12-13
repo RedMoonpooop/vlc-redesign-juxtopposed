@@ -21,6 +21,7 @@
 import QtQuick
 // upstream dropped QtQuick.Controls (fc71047387) but this file still uses its types
 import QtQuick.Controls.Basic
+import QtQuick.Templates as T
 import VLC.MainInterface
 import VLC.Style
 import VLC.Widgets as Widgets
@@ -58,12 +59,17 @@ Widgets.IconToolButton {
 
     // Events
 
-    onClicked: popup.open()
+    onClicked: popup.visible ? popup.close() : popup.open()
 
     // Children
 
-    Popup {
+    T.Popup {
         id: popup
+
+        implicitWidth: Math.max(implicitBackgroundWidth + leftInset + rightInset,
+                                implicitContentWidth + leftPadding + rightPadding)
+        implicitHeight: Math.max(implicitBackgroundHeight + topInset + bottomInset,
+                                 implicitContentHeight + topPadding + bottomPadding)
 
         x: (parent.width - width) / 2
         y: -height - VLCStyle.margin_xxxsmall
@@ -71,6 +77,7 @@ Widgets.IconToolButton {
         padding: VLCStyle.margin_small
 
         focus: true
+        closePolicy: T.Popup.CloseOnEscape | T.Popup.CloseOnPressOutsideParent
 
         // This popup should not exceed the boundaries of the scene.
         // Setting margins to >=0 makes it sure that this is satisfied.
@@ -95,7 +102,6 @@ Widgets.IconToolButton {
         background: Rectangle {
             ColorContext {
                 id: popupTheme
-                palette: control.colorContext.palette
                 colorSet: ColorContext.Window
             }
 

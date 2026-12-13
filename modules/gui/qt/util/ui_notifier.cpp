@@ -21,6 +21,14 @@
 #include "maininterface/mainctx.hpp"
 #include "medialibrary/medialib.hpp"
 
+UINotifier* UINotifier::create(QQmlEngine*, QJSEngine*)
+{
+    MainCtx* ctx = MainCtx::getInstance();
+    assert(ctx);
+    //the engine takes the ownership
+    return new UINotifier(ctx);
+}
+
 UINotifier::UINotifier(MainCtx *ctx, QObject *parent)
     : QObject {parent}
     , m_ctx {ctx}

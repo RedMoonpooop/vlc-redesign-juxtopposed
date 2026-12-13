@@ -27,16 +27,15 @@
 
 #import "library/VLCLibraryController.h"
 #import "library/VLCLibraryModel.h"
+#import "library/VLCLibrarySegment.h"
 #import "library/VLCLibraryTableCellView.h"
+#import "library/VLCLibraryPage.h"
 #import "library/VLCLibraryWindow.h"
-#import "library/VLCLibraryWindowPersistentPreferences.h"
 
 #import "library/audio-library/VLCLibraryAudioViewController.h"
 
 #import "library/home-library/VLCLibraryHomeViewStackViewController.h"
-#import "library/home-library/VLCLibraryHomeViewVideoContainerViewDataSource.h"
-
-#import "library/search-library/VLCLibrarySearchViewController.h"
+#import "library/home-library/VLCLibraryHomeViewMediaContainerViewDataSource.h"
 
 #import "library/video-library/VLCLibraryVideoDataSource.h"
 #import "library/video-library/VLCLibraryVideoTableViewDelegate.h"
@@ -54,8 +53,6 @@
     NSMutableSet<NSString *> *_ongoingLongLoadingNotifications;
     NSArray<NSLayoutConstraint *> *_internalPlaceholderImageViewSizeConstraints;
 }
-@property (readwrite, nullable, nonatomic) VLCLibrarySearchViewController *searchViewController;
-@property (readwrite) BOOL isShowingSearchOverlay;
 @end
 
 @implementation VLCLibraryHomeViewController
@@ -101,18 +98,16 @@
         }
 
         [notificationCenter addObserver:self
-                               selector:@selector(librarySearchFieldDidChange:)
-                                   name:NSControlTextDidChangeNotification
+                               selector:@selector(libraryModelUpdated:)
+                                   name:VLCLibraryBookmarkedLocationsChanged
+                                 object:nil];
+        [notificationCenter addObserver:self
+                               selector:@selector(libraryModelUpdated:)
+                                   name:NSUserDefaultsDidChangeNotification
                                  object:nil];
     }
 
     return self;
-}
-
-- (void)dealloc
-{
-    [_searchViewController dismissFromContainer];
-    _searchViewController = nil;
 }
 
 - (void)setupPropertiesFromLibraryWindow:(VLCLibraryWindow *)libraryWindow
@@ -154,6 +149,11 @@
     const NSEdgeInsets defaultInsets = VLCUIUnits.libraryViewScrollViewContentInsets;
     const NSEdgeInsets scrollerInsets = VLCUIUnits.libraryViewScrollViewScrollerInsets;
 
+    if (@available(macOS 26.0, *)) {
+        // Preserve the Home gutters when the safe area starts at the sidebar edge.
+        self.homeLibraryView.additionalSafeAreaInsets = NSEdgeInsetsMake(0., defaultInsets.left, 0., defaultInsets.right);
+    }
+
     self.homeLibraryStackViewScrollView.automaticallyAdjustsContentInsets = NO;
     self.homeLibraryStackViewScrollView.contentInsets = defaultInsets;
     self.homeLibraryStackViewScrollView.scrollerInsets = scrollerInsets;
@@ -166,26 +166,21 @@
     return _internalPlaceholderImageViewSizeConstraints;
 }
 
-- (void)updatePresentedView
+- (BOOL)homeContentPresent
 {
-    if (VLCMain.sharedInstance.libraryController.libraryModel.numberOfVideoMedia == 0) { // empty library
-        [self presentPlaceholderHomeLibraryView];
-    } else if (self.isShowingSearchOverlay) {
-        [self presentSearchOverlay];
-    } else {
-        [self presentHomeLibraryView];
-    }
+    VLCLibraryModel * const model = VLCMain.sharedInstance.libraryController.libraryModel;
+    return model.numberOfVideoMedia > 0 ||
+           model.numberOfAudioMedia > 0 ||
+           [NSUserDefaults.standardUserDefaults stringArrayForKey:VLCLibraryBookmarkedLocationsKey].count > 0;
 }
 
 - (void)presentHomeView
 {
-    // If the search field has text from a previous session, present search overlay
-    NSString * const searchText = self.libraryWindow.librarySearchField.stringValue;
-    if (searchText.length > 0) {
-        [self showSearchOverlayForQuery:searchText];
-        return;
+    if ([self homeContentPresent]) {
+        [self presentHomeLibraryView];
+    } else {
+        [self presentPlaceholderHomeLibraryView];
     }
-    [self updatePresentedView];
 }
 
 - (void)presentPlaceholderHomeLibraryView
@@ -197,90 +192,34 @@
 
 - (void)presentHomeLibraryView
 {
-    [self.libraryWindow displayLibraryView:self.homeLibraryView];
+    VLCLibraryPage * const page = [[VLCLibraryPage alloc] initWithView:self.homeLibraryView
+                                                        showsPageTitle:NO];
+    [self.libraryWindow displayLibraryPage:page];
     self.homeLibraryStackViewScrollView.hidden = NO;
     [self.stackViewController reloadData];
-}
-
-- (void)presentSearchOverlay
-{
-    [self.searchViewController presentInContainer:self.libraryTargetView];
-    self.isShowingSearchOverlay = YES;
-    [self.libraryWindow updateToolbarDisplayFlags];
 }
 
 - (void)libraryModelUpdated:(NSNotification *)aNotification
 {
     NSParameterAssert(aNotification);
-    VLCLibraryModel * const model = VLCMain.sharedInstance.libraryController.libraryModel;
-    const NSUInteger videoCount = model.numberOfVideoMedia;
-    const NSUInteger audioCount = model.numberOfAudioMedia;
+    if (!NSThread.isMainThread) {
+        __weak typeof(self) weakSelf = self;
+        dispatch_async(dispatch_get_main_queue(), ^{
+            [weakSelf libraryModelUpdated:aNotification];
+        });
+        return;
+    }
+    const BOOL shouldPresentHome = [self homeContentPresent];
 
     NSArray<NSView *> * const targetViewSubViews = self.libraryTargetView.subviews;
     const BOOL emptyLibraryViewPresent = [targetViewSubViews containsObject:self.emptyLibraryView];
     const BOOL homeLibraryViewPresent = [targetViewSubViews containsObject:self.homeLibraryView];
+    const BOOL shouldUpdateView = shouldPresentHome ? !homeLibraryViewPresent : !emptyLibraryViewPresent;
     if (self.libraryWindow.librarySegmentType == VLCLibraryHomeSegmentType &&
-        !self.isShowingSearchOverlay &&
-        ((videoCount == 0 && !emptyLibraryViewPresent) ||
-         (videoCount > 0 && !homeLibraryViewPresent) ||
-         (audioCount == 0 && !emptyLibraryViewPresent) ||
-         (audioCount > 0 && !homeLibraryViewPresent)) &&
+        shouldUpdateView &&
         !self.libraryWindow.embeddedVideoPlaybackActive) {
-
-        [self updatePresentedView];
+        [self presentHomeView];
     }
-}
-
-#pragma mark - Search overlay
-
-- (VLCLibrarySearchViewController *)searchViewController
-{
-    if (_searchViewController == nil) {
-        _searchViewController = [[VLCLibrarySearchViewController alloc] initWithLibraryWindow:self.libraryWindow];
-    }
-    return _searchViewController;
-}
-
-- (void)librarySearchFieldDidChange:(NSNotification *)aNotification
-{
-    NSParameterAssert(aNotification);
-
-    NSSearchField * const searchField = self.libraryWindow.librarySearchField;
-    if (aNotification.object != searchField && aNotification.object != searchField.currentEditor) {
-        return;
-    }
-
-    NSString * const searchString = searchField.stringValue ?: @"";
-
-    if (searchString.length == 0) {
-        [self hideSearchOverlay];
-    } else {
-        [self showSearchOverlayForQuery:searchString];
-    }
-}
-
-- (void)showSearchOverlayForQuery:(NSString *)query
-{
-    NSParameterAssert(query && query.length > 0);
-    if (!self.isShowingSearchOverlay) {
-        [self presentSearchOverlay];
-    }
-    [self.searchViewController searchForString:query];
-}
-
-- (void)hideSearchOverlay
-{
-    if (!self.isShowingSearchOverlay) {
-        return;
-    }
-    [self.searchViewController clearSearch];
-    [self.searchViewController dismissFromContainer];
-    self.isShowingSearchOverlay = NO;
-    [VLCMain.sharedInstance.libraryController filterByString:@""];
-    [self.libraryWindow updateToolbarDisplayFlags];
-
-    // Re-present the home content (or placeholder) in the target view.
-    [self updatePresentedView];
 }
 
 - (void)libraryModelLongLoadStarted:(NSNotification *)notification
@@ -316,37 +255,6 @@
 - (void)disconnect
 {
     [self.stackViewController disconnectContainers];
-}
-
-#pragma mark - VLCLibraryDynamicToolbarFlagsCapable
-
-- (VLCLibraryWindowToolbarDisplayFlags)toolbarDisplayFlags
-{
-    if (self.isShowingSearchOverlay) {
-        return VLCLibraryWindowToolbarDisplayFlagLibrarySearchBar |
-               VLCLibraryWindowToolbarDisplayFlagToggleViewModeSegmentButton;
-    }
-    return VLCLibraryWindowToolbarDisplayFlagLibrarySearchBar;
-}
-
-#pragma mark - VLCLibraryDynamicViewModeCapable
-
-- (VLCLibraryViewModeSegment)viewMode
-{
-    VLCLibraryWindowPersistentPreferences * const prefs =
-        VLCLibraryWindowPersistentPreferences.sharedInstance;
-    return self.isShowingSearchOverlay ? prefs.searchLibraryViewMode : prefs.homeLibraryViewMode;
-}
-
-- (void)setViewMode:(VLCLibraryViewModeSegment)viewMode
-{
-    VLCLibraryWindowPersistentPreferences * const prefs =
-        VLCLibraryWindowPersistentPreferences.sharedInstance;
-    if (self.isShowingSearchOverlay) {
-        prefs.searchLibraryViewMode = viewMode;
-    } else {
-        prefs.homeLibraryViewMode = viewMode;
-    }
 }
 
 @end

@@ -46,6 +46,7 @@
 #include "widgets/native/qvlcframe.hpp"         // QVLCTools::saveWindowPosition
 
 #include "util/color_scheme_model.hpp"
+#include "util/model_recovery_agent.hpp"
 
 #include "widgets/native/interface_widgets.hpp"     // bgWidget, videoWidget
 
@@ -78,9 +79,7 @@
 
 #include <QOperatingSystemVersion>
 
-#if QT_VERSION >= QT_VERSION_CHECK(6, 8, 0)
 #include <QStyleHints>
-#endif
 
 #ifdef _WIN32
 #include <QFileInfo>
@@ -171,7 +170,6 @@ MainCtx::MainCtx(qt_intf_t *_p_intf)
     settings = getSettings();
     m_colorScheme = new ColorSchemeModel(this);
 
-#if QT_VERSION >= QT_VERSION_CHECK(6, 8, 0)
     connect(m_colorScheme, &ColorSchemeModel::currentChanged, qGuiApp, [colorScheme = m_colorScheme]() {
         QStyleHints *const styleHints = qGuiApp->styleHints();
         if (unlikely(!styleHints))
@@ -194,7 +192,6 @@ MainCtx::MainCtx(qt_intf_t *_p_intf)
 
         styleHints->setColorScheme(scheme);
     });
-#endif
 
     // redesign: the scheme is kept at once, not only when VLC quits: reloadPrefs() (after the
     // Settings dialog writes an interface option) reads it back and must not undo a live change
@@ -229,7 +226,7 @@ MainCtx::MainCtx(qt_intf_t *_p_intf)
     vlc_medialibrary_t* ml = vlc_ml_instance_get( p_intf );
     b_hasMedialibrary = (ml != NULL);
     if (b_hasMedialibrary) {
-        m_medialib = new MediaLib(p_intf, p_intf->p_mainPlaylistController);
+        m_medialib = MediaLib::createInstance(p_intf, p_intf->p_mainPlaylistController);
     }
 
     /* Controlbar Profile Model Creation */
@@ -320,6 +317,25 @@ MainCtx::MainCtx(qt_intf_t *_p_intf)
 
     m_threadRunner = new ThreadRunner();
 
+    try {
+        m_playlistRecoveryAgent = std::make_unique<ModelRecoveryAgent>(settings,
+                                                                       QStringLiteral("Playlist"),
+                                                                       p_intf->p_mainPlaylistController);
+        QMetaObject::invokeMethod(this, [this]() {
+            m_playlistRecoveryAgent->prompt(p_intf);
+        }, Qt::QueuedConnection);
+    } catch (...) { }
+
+#ifdef VLC_BRAND_PUBLIC
+    /* redesign: a quit the watchdog ends drops the queue's crash recovery at once
+     * (QuitWatchdog::setDiscardOnQuit): nothing was answered, the recovery data
+     * stays for the next start, which asks again */
+    QuitWatchdog::setDiscardOnQuit([this]() {
+        if (m_playlistRecoveryAgent)
+            m_playlistRecoveryAgent->keepForNextStart();
+    });
+#endif
+
     m_initialEffectiveMainInterfaceMode = getEffectiveMainInterfaceMode();
 }
 
@@ -382,8 +398,8 @@ MainCtx::~MainCtx()
     var_DelCallback( libvlc, "intf-toggle-fscontrol", IntfShowCB, p_intf );
     var_DelCallback( libvlc, "intf-popupmenu", PopupMenuCB, p_intf );
 
-    if (m_medialib)
-        delete m_medialib;
+    MediaLib::killInstance();
+    m_medialib = nullptr;
 
     if (m_network_preparser)
         vlc_preparser_Delete(m_network_preparser);
@@ -1004,60 +1020,6 @@ void MainCtx::setVideoSurfaceProvider(VideoSurfaceProvider* videoSurfaceProvider
     emit hasEmbededVideoChanged(m_videoSurfaceProvider && m_videoSurfaceProvider->hasVideoEmbed());
 }
 
-QJSValue MainCtx::urlListToMimeData(const QJSValue &array) {
-    // NOTE: Due to a Qt regression since 17318c4
-    //       (Nov 11, 2022), it is not possible to
-    //       use RFC-2483 compliant string here.
-    //       This regression was later corrected by
-    //       c25f53b (Jul 31, 2024).
-    // NOTE: Qt starts supporting string list since
-    //       17318c4, so starting from 6.5.0 a string
-    //       list can be used which is not affected
-    //       by the said issue. For Qt versions below
-    //       6.5.0, use byte array which is used as is
-    //       by Qt.
-    assert(array.property("length").toInt() > 0);
-
-    QJSEngine* const engine = qjsEngine(this);
-    assert(engine);
-
-    QJSValue data;
-#if QT_VERSION < QT_VERSION_CHECK(6, 5, 0)
-    QString string;
-    for (int i = 0; i < array.property(QStringLiteral("length")).toInt(); ++i)
-    {
-        QString decodedUrl;
-        const QJSValue element = array.property(i);
-        if (element.isUrl())
-            // QJSValue does not have `toUrl()`
-            decodedUrl = QJSManagedValue(element, engine).toUrl().toString(QUrl::FullyEncoded);
-        else if (element.isString())
-            // If the element is string, we assume it is already encoded
-            decodedUrl = element.toString();
-        else if (element.isVariant())
-        {
-            const QVariant variant = element.toVariant();
-            if (variant.typeId() == QMetaType::QUrl)
-                decodedUrl = variant.toUrl().toString(QUrl::FullyEncoded);
-            else if (variant.typeId() == QMetaType::QString)
-                decodedUrl = variant.toString();
-            else
-                Q_UNREACHABLE();
-        }
-        else
-            Q_UNREACHABLE(); // Assertion failure in debug builds
-        string += decodedUrl + QStringLiteral("\r\n");
-    }
-    string.chop(2);
-    data = engine->toScriptValue(string);
-#else
-    data = array;
-#endif
-    QJSValue ret = engine->newObject();
-    ret.setProperty(QStringLiteral("text/uri-list"), data);
-    return ret;
-}
-
 void MainCtx::saveSettings(bool withGeometry)
 {
     if ( !p_intf->preferencesResetPending)
@@ -1405,6 +1367,17 @@ QWindow *MainCtx::intfMainWindow() const
         return nullptr;
 }
 
+bool MainCtx::videoSurfaceCanHaveFractionalPosition() const
+{
+    assert(p_intf->p_compositor);
+    if (p_intf->p_compositor->type() == vlc::Compositor::DummyCompositor)
+        return true; // Does not matter, there is no video embedding in this case.
+
+    // We can avoid dynamic cast here, since we early return if the type is not `CompositorVideo`:
+    const auto videoCompositor = static_cast<vlc::CompositorVideo*>(p_intf->p_compositor.get());
+    return videoCompositor->supportsFractionalPositioning();
+}
+
 QVariant MainCtx::settingValue(const QString &key, const QVariant &defaultValue) const
 {
     return settings->value(key, defaultValue);
@@ -1462,6 +1435,16 @@ void MainCtx::setAttachedToolTip(QObject *toolTip)
         obj->deleteLater();
     }, Qt::QueuedConnection);
 #endif
+}
+
+QString MainCtx::volumeSliderColors() const
+{
+    const auto sliderColors = var_InheritString(p_intf, "qt-slider-colours");
+
+    if (Q_UNLIKELY(!sliderColors))
+        return {};
+
+    return QString::fromUtf8(vlc::wrap_cptr(sliderColors).get());
 }
 
 MainCtx::MainInterfaceMode MainCtx::getEffectiveMainInterfaceMode() const {
@@ -1612,7 +1595,9 @@ UpdateModel* MainCtx::getUpdateModel() const
                     const auto target = p_intf->p_compositor->quickWindow()->contentItem();
                     QMetaObject::invokeMethod(target, [target]() {
                         const auto updatePaneLoader = target->findChild<QQuickItem*>(QStringLiteral("updatePaneLoader"));
-                        if (!updatePaneLoader || (updatePaneLoader->property("status").toInt() != 1 /* Loader.Ready */))
+                        const auto updateButtonLoader = target->findChild<QQuickItem*>(QStringLiteral("updateButtonLoader"));
+                        if ((!updatePaneLoader || (updatePaneLoader->property("status").toInt() != 1 /* Loader.Ready */)) &&
+                            (!updateButtonLoader || (updateButtonLoader->property("status").toInt() != 1 /* Loader.Ready */)))
                         {
                             qDebug("No acknowledgement from the modern update loader, falling back to the old update dialog.");
                             THEDP->updateDialog(DialogsProvider::Show);
@@ -1633,6 +1618,9 @@ UpdateModel* MainCtx::getUpdateModel() const
             }
             else
             {
+                if (m_updateModel->updateStatus() == m_updateModel->updateStatusOnAcknowledgment())
+                    return; // already dismissed with the same status
+
                 switch (m_updateModel->updateStatus())
                 {
                 case UpdateModel::UpToDate:

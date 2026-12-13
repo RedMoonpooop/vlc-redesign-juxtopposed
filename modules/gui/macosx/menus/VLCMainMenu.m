@@ -62,6 +62,8 @@
 #import "windows/convertandsave/VLCConvertAndSaveWindowController.h"
 #import "windows/logging/VLCLogWindowController.h"
 #import "windows/addons/VLCAddonsWindowController.h"
+#import "windows/video/VLCMainVideoViewController.h"
+#import "windows/video/VLCVideoWindowCommon.h"
 #import "windows/video/VLCVoutView.h"
 #import "windows/video/VLCVideoOutputProvider.h"
 
@@ -159,7 +161,7 @@ typedef NS_ENUM(NSInteger, VLCObjectType) {
     self.audioMenu.delegate = self;
     self.videoMenu.delegate = self;
     self.subtitlesMenu.delegate = self;
-    [_rendererNoneItem setState:NSOnState];
+    [_rendererNoneItem setState:NSControlStateValueOn];
     _rendererMenuController = [[VLCRendererMenuController alloc] init];
     _rendererMenuController.rendererNoneItem = _rendererNoneItem;
     _rendererMenuController.rendererMenu = _rendererMenu;
@@ -273,12 +275,12 @@ typedef NS_ENUM(NSInteger, VLCObjectType) {
     char *psz_config = config_GetPsz("video-filter");
     if (psz_config) {
         if (!strstr(psz_config, "postproc"))
-            [[_postprocessingMenu itemAtIndex:0] setState:NSOnState];
+            [[_postprocessingMenu itemAtIndex:0] setState:NSControlStateValueOn];
         else
-            [[_postprocessingMenu itemWithTag:config_GetInt("postproc-q")] setState:NSOnState];
+            [[_postprocessingMenu itemWithTag:config_GetInt("postproc-q")] setState:NSControlStateValueOn];
         free(psz_config);
     } else
-        [[_postprocessingMenu itemAtIndex:0] setState:NSOnState];
+        [[_postprocessingMenu itemAtIndex:0] setState:NSControlStateValueOn];
     [_postprocessing setEnabled: NO];
 
     [self refreshAudioDeviceList];
@@ -334,7 +336,7 @@ typedef NS_ENUM(NSInteger, VLCObjectType) {
         [mi setRepresentedObject:toNSStr(psz_name)];
         [menu addItem:mi];
         if (p_item->value.i == p_item->list.i[i])
-            [mi setState:NSOnState];
+            [mi setState:NSControlStateValueOn];
     }
 }
 
@@ -820,6 +822,12 @@ typedef NS_ENUM(NSInteger, VLCObjectType) {
     [self refreshVoutDeviceMenu:nil];
 }
 
+- (NSArray<NSMenuItem *> *)fullscreenDisplayChoices
+{
+    [self refreshVoutDeviceMenu:nil];
+    return self.screenMenu.itemArray;
+}
+
 - (void)refreshVoutDeviceMenu:(NSNotification *)notification
 {
     NSMenu *submenu = _screenMenu;
@@ -846,7 +854,7 @@ typedef NS_ENUM(NSInteger, VLCObjectType) {
         [menuItem setEnabled: YES];
         [menuItem setTarget: self];
     }
-    [[submenu itemWithTag: var_InheritInteger(getIntf(), "macosx-vdev")] setState: NSOnState];
+    [[submenu itemWithTag: var_InheritInteger(getIntf(), "macosx-vdev")] setState: NSControlStateValueOn];
     [self updateVideoSubmenuEnablement];
 }
 
@@ -990,7 +998,7 @@ typedef NS_ENUM(NSInteger, VLCObjectType) {
 
 - (void)updateRecordState
 {
-    NSControlStateValue state = _playerController.enableRecording ? NSOnState : NSOffState;
+    NSControlStateValue state = _playerController.enableRecording ? NSControlStateValueOn : NSControlStateValueOff;
     [_record setState:state];
     [_voutMenuRecord setState:state];
 }
@@ -1049,11 +1057,15 @@ typedef NS_ENUM(NSInteger, VLCObjectType) {
     [_timeSelectionPanel setMaxTime:(int)SEC_FROM_VLC_TICK(length)];
     vlc_tick_t time = _playerController.time;
     [_timeSelectionPanel setJumpTotalSecs:(int)SEC_FROM_VLC_TICK(time)];
+    __weak typeof(self) weakSelf = self;
     [_timeSelectionPanel runModalForWindow:[NSApp mainWindow]
                          completionHandler:^(NSInteger returnCode, int64_t returnTime) {
                              if (returnCode != NSModalResponseOK)
                                  return;
-                             [self->_playerController setTimePrecise:vlc_tick_from_sec(returnTime)];
+
+                             __strong typeof(self) strongSelf = weakSelf;
+                             if (strongSelf)
+                                 [strongSelf->_playerController setTimePrecise:vlc_tick_from_sec(returnTime)];
                          }];
 }
 
@@ -1128,16 +1140,16 @@ typedef NS_ENUM(NSInteger, VLCObjectType) {
         [menuItem setEnabled:YES];
         if (metaDataItem.selected) {
             itemSelected = YES;
-            [menuItem setState:NSOnState];
+            [menuItem setState:NSControlStateValueOn];
         } else {
-            [menuItem setState:NSOffState];
+            [menuItem setState:NSControlStateValueOff];
         }
         [menu addItem:menuItem];
     }
 
     /* select the "Disabled" item in case no track is selected */
     if (!itemSelected) {
-        [menu.itemArray.firstObject setState:NSOnState];
+        [menu.itemArray.firstObject setState:NSControlStateValueOn];
     }
 }
 
@@ -1171,7 +1183,7 @@ typedef NS_ENUM(NSInteger, VLCObjectType) {
         [menuItem setTarget:self];
         [menuItem setTag:x];
         [menuItem setEnabled:YES];
-        [menuItem setState: x == selectedIndex ? NSOnState : NSOffState];
+        [menuItem setState: x == selectedIndex ? NSControlStateValueOn : NSControlStateValueOff];
         [_titleMenu addItem:menuItem];
     }
     _title.enabled = count > 0 ? YES : NO;
@@ -1189,7 +1201,7 @@ typedef NS_ENUM(NSInteger, VLCObjectType) {
         [menuItem setTarget:self];
         [menuItem setTag:x];
         [menuItem setEnabled:YES];
-        [menuItem setState: x == selectedIndex ? NSOnState : NSOffState];
+        [menuItem setState: x == selectedIndex ? NSControlStateValueOn : NSControlStateValueOff];
         [_chapterMenu addItem:menuItem];
     }
     _chapter.enabled = count > 0 ? YES : NO;
@@ -1222,7 +1234,7 @@ typedef NS_ENUM(NSInteger, VLCObjectType) {
         [menuItem setTarget:self];
         [menuItem setRepresentedObject:program];
         [menuItem setEnabled:YES];
-        [menuItem setState:program.selected ? NSOnState : NSOffState];
+        [menuItem setState:program.selected ? NSControlStateValueOn : NSControlStateValueOff];
         [_programMenu addItem:menuItem];
     }
     _program.enabled = count > 0 ? YES : NO;
@@ -1262,7 +1274,7 @@ typedef NS_ENUM(NSInteger, VLCObjectType) {
     }
     aout_Release(p_aout);
 
-    [[_audioDeviceMenu itemWithTag:[[NSString stringWithFormat:@"%s", currentDevice] intValue]] setState:NSOnState];
+    [[_audioDeviceMenu itemWithTag:[[NSString stringWithFormat:@"%s", currentDevice] intValue]] setState:NSControlStateValueOn];
 
     free(currentDevice);
 
@@ -1350,14 +1362,14 @@ typedef NS_ENUM(NSInteger, VLCObjectType) {
 {
     NSInteger count = [_postprocessingMenu numberOfItems];
     for (NSUInteger x = 0; x < (NSUInteger)count; x++)
-        [[_postprocessingMenu itemAtIndex:x] setState:NSOffState];
+        [[_postprocessingMenu itemAtIndex:x] setState:NSControlStateValueOff];
 
     if ([sender tag] == -1) {
         [self _disablePostProcessing];
-        [sender setState:NSOnState];
+        [sender setState:NSControlStateValueOn];
     } else {
         [self _enablePostProcessing];
-        [sender setState:NSOnState];
+        [sender setState:NSControlStateValueOn];
 
         [_playerController setVideoFilterProperty:@"postproc-q" forFilter:@"postproc" withValue:(vlc_value_t){ .i_int = [sender tag] }];
     }
@@ -1420,9 +1432,9 @@ typedef NS_ENUM(NSInteger, VLCObjectType) {
     NSMenu * const menu = menuItem.menu;
     const NSUInteger count = (NSUInteger)menu.numberOfItems;
     for (NSUInteger x = 0; x < count; x++) {
-        [menu itemAtIndex:x].state = NSOffState;
+        [menu itemAtIndex:x].state = NSControlStateValueOff;
     }
-    [menu itemWithTag:intValue].state = NSOnState;
+    [menu itemWithTag:intValue].state = NSControlStateValueOn;
 }
 
 - (IBAction)switchSubtitleBackgroundOpacity:(id)sender
@@ -1733,19 +1745,19 @@ typedef NS_ENUM(NSInteger, VLCObjectType) {
 
 - (void)setRepeatOne
 {
-    [_repeat setState: NSOnState];
+    [_repeat setState: NSControlStateValueOn];
     [_repeat setTitle: _NS("Repeat One")];
 }
 
 - (void)setRepeatAll
 {
-    [_repeat setState: NSOnState];
+    [_repeat setState: NSControlStateValueOn];
     [_repeat setTitle: _NS("Repeat All")];
 }
 
 - (void)setRepeatOff
 {
-    [_repeat setState: NSOffState];
+    [_repeat setState: NSControlStateValueOff];
     [_repeat setTitle: _NS("Repeat")];
 }
 
@@ -1785,7 +1797,8 @@ typedef NS_ENUM(NSInteger, VLCObjectType) {
                     target:p_object
                 objectType:objectType
                        var:psz_variable
-                  selector:pf_callback];
+                  selector:pf_callback
+          showCommandState:NO];
 
         free(text);
         return;
@@ -1814,7 +1827,7 @@ typedef NS_ENUM(NSInteger, VLCObjectType) {
                                                               ofVariableType:i_type];
             [menuItem setRepresentedObject:data];
             if (!(i_type & VLC_VAR_ISCOMMAND))
-                [menuItem setState:val.b_bool ? NSOnState : NSOffState];
+                [menuItem setState:val.b_bool ? NSControlStateValueOn : NSControlStateValueOff];
             break;
 
         default:
@@ -1826,12 +1839,30 @@ typedef NS_ENUM(NSInteger, VLCObjectType) {
     free(text);
 }
 
+- (NSArray<NSMenuItem *> *)choicesForVideoOutput:(vout_thread_t *)vout variable:(const char *)variable
+{
+    NSMenu * const menu = [[NSMenu alloc] initWithTitle:@""];
+    NSMenuItem * const parent = [[NSMenuItem alloc] init];
+    [self setupVarMenu:menu
+           forMenuItem:parent
+                target:VLC_OBJECT(vout)
+            objectType:VLCObjectTypeVout
+                   var:variable
+              selector:@selector(toggleVar:)
+      showCommandState:YES];
+
+    NSArray<NSMenuItem *> * const items = menu.itemArray;
+    [menu removeAllItems];
+    return items;
+}
+
 - (void)setupVarMenu:(NSMenu *)menu
          forMenuItem:(NSMenuItem *)parent
               target:(vlc_object_t *)p_object
           objectType:(VLCObjectType)objectType
                  var:(const char *)psz_variable
             selector:(SEL)pf_callback
+    showCommandState:(BOOL)showCommandState
 {
     vlc_value_t val;
     vlc_value_t *val_list;
@@ -1897,6 +1928,7 @@ typedef NS_ENUM(NSInteger, VLCObjectType) {
     /* make (un)sensitive */
     [parent setEnabled:(count > 1)];
 
+    const BOOL markCurrentValue = showCommandState || !(i_type & VLC_VAR_ISCOMMAND);
     for (i = 0; i < count; i++) {
         NSMenuItem *lmi;
         NSString *title = @"";
@@ -1916,8 +1948,8 @@ typedef NS_ENUM(NSInteger, VLCObjectType) {
                 [lmi setRepresentedObject:data];
                 [lmi setTarget:self];
 
-                if (!strcmp(val.psz_string, val_list[i].psz_string) && !(i_type & VLC_VAR_ISCOMMAND))
-                    [lmi setState:NSOnState];
+                if (!strcmp(val.psz_string, val_list[i].psz_string) && markCurrentValue)
+                    [lmi setState:NSControlStateValueOn];
 
                 free(text_list[i]);
                 free(val_list[i].psz_string);
@@ -1937,8 +1969,8 @@ typedef NS_ENUM(NSInteger, VLCObjectType) {
                 [lmi setRepresentedObject:data];
                 [lmi setTarget:self];
 
-                if (val_list[i].i_int == val.i_int && !(i_type & VLC_VAR_ISCOMMAND))
-                    [lmi setState:NSOnState];
+                if (val_list[i].i_int == val.i_int && markCurrentValue)
+                    [lmi setState:NSControlStateValueOn];
 
                 free(text_list[i]);
                 break;
@@ -1997,34 +2029,68 @@ typedef NS_ENUM(NSInteger, VLCObjectType) {
     [submenu addItem:customizationItem];
 }
 
-- (void)performCustomCropOrAspectRatioActionWithVariable:(const char *)variable andl10nString:(NSString *)l10nString
+- (void)performCustomCropOrAspectRatioActionWithVariable:(const char *)variable inWindow:(NSWindow *)window
 {
+    NSWindow * const sheetWindow = window ?: NSApp.mainWindow;
+    if (sheetWindow == nil)
+        return;
+
+    const BOOL isAspectRatio = strcmp(variable, "aspect-ratio") == 0;
+    if (!isAspectRatio && strcmp(variable, "crop") != 0)
+        return;
+
+    __weak VLCVoutView *anchorView = nil;
+    if (window != nil) {
+        for (VLCVideoWindowCommon *videoWindow in VLCMain.sharedInstance.voutProvider.voutWindows.allValues) {
+            VLCVoutView * const view = videoWindow.videoViewController.voutView;
+            if (view.window == window) {
+                anchorView = view;
+                break;
+            }
+        }
+        if (anchorView == nil)
+            return;
+    }
+
     if (!_customARController) {
         _customARController = [[VLCCustomCropArWindowController alloc] init];
     }
-    _customARController.title = l10nString;
-    [_customARController runModalForWindow:[NSApp mainWindow]
-                         completionHandler:^(NSInteger returnCode, NSString * _Nonnull geometry) {
-                             if (returnCode != NSModalResponseOK) {
-                                 return;
-                             }
+    NSString * const title = isAspectRatio ? _NS("Aspect Ratio") : _NS("Crop");
+    _customARController.title = title;
+    _customARController.titleLabel.stringValue = title;
 
-                             vout_thread_t *p_vout = [self->_playerController videoOutputThreadForKeyWindow];
-                             if (p_vout) {
-                                 var_SetString(p_vout, variable, [geometry UTF8String]);
-                                 vout_Release(p_vout);
-                             }
-                         }];
+    const BOOL useAnchor = window != nil;
+    const char * const geometryVariable = isAspectRatio ? "aspect-ratio" : "crop";
+    VLCPlayerController * const playerController = _playerController;
+    [_customARController runModalForWindow:sheetWindow
+                         completionHandler:^(NSInteger returnCode, NSString *geometry) {
+        if (returnCode != NSModalResponseOK) {
+            return;
+        }
+
+        vout_thread_t * const vout = useAnchor ? anchorView.voutThread : playerController.videoOutputThreadForKeyWindow;
+        if (vout != NULL) {
+            var_SetString(vout, geometryVariable, geometry.UTF8String);
+            vout_Release(vout);
+        }
+    }];
+}
+
+- (void)showCustomVideoGeometryForVariable:(const char *)variable inWindow:(NSWindow *)window
+{
+    if (window != nil) {
+        [self performCustomCropOrAspectRatioActionWithVariable:variable inWindow:window];
+    }
 }
 
 - (void)performCustomAspectRatio:(id)sender
 {
-    [self performCustomCropOrAspectRatioActionWithVariable:"aspect-ratio" andl10nString:_NS("Aspect Ratio")];
+    [self performCustomCropOrAspectRatioActionWithVariable:"aspect-ratio" inWindow:nil];
 }
 
 - (void)performCustomCrop:(id)sender
 {
-    [self performCustomCropOrAspectRatioActionWithVariable:"crop" andl10nString:_NS("Crop")];
+    [self performCustomCropOrAspectRatioActionWithVariable:"crop" inWindow:nil];
 }
 
 #pragma mark - menu delegation
@@ -2104,17 +2170,17 @@ typedef NS_ENUM(NSInteger, VLCObjectType) {
         return _playerController.currentMedia != nil && _playerController.recordable;
     } else if (mi == self.random) {
         const enum vlc_playlist_playback_order playbackOrder = _playQueueController.playbackOrder;
-        mi.state = playbackOrder == VLC_PLAYLIST_PLAYBACK_ORDER_RANDOM ? NSOnState : NSOffState;
+        mi.state = playbackOrder == VLC_PLAYLIST_PLAYBACK_ORDER_RANDOM ? NSControlStateValueOn : NSControlStateValueOff;
     } else if (mi == self.quitAfterPB) {
         const BOOL state = _playQueueController.actionAfterStop == VLC_PLAYLIST_MEDIA_STOPPED_EXIT;
-        mi.state = state ? NSOnState : NSOffState;
+        mi.state = state ? NSControlStateValueOn : NSControlStateValueOff;
     } else if (mi == self.fwd || mi == self.bwd || mi == self.jumpToTime) {
         return _playerController.currentMedia != nil && _playerController.seekable;
     } else if (mi == self.lyrics) {
-        mi.state = _playerController.showLyrics ? NSOnState : NSOffState;
+        mi.state = _playerController.showLyrics ? NSControlStateValueOn : NSControlStateValueOff;
         return _playerController.lyricsAvailable;
     } else if (mi == self.mute || mi == self.dockMenumute || mi == self.voutMenumute) {
-        mi.state = _playerController.mute ? NSOnState : NSOffState;
+        mi.state = _playerController.mute ? NSControlStateValueOn : NSControlStateValueOff;
         [self refreshAudioDeviceList];
     } else if (mi == self.half_window               ||
                mi == self.normal_window             ||
@@ -2134,13 +2200,13 @@ typedef NS_ENUM(NSInteger, VLCObjectType) {
         vout_thread_t * const p_vout = _playerController.videoOutputThreadForKeyWindow;
         if (p_vout != NULL) {
             if (mi == self.floatontop) {
-                mi.state = var_GetBool(p_vout, "video-on-top") ? NSOnState : NSOffState;
+                mi.state = var_GetBool(p_vout, "video-on-top") ? NSControlStateValueOn : NSControlStateValueOff;
                 if (_playerController.fullscreen) {
                     vout_Release(p_vout);
                     return NO;
                 }
             } else if (mi == self.fullscreenItem || mi == self.voutMenufullscreen) {
-                mi.state = _playerController.fullscreen ? NSOnState : NSOffState;
+                mi.state = _playerController.fullscreen ? NSControlStateValueOn : NSControlStateValueOff;
             }
             vout_Release(p_vout);
         }

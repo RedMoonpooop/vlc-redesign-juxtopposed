@@ -185,6 +185,17 @@ vlc_tests += {
 }
 
 vlc_tests += {
+    'name' : 'test_modules_codec_cdg',
+    'sources' : files('codec/decoder.c', '../src/input/decoder.c',
+                      '../../modules/codec/cdg.c'),
+    'suite' : ['modules', 'test_modules'],
+    'c_args' : ['-DENABLE_TEST', '-DMODULE_NAME=cdg_test',
+                '-DMODULE_STRING="cdg_test"'],
+    'link_with' : [libvlc, libvlccore],
+    'module_depends' : ['packetizer_copy']
+}
+
+vlc_tests += {
     'name' : 'test_modules_video_output_opengl_filters',
     'sources' : files(
         'video_output/opengl/filters.c',
@@ -264,4 +275,12 @@ vlc_tests += {
     'suite' : ['modules', 'test_modules'],
     'link_with' : [libvlc, libvlccore],
     'module_depends' : vlc_plugins_targets.keys()
+}
+
+vlc_tests += {
+    'name' : 'test_modules_video_filter_blend',
+    'sources' : files('video_filter/blend.c'),
+    'suite' : ['modules', 'test_modules'],
+    'link_with' : [libvlc, libvlccore],
+    'module_depends' : ['blend']
 }

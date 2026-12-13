@@ -19,6 +19,7 @@ import QtQuick
 
 import VLC.MainInterface
 import VLC.Util
+import VLC.Player
 
 /**
  * player toolbars visibility state machine
@@ -214,6 +215,10 @@ FSM {
                 target: fsmVisible
             },
             askShow: {
+                target: fsmVisible
+            },
+            updateVideoEmbed: {
+                guard: () => !MainCtx.hasEmbededVideo,
                 target: fsmVisible
             },
         })

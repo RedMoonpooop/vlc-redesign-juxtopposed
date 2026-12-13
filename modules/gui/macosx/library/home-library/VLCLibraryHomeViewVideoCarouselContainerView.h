@@ -24,12 +24,10 @@
 
 #import "library/home-library/VLCLibraryHomeViewBaseCarouselContainerView.h"
 #import "library/home-library/VLCLibraryHomeViewVideoContainerView.h"
-#import "views/iCarousel/iCarousel.h"
 
 NS_ASSUME_NONNULL_BEGIN
 
 @interface VLCLibraryHomeViewVideoCarouselContainerView : VLCLibraryHomeViewBaseCarouselContainerView<VLCLibraryHomeViewVideoContainerView>
-
 @end
 
 NS_ASSUME_NONNULL_END

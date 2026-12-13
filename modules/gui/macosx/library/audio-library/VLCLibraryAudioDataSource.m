@@ -27,10 +27,8 @@
 #import "extensions/NSView+VLCAdditions.h"
 
 #import "library/VLCInputItem.h"
-#import "library/VLCLibraryCarouselViewItemView.h"
 #import "library/VLCLibraryCollectionViewFlowLayout.h"
 #import "library/VLCLibraryCollectionViewItem.h"
-#import "library/VLCLibraryCollectionViewMediaItemListSupplementaryDetailView.h"
 #import "library/VLCLibraryCollectionViewMediaItemSupplementaryDetailView.h"
 #import "library/VLCLibraryController.h"
 #import "library/VLCLibraryDataTypes.h"
@@ -44,8 +42,6 @@
 #import "library/audio-library/VLCLibraryAudioGroupDataSource.h"
 #import "library/audio-library/VLCLibrarySongsTableViewSongPlayingTableCellView.h"
 
-#import "library/home-library/VLCLibraryHomeViewBaseCarouselContainerView.h"
-
 #import "main/VLCMain.h"
 
 #import "playqueue/VLCPlayerController.h"
@@ -54,7 +50,6 @@
 #import "playqueue/VLCPlayQueueModel.h"
 
 #import "views/VLCImageView.h"
-#import "views/VLCSubScrollView.h"
 #import "views/VLCUIUnits.h"
 
 NSString * const VLCLibrarySongsTableViewAutosaveName = @"VLCLibrarySongsTableView";
@@ -75,6 +70,7 @@ NSString * const VLCLibraryArtistSortDescriptorKey = @"VLCLibraryArtistSortDescr
 NSString * const VLCLibraryAlbumSortDescriptorKey = @"VLCLibraryAlbumSortDescriptorKey";
 NSString * const VLCLibraryPlayCountSortDescriptorKey = @"VLCLibraryPlayCountSortDescriptorKey";
 NSString * const VLCLibraryYearSortDescriptorKey = @"VLCLibraryYearSortDescriptorKey";
+NSString * const VLCLibraryRatingSortDescriptorKey = @"VLCLibraryRatingSortDescriptorKey";
 // TODO: Add sorting by genre
 
 NSString * const VLCLibraryAudioDataSourceDisplayedCollectionChangedNotification = @"VLCLibraryAudioDataSourceDisplayedCollectionChangedNotification";
@@ -84,6 +80,7 @@ NSString * const VLCLibraryAudioDataSourceDisplayedCollectionChangedNotification
 @property (readwrite, atomic) NSMutableArray *displayedCollection;
 @property (readonly) BOOL isSearchActive;
 @property (readonly) BOOL displayAllArtistsGenresTableEntry;
+@property (readonly) NSUInteger collectionViewItemOffset;
 @property (readwrite, strong) NSMenu *songsTableHeaderMenu;
 
 @end
@@ -117,20 +114,12 @@ NSString * const VLCLibraryAudioDataSourceDisplayedCollectionChangedNotification
     }
 }
 
-- (void)setGridModeListTableView:(NSTableView *)gridModeListTableView
-{
-    _gridModeListTableView = gridModeListTableView;
-    if (_gridModeListTableView != nil) {
-        _gridModeListTableView.target = self;
-        _gridModeListTableView.doubleAction = @selector(groupSelectionDoubleClickAction:);
-    }
-}
-
 - (instancetype)init
 {
     self = [super init];
     if(self) {
         _displayedCollectionUpdating = NO;
+        _collectionViewItemIdentifier = VLCLibraryCollectionViewItemIdentifier;
     }
 
     return self;
@@ -179,7 +168,7 @@ NSString * const VLCLibraryAudioDataSourceDisplayedCollectionChangedNotification
 
 - (NSInteger)displayedCollectionCount
 {
-    return self.displayedCollection.count;
+    return self.displayedCollection.count - self.collectionViewItemOffset;
 }
 
 - (NSArray *)collectionToDisplay
@@ -344,7 +333,7 @@ NSString * const VLCLibraryAudioDataSourceDisplayedCollectionChangedNotification
         return;
     }
 
-    [self libraryModelAudioMediaItemDeleted:aNotification];
+    [self libraryModelAudioItemDeleted:aNotification];
 }
 
 - (id<VLCMediaLibraryItemProtocol>)selectedCollectionViewItem
@@ -354,7 +343,7 @@ NSString * const VLCLibraryAudioDataSourceDisplayedCollectionChangedNotification
         return nil;
     }
 
-    return self.displayedCollection[indexPath.item];
+    return [self libraryItemAtIndexPath:indexPath forCollectionView:self.collectionView];
 }
 
 - (NSUInteger)findSelectedItemNewIndex:(id<VLCMediaLibraryItemProtocol>)item
@@ -454,12 +443,6 @@ NSString * const VLCLibraryAudioDataSourceDisplayedCollectionChangedNotification
     [collectionView registerClass:VLCLibraryCollectionViewItem.class
             forItemWithIdentifier:VLCLibraryCollectionViewItemIdentifier];
 
-    NSNib * const albumSupplementaryDetailView =
-        [[NSNib alloc] initWithNibNamed:@"VLCLibraryCollectionViewMediaItemListSupplementaryDetailView" bundle:nil];
-    [collectionView registerNib:albumSupplementaryDetailView
-      forSupplementaryViewOfKind:VLCLibraryCollectionViewMediaItemListSupplementaryDetailViewKind
-                  withIdentifier:VLCLibraryCollectionViewMediaItemListSupplementaryDetailViewIdentifier];
-
     NSNib * const mediaItemSupplementaryDetailView = 
         [[NSNib alloc] initWithNibNamed:@"VLCLibraryCollectionViewMediaItemSupplementaryDetailView" bundle:nil];
     [collectionView registerNib:mediaItemSupplementaryDetailView
@@ -549,6 +532,9 @@ NSString * const VLCLibraryAudioDataSourceDisplayedCollectionChangedNotification
 
     } else if (existingSortCriteria == VLC_ML_SORTING_RELEASEDATE) {
         return VLCLibraryYearSortDescriptorKey;
+
+    } else if (existingSortCriteria == VLC_ML_SORTING_RATING) {
+        return VLCLibraryRatingSortDescriptorKey;
 
     }
 
@@ -657,15 +643,6 @@ NSString * const VLCLibraryAudioDataSourceDisplayedCollectionChangedNotification
     _displayedCollectionUpdating = YES;
 
     dispatch_async(dispatch_get_main_queue(), ^{
-        NSTableView * const gridModeListTableView = self.gridModeListTableView;
-        const NSInteger selectedGridModeRow = gridModeListTableView != nil
-            ? gridModeListTableView.selectedRow
-            : -1;
-        const id<VLCMediaLibraryItemProtocol> selectedGridModeItem =
-            selectedGridModeRow >= 0 && (NSUInteger)selectedGridModeRow < self.displayedCollection.count
-                ? self.displayedCollection[selectedGridModeRow]
-                : nil;
-
         NSTableView * const collectionSelectionTableView = self.collectionSelectionTableView;
         const NSInteger selectedListModeRow = collectionSelectionTableView != nil
             ? collectionSelectionTableView.selectedRow
@@ -696,26 +673,13 @@ NSString * const VLCLibraryAudioDataSourceDisplayedCollectionChangedNotification
             NSAssert(self.collectionView == nil || self.collectionView.dataSource == self, @"Cannot reload a collection view with a different data source");
             [self.collectionView reloadData];
 
-            NSAssert(self.gridModeListTableView == nil || self.gridModeListTableView.dataSource == self, @"Cannot reload a table view with a different data source");
-            [self.gridModeListTableView reloadData];
-
             NSAssert(self.collectionSelectionTableView == nil || self.collectionSelectionTableView.dataSource == self, @"Cannot reload a table view with a different data source");
             [self.collectionSelectionTableView reloadData];
 
             NSAssert(self.songsTableView == nil || self.songsTableView.dataSource == self, @"Cannot reload a table view with a different data source");
             [self.songsTableView reloadData];
 
-            NSAssert(self.carouselView == nil || self.carouselView.dataSource == (id)self, @"Cannot reload a carousel view with a different data source");
-            [self.carouselView reloadData];
         }];
-
-        if (selectedGridModeItem != nil) {
-            const NSUInteger selectedGridModeItemIndex =
-                [self indexForMediaLibraryItemWithId:selectedGridModeItem.libraryID];
-            if (selectedGridModeItemIndex != NSNotFound) {
-                [self tableView:gridModeListTableView selectRowIndices:[NSIndexSet indexSetWithIndex:selectedGridModeItemIndex]];
-            }
-        }
 
         if (selectedListModeItem != nil) {
             const NSUInteger selectedListModeItemIndex =
@@ -730,11 +694,9 @@ NSString * const VLCLibraryAudioDataSourceDisplayedCollectionChangedNotification
              self.currentParentType == VLCMediaLibraryParentGroupTypeAlbum ||
              self.currentParentType == VLCMediaLibraryParentGroupTypeGenre) &&
             self.displayedCollection.count > 0 &&
-            self.collectionSelectionTableView.selectedRow < 0 &&
-            self.gridModeListTableView.selectedRow < 0) {
+            self.collectionSelectionTableView.selectedRow < 0) {
             NSIndexSet * const firstRowIndexSet = [NSIndexSet indexSetWithIndex:0];
             [self tableView:collectionSelectionTableView selectRowIndices:firstRowIndexSet];
-            [self tableView:gridModeListTableView selectRowIndices:firstRowIndexSet];
         }
 
         [NSNotificationCenter.defaultCenter postNotificationName:VLCLibraryAudioDataSourceDisplayedCollectionChangedNotification object:self];
@@ -758,7 +720,7 @@ NSString * const VLCLibraryAudioDataSourceDisplayedCollectionChangedNotification
 
     [self.displayedCollection replaceObjectAtIndex:index withObject:item];
 
-    NSIndexPath * const indexPath = [NSIndexPath indexPathForItem:index inSection:0];
+    NSIndexPath * const indexPath = [NSIndexPath indexPathForItem:index - self.collectionViewItemOffset inSection:0];
     NSIndexSet * const rowIndexSet = [NSIndexSet indexSetWithIndex:index];
 
     const NSRange songsTableColumnRange = NSMakeRange(0, self->_songsTableView.numberOfColumns);
@@ -767,10 +729,8 @@ NSString * const VLCLibraryAudioDataSourceDisplayedCollectionChangedNotification
     [self.collectionView reloadItemsAtIndexPaths:[NSSet setWithObject:indexPath]];
     [self.songsTableView reloadDataForRowIndexes:rowIndexSet columnIndexes:songsTableColumnIndexSet];
 
-    // Don't update gridModeListSelectionCollectionView, let its VLCLibraryAudioGroupDataSource do it.
     // Also don't update collectionSelectionTableView, as this will only show artists/genres/albums
 
-    [self.carouselView reloadData];
 }
 
 - (void)deleteDataForMediaLibraryItem:(const id<VLCMediaLibraryItemProtocol>)item
@@ -781,7 +741,7 @@ NSString * const VLCLibraryAudioDataSourceDisplayedCollectionChangedNotification
             return;
         }
 
-        NSIndexPath * const indexPath = [NSIndexPath indexPathForItem:index inSection:0];
+        NSIndexPath * const indexPath = [NSIndexPath indexPathForItem:index - self.collectionViewItemOffset inSection:0];
         NSIndexSet * const rowIndexSet = [NSIndexSet indexSetWithIndex:index];
 
         [self.collectionView performBatchUpdates:^{
@@ -789,7 +749,6 @@ NSString * const VLCLibraryAudioDataSourceDisplayedCollectionChangedNotification
             [self.collectionView deleteItemsAtIndexPaths:[NSSet setWithObject:indexPath]];
         } completionHandler:^(BOOL __unused finished) {
             [self.songsTableView removeRowsAtIndexes:rowIndexSet withAnimation:NSTableViewAnimationSlideUp];
-            [self.carouselView reloadData];
         }];
     }];
 }
@@ -873,8 +832,7 @@ NSString * const VLCLibraryAudioDataSourceDisplayedCollectionChangedNotification
 
 - (void)applySelectionForTableView:(NSTableView *)tableView
 {
-    if (tableView == nil ||
-        (tableView != self.collectionSelectionTableView && tableView != self.gridModeListTableView)) {
+    if (tableView == nil || tableView != self.collectionSelectionTableView) {
         return;
     }
 
@@ -919,7 +877,7 @@ NSString * const VLCLibraryAudioDataSourceDisplayedCollectionChangedNotification
 {
     NSParameterAssert(tableView);
 
-    if (tableView != self.collectionSelectionTableView && tableView != self.gridModeListTableView) {
+    if (tableView != self.collectionSelectionTableView) {
         return;
     }
 
@@ -965,6 +923,9 @@ NSString * const VLCLibraryAudioDataSourceDisplayedCollectionChangedNotification
     } else if ([sortDescriptorKey isEqualToString:VLCLibraryYearSortDescriptorKey]) {
         return VLC_ML_SORTING_RELEASEDATE;
 
+    } else if ([sortDescriptorKey isEqualToString:VLCLibraryRatingSortDescriptorKey]) {
+        return VLC_ML_SORTING_RATING;
+
     }
 
     return VLC_ML_SORTING_DEFAULT;
@@ -978,18 +939,6 @@ NSString * const VLCLibraryAudioDataSourceDisplayedCollectionChangedNotification
 }
 
 #pragma mark - table view double click actions
-
-- (void)groupSelectionDoubleClickAction:(id)sender
-{
-    NSTableView * const tableView = (NSTableView *)sender;
-    NSParameterAssert(tableView != nil);
-
-    const NSInteger clickedRow = tableView.clickedRow;
-    const id<VLCMediaLibraryItemProtocol> libraryItem = self.displayedCollection[clickedRow];
-    VLCLibraryRepresentedItem * const representedItem = [[VLCLibraryRepresentedItem alloc] initWithItem:libraryItem parentType:self.currentParentType];
-
-    [representedItem play];
-}
 
 - (void)collectionSelectionDoubleClickAction:(id)sender
 {
@@ -1010,10 +959,16 @@ NSString * const VLCLibraryAudioDataSourceDisplayedCollectionChangedNotification
 
 #pragma mark - collection view data source
 
+- (NSUInteger)collectionViewItemOffset
+{
+    // The "All artists" and "All genres" entries belong to the list view.
+    return [self.displayedCollection.firstObject isKindOfClass:VLCLibraryAllAudioGroupsMediaLibraryItem.class] ? 1 : 0;
+}
+
 - (NSInteger)collectionView:(NSCollectionView *)collectionView
      numberOfItemsInSection:(NSInteger)section
 {
-    return self.displayedCollection.count;
+    return self.displayedCollectionCount;
 }
 
 - (NSInteger)numberOfSectionsInCollectionView:(NSCollectionView *)collectionView
@@ -1024,10 +979,11 @@ NSString * const VLCLibraryAudioDataSourceDisplayedCollectionChangedNotification
 - (NSCollectionViewItem *)collectionView:(NSCollectionView *)collectionView
      itemForRepresentedObjectAtIndexPath:(NSIndexPath *)indexPath
 {
-    VLCLibraryCollectionViewItem * const viewItem =
-        [collectionView makeItemWithIdentifier:VLCLibraryCollectionViewItemIdentifier
-                                  forIndexPath:indexPath];
-    const id<VLCMediaLibraryItemProtocol> actualItem = self.displayedCollection[indexPath.item];
+    NSCollectionViewItem<VLCLibraryRepresentedItemCollectionViewItem> * const viewItem =
+        (NSCollectionViewItem<VLCLibraryRepresentedItemCollectionViewItem> *)[collectionView
+            makeItemWithIdentifier:self.collectionViewItemIdentifier
+                       forIndexPath:indexPath];
+    const id<VLCMediaLibraryItemProtocol> actualItem = [self libraryItemAtIndexPath:indexPath forCollectionView:collectionView];
     VLCLibraryRepresentedItem * const representedItem = [[VLCLibraryRepresentedItem alloc] initWithItem:actualItem parentType:_currentParentType];
 
     viewItem.representedItem = representedItem;
@@ -1038,32 +994,11 @@ NSString * const VLCLibraryAudioDataSourceDisplayedCollectionChangedNotification
 viewForSupplementaryElementOfKind:(NSCollectionViewSupplementaryElementKind)kind
                atIndexPath:(NSIndexPath *)indexPath
 {
-    if ([kind isEqualToString:VLCLibraryCollectionViewMediaItemListSupplementaryDetailViewKind]) {
-
-        VLCLibraryCollectionViewMediaItemListSupplementaryDetailView * const albumSupplementaryDetailView =
-            [collectionView makeSupplementaryViewOfKind:kind 
-                                         withIdentifier:VLCLibraryCollectionViewMediaItemListSupplementaryDetailViewKind
-                                           forIndexPath:indexPath];
-
-        VLCMediaLibraryAlbum * const album = self.displayedCollection[indexPath.item];
-        VLCLibraryRepresentedItem * const representedItem = [[VLCLibraryRepresentedItem alloc] initWithItem:album parentType:_currentParentType];
-
-        albumSupplementaryDetailView.representedItem = representedItem;
-        albumSupplementaryDetailView.selectedItem = [collectionView itemAtIndex:indexPath.item];
-        albumSupplementaryDetailView.internalScrollView.scrollParentY = YES;
-
-        VLCLibraryCollectionViewFlowLayout *flowLayout = (VLCLibraryCollectionViewFlowLayout*)collectionView.collectionViewLayout;
-        if (flowLayout != nil) {
-            albumSupplementaryDetailView.layoutScrollDirection = flowLayout.scrollDirection;
-        }
-
-        return albumSupplementaryDetailView;
-
-    } else if ([kind isEqualToString:VLCLibraryCollectionViewMediaItemSupplementaryDetailViewKind]) {
+    if ([kind isEqualToString:VLCLibraryCollectionViewMediaItemSupplementaryDetailViewKind]) {
 
         VLCLibraryCollectionViewMediaItemSupplementaryDetailView* mediaItemSupplementaryDetailView = [collectionView makeSupplementaryViewOfKind:kind withIdentifier:VLCLibraryCollectionViewMediaItemSupplementaryDetailViewKind forIndexPath:indexPath];
 
-        const id<VLCMediaLibraryItemProtocol> actualItem = self.displayedCollection[indexPath.item];
+        const id<VLCMediaLibraryItemProtocol> actualItem = [self libraryItemAtIndexPath:indexPath forCollectionView:collectionView];
         VLCLibraryRepresentedItem * const representedItem = [[VLCLibraryRepresentedItem alloc] initWithItem:actualItem parentType:_currentParentType];
         mediaItemSupplementaryDetailView.representedItem = representedItem;
         mediaItemSupplementaryDetailView.selectedItem = [collectionView itemAtIndex:indexPath.item];
@@ -1082,49 +1017,25 @@ viewForSupplementaryElementOfKind:(NSCollectionViewSupplementaryElementKind)kind
 - (id<VLCMediaLibraryItemProtocol>)libraryItemAtIndexPath:(NSIndexPath *)indexPath
                                         forCollectionView:(NSCollectionView *)collectionView
 {
-    const NSUInteger indexPathItem = indexPath.item;
+    const NSInteger indexPathItem = indexPath.item;
 
-    if (indexPathItem < 0 || indexPathItem >= self.displayedCollection.count) {
+    if (indexPathItem < 0 || indexPathItem >= self.displayedCollectionCount) {
         return nil;
     }
 
-    return self.displayedCollection[indexPathItem];
+    return self.displayedCollection[indexPathItem + self.collectionViewItemOffset];
 }
 
 - (NSIndexPath *)indexPathForLibraryItem:(id<VLCMediaLibraryItemProtocol>)libraryItem
 {
     const NSInteger libraryItemRow = [self rowForLibraryItem:libraryItem];
-    if (libraryItemRow == NSNotFound) {
+    const NSInteger collectionViewItemOffset = self.collectionViewItemOffset;
+    if (libraryItemRow == NSNotFound || libraryItemRow < collectionViewItemOffset) {
         return nil;
     }
 
-    return [NSIndexPath indexPathForItem:libraryItemRow inSection:0];
+    return [NSIndexPath indexPathForItem:libraryItemRow - collectionViewItemOffset inSection:0];
 }
-
-// pragma mark: iCarouselDataSource methods
-- (NSInteger)numberOfItemsInCarousel:(iCarousel *)carousel
-{
-    return self.displayedCollection.count;
-}
-
-- (NSView *)carousel:(iCarousel *)carousel viewForItemAtIndex:(NSInteger)index reusingView:(NSView *)view
-{
-    VLCLibraryCarouselViewItemView *carouselItemView = (VLCLibraryCarouselViewItemView *)view;
-    if (carouselItemView == nil) {
-        const NSRect itemFrame = NSMakeRect(0,
-                                            0,
-                                            VLCUIUnits.carouselViewItemViewHeight,
-                                            VLCUIUnits.carouselViewItemViewHeight);
-        carouselItemView = [VLCLibraryCarouselViewItemView fromNibWithOwner:self];
-        carouselItemView.frame = itemFrame;
-    }
-
-    const id<VLCMediaLibraryItemProtocol> libraryItem = [self libraryItemAtRow:index forTableView:nil];
-    VLCLibraryRepresentedItem * const representedItem = [[VLCLibraryRepresentedItem alloc] initWithItem:libraryItem
-                                                                                             parentType:self.currentParentType];
-    carouselItemView.representedItem = representedItem;
-    return carouselItemView;
- }
 
 - (NSArray<VLCLibraryRepresentedItem *> *)representedItemsAtIndexPaths:(NSSet<NSIndexPath *> *const)indexPaths
                                                      forCollectionView:(NSCollectionView *)collectionView
@@ -1150,9 +1061,8 @@ viewForSupplementaryElementOfKind:(NSCollectionViewSupplementaryElementKind)kind
     switch (self.audioLibrarySegment) {
         case VLCAudioLibraryArtistsSegment:
         case VLCAudioLibraryGenresSegment:
-            return nil;
         case VLCAudioLibraryAlbumsSegment:
-            return VLCLibraryCollectionViewMediaItemListSupplementaryDetailViewKind;
+            return nil;
         case VLCAudioLibrarySongsSegment:
         default:
             return VLCLibraryCollectionViewMediaItemSupplementaryDetailViewKind;

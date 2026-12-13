@@ -266,6 +266,26 @@ FocusScope {
             background: Rectangle {
                 radius: VLCStyle.rd_radius_normal
                 color: closeBtn.hovered ? VLCStyle.palette.rdBgA2 : VLCStyle.palette.rdBgA1
+    Widgets.ButtonExt {
+        id: closeBtn
+        anchors.verticalCenter: label.verticalCenter
+        anchors.left: continueBtn.right
+        text: qsTr("Dismiss")
+        AccessibleCompat.id: "resumeDismissButton"
+        font.bold: true
+        color: theme.fg.primary
+        onClicked: hideResumePanel()
+        Navigation.parentItem: resumePanel
+        Navigation.leftItem: continueBtn
+        Keys.priority: Keys.AfterItem
+        Keys.onPressed: (event) => closeBtn.Navigation.defaultKeyAction(event)
+    }
+    states: [
+        State {
+            name: "small"
+            PropertyChanges {
+                label.width: resumePanel.maxWidth
+                continueBtn.anchors.leftMargin: -VLCStyle.margin_xsmall
             }
 
             contentItem: Item {

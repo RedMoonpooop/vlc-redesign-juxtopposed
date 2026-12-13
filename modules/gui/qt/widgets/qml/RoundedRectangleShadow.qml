@@ -17,12 +17,15 @@
  *****************************************************************************/
 import QtQuick
 
+import VLC.Widgets
+
 // This item uses Evan Wallace's Fast Rounded Rectangle Shadow (CC0).
 // This is considered a better approach than any texture based approach (whether GPU or CPU generated).
 // Regarding non-texture based solutions, it has the advantage over Qt 6.9's `RectangularShadow` or
 // Qt 5's `RectangularGlow` that this uses proper approximation of gaussian blur instead of relying on
 // `smoothstep()`, which I assume is good for glow effect but not for shadows.
-ShaderEffect {
+DefaultShaderEffect {
+    id: root
 
     // Normally an "hypothetical clip test" should be done when adding a child to an item (parent) that exceeds the
     // boundaries of that item, which is simply asking the question: "if clipping was enabled in the parent, would it
@@ -60,7 +63,7 @@ ShaderEffect {
     // Increase the compensation factor if clipping occurs, but make it as small as possible
     // to prevent overlapping shadows (breaks batching) and to decrease the shader coverage:
     property real compensationFactor: implicitCompensationFactor
-    property real implicitCompensationFactor: 2.0
+    property real implicitCompensationFactor: 3.0
 
     // Do not paint in the non-compensated inner area - only makes sense if there is compensation:
     property bool hollow: false

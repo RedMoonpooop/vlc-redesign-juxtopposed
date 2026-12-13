@@ -64,7 +64,10 @@ ChromecastCommunication::ChromecastCommunication( vlc_object_t* p_module,
 
     char psz_localIP[NI_MAXNUMERICHOST];
     if (net_GetSockAddress( vlc_tls_GetFD(m_tls), psz_localIP, NULL ))
+    {
+        disconnect();
         throw std::runtime_error( "Cannot get local IP address" );
+    }
 
     m_serverIp = psz_localIP;
 }
@@ -290,7 +293,7 @@ std::string ChromecastCommunication::getServerBaseURL() const
 {
 
     vlc_url_t url_comps{};
-    url_comps.psz_protocol = (char*)"http";
+    url_comps.psz_protocol = "http";
     url_comps.psz_host = (char*)m_serverIp.c_str();
     url_comps.i_port = m_serverPort;
 

@@ -27,7 +27,7 @@
 
 #import "library/VLCLibraryConnectableDataSource.h"
 #import "library/VLCLibraryCollectionView.h"
-#import "library/VLCLibraryCollectionViewDelegate.h"
+#import "library/VLCLibraryContainerCollectionViewDelegate.h"
 #import "library/VLCLibraryCollectionViewFlowLayout.h"
 #import "library/VLCLibraryCollectionViewItem.h"
 #import "library/VLCLibraryCollectionViewMediaItemSupplementaryDetailView.h"
@@ -36,16 +36,19 @@
 #import "library/VLCLibraryModel.h"
 #import "library/VLCLibrarySegment.h"
 #import "library/VLCLibraryTableCellView.h"
+#import "library/VLCLibraryPage.h"
 #import "library/VLCLibraryWindow.h"
 #import "library/VLCLibraryWindowPersistentPreferences.h"
 
 #import "library/audio-library/VLCLibraryAudioViewController.h"
 
-#import "library/home-library/VLCLibraryHomeViewVideoContainerViewDataSource.h"
+#import "library/home-library/VLCLibraryHomeViewMediaContainerViewDataSource.h"
 
 #import "library/playlist-library/VLCLibraryPlaylistViewController.h"
 
 #import "library/video-library/VLCLibraryMoviesDataSource.h"
+#import "library/video-library/VLCLibraryShowEpisodeTableViewDelegate.h"
+#import "library/video-library/VLCLibraryShowsMasterTableViewDelegate.h"
 #import "library/video-library/VLCLibraryShowsDataSource.h"
 #import "library/video-library/VLCLibraryVideoDataSource.h"
 #import "library/video-library/VLCLibraryVideoTableViewDelegate.h"
@@ -60,6 +63,8 @@
 @interface VLCLibraryVideoViewController ()
 {
     VLCLibraryVideoTableViewDelegate *_videoLibraryTableViewDelegate;
+    VLCLibraryShowsMasterTableViewDelegate *_showsMasterTableViewDelegate;
+    VLCLibraryShowEpisodeTableViewDelegate *_showEpisodeTableViewDelegate;
     VLCLibraryCollectionViewDelegate *_collectionViewDelegate;
     VLCLibraryCollectionViewFlowLayout *_collectionViewLayout;
 
@@ -77,6 +82,8 @@
 
     if(self) {
         _videoLibraryTableViewDelegate = [[VLCLibraryVideoTableViewDelegate alloc] init];
+        _showsMasterTableViewDelegate = [[VLCLibraryShowsMasterTableViewDelegate alloc] init];
+        _showEpisodeTableViewDelegate = [[VLCLibraryShowEpisodeTableViewDelegate alloc] init];
 
         [self setupPropertiesFromLibraryWindow:libraryWindow];
         [self setupTableView];
@@ -142,11 +149,19 @@
     NSNib * const tableCellViewNib =
         [[NSNib alloc] initWithNibNamed:@"VLCLibraryVideoTableCellView"
                                  bundle:nil];
+    NSNib * const showTableCellViewNib =
+        [[NSNib alloc] initWithNibNamed:NSStringFromClass(VLCLibraryTableCellView.class)
+                                 bundle:nil];
     [self.videoLibraryGroupSelectionTableView registerNib:tableCellViewNib
                                            forIdentifier:@"VLCVideoLibraryTableViewCellIdentifier"];
     [self.videoLibraryGroupsTableView registerNib:tableCellViewNib
                                    forIdentifier:@"VLCVideoLibraryTableViewCellIdentifier"];
+    [self.videoLibraryGroupsTableView registerNib:showTableCellViewNib
+                                    forIdentifier:_showsMasterTableViewDelegate.cellViewIdentifier];
     
+    [self.videoLibraryGroupSelectionTableView registerNib:tableCellViewNib
+                                            forIdentifier:_showEpisodeTableViewDelegate.cellViewIdentifier];
+
     self.videoLibraryGroupSelectionTableView.floatsGroupRows = NO;
 }
 
@@ -191,7 +206,7 @@
     NSCollectionView * const collectionView = self.videoLibraryCollectionView;
     collectionView.collectionViewLayout = _collectionViewLayout;
 
-    _collectionViewDelegate = [[VLCLibraryCollectionViewDelegate alloc] init];
+    _collectionViewDelegate = [[VLCLibraryContainerCollectionViewDelegate alloc] initWithCollectionView:collectionView];
     _collectionViewDelegate.itemsAspectRatio = VLCLibraryCollectionViewItemAspectRatioVideoItem;
     _collectionViewDelegate.staticItemSize = VLCUIUnits.defaultVideoItemCollectionViewItemSize;
     collectionView.delegate = _collectionViewDelegate;
@@ -307,6 +322,7 @@
     if (_libraryVideoDataSource == nil) {
         [self setupVideoDataSource];
     }
+    _collectionViewLayout.headerReferenceSize = VLCLibraryCollectionViewSupplementaryElementView.defaultHeaderSize;
     self.videoLibraryCollectionView.dataSource = self.libraryVideoDataSource;
 
     self.videoLibraryGroupSelectionTableView.dataSource = self.libraryVideoDataSource;
@@ -333,15 +349,16 @@
     if (_libraryShowsDataSource == nil) {
         [self setupShowsDataSource];
     }
+    _collectionViewLayout.headerReferenceSize = NSZeroSize;
     self.videoLibraryCollectionView.dataSource = self.libraryShowsDataSource;
 
     self.videoLibraryGroupsTableView.dataSource = self.libraryShowsDataSource;
     self.videoLibraryGroupsTableView.target = self.libraryShowsDataSource;
-    self.videoLibraryGroupsTableView.delegate = _videoLibraryTableViewDelegate;
+    self.videoLibraryGroupsTableView.delegate = _showsMasterTableViewDelegate;
 
     self.videoLibraryGroupSelectionTableView.dataSource = self.libraryShowsDataSource;
     self.videoLibraryGroupSelectionTableView.target = self.libraryShowsDataSource;
-    self.videoLibraryGroupSelectionTableView.delegate = _videoLibraryTableViewDelegate;
+    self.videoLibraryGroupSelectionTableView.delegate = _showEpisodeTableViewDelegate;
 
     // Shows uses the master/detail split view, not the single sectioned table.
     // The master and detail table views are wired in setupShowsDataSource.
@@ -371,6 +388,7 @@
     if (_libraryMoviesDataSource == nil) {
         [self setupMoviesDataSource];
     }
+    _collectionViewLayout.headerReferenceSize = VLCLibraryCollectionViewSupplementaryElementView.defaultHeaderSize;
     self.videoLibraryCollectionView.dataSource = self.libraryMoviesDataSource;
 
     self.videoLibraryGroupSelectionTableView.dataSource = self.libraryMoviesDataSource;
@@ -412,7 +430,9 @@
     const NSInteger librarySegmentType = self.libraryWindow.librarySegmentType;
     const BOOL isShowsSegment = (librarySegmentType == VLCLibraryShowsVideoSubSegmentType);
 
-    [self.libraryWindow displayLibraryView:self.videoLibraryView];
+    VLCLibraryPage * const page = [[VLCLibraryPage alloc] initWithView:self.videoLibraryView
+                                                        showsPageTitle:NO];
+    [self.libraryWindow displayLibraryPage:page];
 
     if (viewModeSegment == VLCLibraryGridViewModeSegment) {
         self.videoLibrarySplitView.hidden = YES;

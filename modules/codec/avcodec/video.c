@@ -899,6 +899,8 @@ static int ExtractAV1Profile(AVCodecContext *p_context, const es_format_t *fmt_i
     int tier;
     AV1_get_profile_level(sequence_hdr, &p_sys->profile, &p_sys->level, &tier);
 
+    p_context->profile = p_sys->profile;
+
     AV1_release_sequence_header(sequence_hdr);
 
     return VLC_SUCCESS;
@@ -1405,12 +1407,12 @@ static int DecodeBlock( decoder_t *p_dec, block_t **pp_block )
     else
         b_need_output_picture = false;
 
-    /* Change skip_frame config only if hurry_up is enabled, and never drop
-     * frames for codecs that cannot recover from it. */
+    p_context->skip_frame = p_sys->i_skip_frame;
+
+    /* Drop frames only when allowed, and never drop frames for codecs
+     * that cannot recover from it. */
     if( p_sys->b_hurry_up && !p_sys->b_no_frame_drop )
     {
-        p_context->skip_frame = p_sys->i_skip_frame;
-
         /* Check also if we should/can drop the block and move to next block
             as trying to catchup the speed*/
         if( p_dec->b_frame_drop_allowed )

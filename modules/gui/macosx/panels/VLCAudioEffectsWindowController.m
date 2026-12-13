@@ -33,6 +33,7 @@
 
 #import "../../../audio_filter/equalizer_presets.h"
 
+#import "extensions/NSImage+VLCAdditions.h"
 #import "extensions/NSString+Helpers.h"
 #import "extensions/NSView+VLCAdditions.h"
 #import "main/VLCMain.h"
@@ -235,6 +236,18 @@ static inline void enableTextField(NSTextField *const __unsafe_unretained textFi
     [_applyProfileCheckbox setTitle:_NS("Apply profile at next launch")];
 
     /* setup the user's language */
+    NSImage * const resetImage = NSImage.VLCResetTemplateImage;
+    NSString * const resetLabel = _NS("Reset");
+    for (NSButton *button in @[
+        _compressorResetButton,
+        _spatializerResetButton,
+        _advancedResetButton,
+    ]) {
+        button.image = resetImage;
+        button.toolTip = resetLabel;
+        button.accessibilityLabel = resetLabel;
+    }
+
     /* Equalizer */
     [_equalizerEnableCheckbox setTitle:_NS("Enable")];
     [_equalizerTwoPassCheckbox setTitle:_NS("2 Pass")];
@@ -245,7 +258,6 @@ static inline void enableTextField(NSTextField *const __unsafe_unretained textFi
 
     /* Compressor */
     [_compressorEnableCheckbox setTitle:_NS("Enable dynamic range compressor")];
-    [_compressorResetButton setTitle:_NS("Reset")];
     [_compressorBand1Label setStringValue:_NS("RMS/peak")];;
     [_compressorBand2Label setStringValue:_NS("Attack")];
     [_compressorBand3Label setStringValue:_NS("Release")];
@@ -256,7 +268,6 @@ static inline void enableTextField(NSTextField *const __unsafe_unretained textFi
 
     /* Spatializer */
     [_spatializerEnableCheckbox setTitle:_NS("Enable Spatializer")];
-    [_spatializerResetButton setTitle:_NS("Reset")];
     [_spatializerBand1Label setStringValue:_NS("Size")];
     [_spatializerBand1Label setToolTip:_NS("Defines the virtual surface of the room" \
                                            " emulated by the filter.")];
@@ -292,7 +303,6 @@ static inline void enableTextField(NSTextField *const __unsafe_unretained textFi
                                                   "thereby widening the stereo effect.")];
     
     /* Advanced */
-    [_advancedResetButton setTitle:_NS("Reset")];
     [_advancedEnablePitchCheckBox setStringValue:_NS("Adjust pitch")];
     [_advancedEnableStereoPanCheckBox setStringValue:_NS("Adjust pan")];
     
@@ -443,7 +453,7 @@ static inline void enableTextField(NSTextField *const __unsafe_unretained textFi
         return;
     }
 
-    if (_applyProfileCheckbox.state == NSOffState)
+    if (_applyProfileCheckbox.state == NSControlStateValueOff)
         return;
 
     NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
@@ -974,7 +984,7 @@ static bool GetEqualizerStatus(intf_thread_t *__unused p_custom_intf,
     }
 
     [_compressorView enableSubviews:bEnable_compressor];
-    [_compressorEnableCheckbox setState:(bEnable_compressor ? NSOnState : NSOffState)];
+    [_compressorEnableCheckbox setState:(bEnable_compressor ? NSControlStateValueOn : NSControlStateValueOff)];
 
     [_compressorBand1Slider setFloatValue: var_CreateGetFloat(p_aout, "compressor-rms-peak")];
     [_compressorBand1TextField setStringValue:[NSString localizedStringWithFormat:@"%1.1f", [_compressorBand1Slider floatValue]]];
@@ -1077,7 +1087,7 @@ static bool GetEqualizerStatus(intf_thread_t *__unused p_custom_intf,
     }
 
     [_spatializerView enableSubviews:bEnable_spatializer];
-    [_spatializerEnableCheckbox setState:(bEnable_spatializer ? NSOnState : NSOffState)];
+    [_spatializerEnableCheckbox setState:(bEnable_spatializer ? NSControlStateValueOn : NSControlStateValueOff)];
 
 
 #define setSlider(bandsld, bandfld, var) \
@@ -1169,15 +1179,15 @@ static bool GetEqualizerStatus(intf_thread_t *__unused p_custom_intf,
         bEnable_normvol = strstr(psz_afilters, "normvol") != NULL;
         free(psz_afilters);
     } else {
-        [_filterHeadPhoneCheckbox setState: NSOffState];
-        [_filterKaraokeCheckbox setState: NSOffState];
-        [_filterScaleTempoCheckbox setState: NSOffState];
-        [_filterStereoEnhancerCheckbox setState: NSOffState];
+        [_filterHeadPhoneCheckbox setState: NSControlStateValueOff];
+        [_filterKaraokeCheckbox setState: NSControlStateValueOff];
+        [_filterScaleTempoCheckbox setState: NSControlStateValueOff];
+        [_filterStereoEnhancerCheckbox setState: NSControlStateValueOff];
     }
 
     [_filterNormLevelSlider setEnabled:bEnable_normvol];
     [_filterNormLevelLabel setEnabled:bEnable_normvol];
-    [_filterNormLevelCheckbox setState:(bEnable_normvol ? NSOnState : NSOffState)];
+    [_filterNormLevelCheckbox setState:(bEnable_normvol ? NSControlStateValueOn : NSControlStateValueOff)];
 
     [_filterNormLevelSlider setFloatValue: var_CreateGetFloat(p_aout, "norm-max-level")];
     aout_Release(p_aout);

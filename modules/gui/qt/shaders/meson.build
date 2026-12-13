@@ -5,6 +5,7 @@ env = environment()
 env.append('PATH', contrib_dir + '/bin')
 
 shader_sources = [
+    'TexturedPoint2D.vert',
     'FadingEdge.frag',
     'FadingEdgeX.vert',
     'FadingEdgeY.vert',
@@ -26,6 +27,9 @@ shader_sources = [
     'DualKawaseBlur_upsample_postprocess.frag',
     'VolumeCone.frag',
     'RdDashedFrame.frag',
+    'BackdropBlend.vert',
+    'Arc.frag',
+    'FadingEdgeMask.frag',
 ]
 
 shader_files = files(shader_sources)
@@ -47,7 +51,7 @@ foreach shader: shader_sources
     shader_qsb += shader_target_name
 
     target = custom_target(shader_target_name,
-      depend_files: ['Common.glsl'],
+      depend_files: ['Common.glsl', 'SDF.glsl'],
       input: shader,
       output: shader_target_name,
       command: [qsb, qsb_params, '--output', '@OUTPUT@', '@INPUT@']
