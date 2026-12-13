@@ -165,8 +165,10 @@ build()
                           && make -f /tmp/depfiles-test.mk am--depfiles 2>&1 \
                           | sed -n 's/.*:\([0-9]*\): \*\*\*.*/\1/p' | head -n 1 ) ) || true
                  if [ -n "$ln" ]; then
-                     echo "--- modules/gui/qt/Makefile lines $((ln-3))..$((ln+3)) (cat -A) ---"
-                     sed -n "$((ln-3)),$((ln+3))p" modules/gui/qt/Makefile | cat -A || true
+                     echo "--- modules/gui/qt/Makefile lines $((ln-8))..$((ln+8)) (cat -A) ---"
+                     sed -n "$((ln-8)),$((ln+8))p" modules/gui/qt/Makefile | cat -A || true
+                     echo "--- the offending line $ln with visible whitespace ---"
+                     sed -n "${ln}p" modules/gui/qt/Makefile | cat -A || true
                  fi
              fi
              exit 1; }
