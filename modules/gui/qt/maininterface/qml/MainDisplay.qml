@@ -202,6 +202,11 @@ FocusScope {
         onFolderClicked: {
             if (library.item && library.item.revealMrl)
                 library.item.revealMrl(Player.url.toString())
+        }
+    }
+
+    FocusScope {
+        id: mainRow
         anchors {
             top: localTopbar.bottom
             right: parent.right
