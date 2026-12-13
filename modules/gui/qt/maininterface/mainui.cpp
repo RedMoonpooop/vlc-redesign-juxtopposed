@@ -241,10 +241,9 @@ bool MainUI::setup(QQmlEngine* engine)
     engine->addImportPath(":/qt/qml");
 #endif
 
-    if (!EffectsImageProvider::instance(engine, engine))
-        new EffectsImageProvider(engine);
-    engine->addImageProvider(QStringLiteral("svgcolor"), new SVGColorImageImageProvider());
-    engine->addImageProvider(QStringLiteral("vlcaccess"), new VLCAccessImageProvider());
+    engine->addImageProvider(EffectsImageProvider::providerId, new EffectsImageProvider());
+    engine->addImageProvider(SVGColorImageImageProvider::providerId, new SVGColorImageImageProvider());
+    engine->addImageProvider(VLCAccessImageProvider::providerId, new VLCAccessImageProvider());
     if (m_seekThumbnailer)
         engine->addImageProvider(QLatin1String(RdSeekThumbnailer::providerId), m_seekThumbnailer->createImageProvider());
     if (m_filterPreview)

@@ -142,6 +142,16 @@ public:
         }
     }
 
+    // redesign: the interface quit while the restore question was open: nothing was answered, so
+    // the recovery file and its setting stay and the question comes back at the next start; only
+    // Yes or No clears them (redesign/PERF_AUDIT_NOTES.md section 9). Called from MainCtx's
+    // quit-watchdog hook, so it is public.
+    void keepForNextStart()
+    {
+        m_timer.stop();
+        m_recoveryFileName.clear();
+    }
+
 private:
     template<class T>
     void startMonitoring(T* model)
@@ -207,15 +217,6 @@ private:
         QObject::connect(model, &T::itemsMoved, &m_timer, changed);
         QObject::connect(model, &T::itemsRemoved, &m_timer, changed);
         QObject::connect(model, &T::itemsUpdated, &m_timer, changed);
-    }
-
-    // redesign: the interface quit while the restore question was open: nothing was answered, so
-    // the recovery file and its setting stay and the question comes back at the next start; only
-    // Yes or No clears them (redesign/PERF_AUDIT_NOTES.md section 9)
-    void keepForNextStart()
-    {
-        m_timer.stop();
-        m_recoveryFileName.clear();
     }
 };
 

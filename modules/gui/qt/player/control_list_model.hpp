@@ -87,9 +87,9 @@ public:
         NAVIGATION_BOX,
         AUDIO_TRACKS_BUTTON,    // redesign (0x2B): audio tracks + output device popup
         SUBTITLE_TRACKS_BUTTON, // redesign (0x2C): subtitle tracks popup
-        VOLUME_LEGACY,
-        RESERVED_0X2C,
-        RESERVED_0X2D,
+        VOLUME_LEGACY,          // upstream moved the legacy volume widget here (0x2D); the fork's
+                                // 0x2B/0x2C track buttons keep their ids, so this fills the next
+                                // free reserved slot and the 0x20..0x3F block stays 32 wide
         RESERVED_0X2E,
         RESERVED_0X2F,
         RESERVED_0X30,
@@ -143,7 +143,7 @@ public:
 
     static_assert(RESERVED_0X1F == 0x1F, "missaligned");
     static_assert(AUDIO_TRACKS_BUTTON == 0x2B, "missaligned");
-    static_assert(RESERVED_0X2C == 0x2C, "missaligned");
+    static_assert(SUBTITLE_TRACKS_BUTTON == 0x2C, "missaligned");
     static_assert(RESERVED_0X3F == 0x3F, "missaligned");
     static_assert(RD_MEDIA_TITLE == 0x95, "missaligned");
 
