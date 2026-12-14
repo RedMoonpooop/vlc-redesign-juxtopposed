@@ -190,7 +190,7 @@ jobs:
           echo "### Video inside SlopCone's window (#116)" >> "$GITHUB_STEP_SUMMARY"
           CLIP=smoke-in/media/test-h264.mp4
           mkdir -p run && tar -xJf smoke-in/tarball/*.tar.xz -C run
-          TARBALL=$(ls -d "$PWD"/run/SlopCone-*/)cone
+          TARBALL=$(ls -d "$PWD"/run/SlopCone-*/)slopcone
           APPIMAGE=$(ls "$PWD"/smoke-in/appimage/*.AppImage | head -n 1)
           chmod +x "$APPIMAGE"
           sudo apt-get install -y -q "$(ls "$PWD"/smoke-in/deb/*.deb | head -n 1)" > /dev/null
