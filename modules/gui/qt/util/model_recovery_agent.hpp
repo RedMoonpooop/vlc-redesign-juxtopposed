@@ -146,8 +146,14 @@ public:
     // the recovery file and its setting stay and the question comes back at the next start; only
     // Yes or No clears them (redesign/PERF_AUDIT_NOTES.md section 9). Called from MainCtx's
     // quit-watchdog hook, so it is public.
+    // The question being open is the only case to keep for: after an answer (Yes or No) the
+    // destructor must still see m_recoveryFileName to remove the file and the setting -- clearing
+    // it here unconditionally made the setting survive every answered No, so the question came
+    // back at the next start (the smoke's "answering No clears the recovery data").
     void keepForNextStart()
     {
+        if (!m_question)
+            return;
         m_timer.stop();
         m_recoveryFileName.clear();
     }
