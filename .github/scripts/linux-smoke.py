@@ -1223,7 +1223,11 @@ def check_recent_thumbnails(exe, work):
         s = Session(exe, video, f'recent-play{i}', renv, repeat=False, subs=False)
         try:
             s.window()
-            time.sleep(4)
+            # long enough for the medialibrary thumbnailer (3 s timeout, one file at a time,
+            # software decode) to finish on a slow CI runner before the clean quit: a quit while a
+            # thumbnail is still being made marks it CRASH, and a CRASH thumbnail is never asked
+            # for again, so the card would stay grey for good
+            time.sleep(8)
             quit_cleanly(s)
         except CheckFailed as e:
             # its own failure, named, rather than a puzzling one later
