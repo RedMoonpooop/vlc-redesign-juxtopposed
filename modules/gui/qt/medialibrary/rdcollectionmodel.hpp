@@ -31,6 +31,9 @@
 //   "frequentPlaylists" the playlists of `ids`, in that order
 //   "frequentArtists"   the artists of the songs played most
 //   "latestStreams"     network streams played lately
+//   "favorites"         the media marked as favorite (the old Home's Favorites row)
+//   "newVideos"         the videos most recently added (the old Home's New Videos row)
+//   "newMusic"          the music most recently added (the old Home's New Music row)
 class RdCollectionModel : public RdLibraryModel
 {
     Q_OBJECT

@@ -170,6 +170,25 @@ RdLibraryModel::Loader RdCollectionModel::createLoader() const
                     items.push_back(RdLibraryItems::fromArtist(*artist));
             }
         }
+        // redesign: the three sections the old Home had and the redesigned one dropped
+        else if (section == QLatin1String("favorites"))
+        {
+            vlc_ml_query_params_t p = limitParams(limit);
+            p.b_favorite_only = true;
+            appendMedia(ml, vlc_ml_list_media(ml, &p), items);
+        }
+        else if (section == QLatin1String("newVideos"))
+        {
+            vlc_ml_query_params_t p = limitParams(limit);
+            p.i_sort = VLC_ML_SORTING_INSERTIONDATE;
+            appendMedia(ml, vlc_ml_list_video_media(ml, &p), items);
+        }
+        else if (section == QLatin1String("newMusic"))
+        {
+            vlc_ml_query_params_t p = limitParams(limit);
+            p.i_sort = VLC_ML_SORTING_INSERTIONDATE;
+            appendMedia(ml, vlc_ml_list_audio_media(ml, &p), items);
+        }
         return items;
     };
 }

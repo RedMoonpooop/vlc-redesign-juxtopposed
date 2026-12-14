@@ -65,6 +65,11 @@ FocusScope {
 
     readonly property var sections: [
         { section: "continueWatching", title: qsTr("Continue Watching"), wide: true },
+        // redesign: the three sections the old Home had and this one dropped (Favorites, New
+        // Videos, New Music); restored so Home keeps everything it used to show
+        { section: "favorites", title: qsTr("Favorites"), wide: false },
+        { section: "newVideos", title: qsTr("New Videos"), wide: false },
+        { section: "newMusic", title: qsTr("New Music"), wide: false },
         { section: "listenAgain", title: qsTr("Listen Again"), wide: false },
         { section: "frequentFolders", title: qsTr("Frequently Visited Folders"), wide: false },
         { section: "frequentPlaylists", title: qsTr("Frequently Visited Playlists"), wide: false },
