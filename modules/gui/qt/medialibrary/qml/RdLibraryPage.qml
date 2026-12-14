@@ -32,6 +32,7 @@ import VLC.MainInterface
 import VLC.Style
 import VLC.Player
 import VLC.MediaLibrary
+import VLC.Network
 
 FocusScope {
     id: page

@@ -43,6 +43,10 @@ FocusScope {
     property bool _showCSD: MainCtx.clientSideDecoration
         && !(MainCtx.intfMainWindow.visibility === Window.FullScreen)
 
+    // the redesign replaced upstream's LocalTopbar with the player's TopBar (id topBar); the merge
+    // left the old localTopbar references, so alias it to topBar (Navigation.upItem + mainRow anchor)
+    readonly property alias localTopbar: topBar
+
     Component.onCompleted: {
         // without a picture-in-picture video, the video cannot keep playing in the library
         if (!MainCtx.canShowVideoPIP && MainCtx.hasEmbededVideo)
@@ -629,6 +633,85 @@ FocusScope {
         property: "bottomInset"
         when: !!library.item && library.item.bottomInset !== undefined
         value: miniPlayer.visible && !miniPlayer.atTop ? miniPlayer.height + miniPlayer.margin : 0
+    }
+
+    // track the visibility state of the side panels (upstream's pannelVisiblity object; the union
+    // merge dropped the definition while keeping the references above, so they were ReferenceErrors)
+    Item {
+        id: pannelVisiblity
+        property bool showNavigation: false
+        property bool showPlayqueue: false
+
+        Component.onCompleted: {
+            onIsScreenSmallChanged()
+        }
+
+        onShowNavigationChanged: {
+            if (VLCStyle.isScreenSmall && pannelVisiblity.showPlayqueue && MainCtx.playqueuePanel.docked && pannelVisiblity.showNavigation) {
+                pannelVisiblity.showPlayqueue = false
+            }
+        }
+
+        onShowPlayqueueChanged: {
+            if (VLCStyle.isScreenSmall && pannelVisiblity.showPlayqueue && MainCtx.playqueuePanel.docked && pannelVisiblity.showNavigation) {
+                pannelVisiblity.showNavigation = false
+            }
+        }
+
+        function hideVisiblePanels() {
+            pannelVisiblity.showNavigation = false
+            MainCtx.navigationPanel.visible = false
+            if (MainCtx.playqueuePanel.docked) {
+                pannelVisiblity.showPlayqueue = false
+                MainCtx.playqueuePanel.visible = false
+            }
+        }
+
+        function toggleNavigationVisibility() {
+            showNavigation = !showNavigation
+            MainCtx.navigationPanel.visible = showNavigation
+        }
+
+        function togglePlayqueueVisibility() {
+            showPlayqueue = !showPlayqueue
+            MainCtx.playqueuePanel.visible = showPlayqueue
+        }
+
+        function onIsScreenSmallChanged() {
+            //when screen becomes small hide side panels
+            if (VLCStyle.isScreenSmall) {
+                pannelVisiblity.showNavigation = false
+                pannelVisiblity.showPlayqueue = MainCtx.playqueuePanel.visible
+            } else {
+                //reshow the navigation panels to original state
+                pannelVisiblity.showNavigation = MainCtx.navigationPanel.visible
+                pannelVisiblity.showPlayqueue =  MainCtx.playqueuePanel.visible
+            }
+        }
+
+        Connections {
+            target: VLCStyle
+
+            function onIsScreenSmallChanged() {
+                pannelVisiblity.onIsScreenSmallChanged()
+            }
+        }
+
+        Connections {
+            target: MainCtx.playqueuePanel
+
+            function onVisibleChanged() {
+                pannelVisiblity.showPlayqueue = MainCtx.playqueuePanel.visible
+            }
+        }
+
+        Connections {
+            target: MainCtx.navigationPanel
+
+            function onVisibleChanged() {
+                pannelVisiblity.showNavigation = MainCtx.navigationPanel.visible
+            }
+        }
     }
 
     Loader {
