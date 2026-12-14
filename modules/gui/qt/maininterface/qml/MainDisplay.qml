@@ -770,4 +770,77 @@ FocusScope {
                 library.item.goForward()
         }
     }
+
+    // the sidebar / playlist resize handle (upstream's inline component; the union merge dropped
+    // the definition while keeping the two usages above, so MainDisplay failed to load)
+    component PaneResizeHandle: Item {
+        id: paneResizeHandle
+        required property Item target
+        required property QtObject panelObject
+        property alias atRight: resizeHandle.atRight
+
+        property alias visualBorder: visualBorder
+        property alias resizeHandle: resizeHandle
+
+        property alias minimumWidth: resizeHandle.minimumWidth
+        property alias maximumWidth: resizeHandle.maximumWidth
+
+        implicitWidth: resizeHandle.width
+
+        Rectangle {
+            id: visualBorder
+
+            anchors {
+                top: parent.top
+                bottom: parent.bottom
+                left: resizeHandle.atRight ? undefined : parent.left
+                right: resizeHandle.atRight ? parent.right: undefined
+            }
+
+            width: VLCStyle.border
+            color: theme.separator
+        }
+
+        Widgets.HorizontalResizeHandle {
+            id: resizeHandle
+
+            property bool _inhibitMainInterfaceUpdate: false
+
+            anchors {
+                top: parent.top
+                bottom: parent.bottom
+                left: resizeHandle.atRight ? undefined : parent.left
+                right: resizeHandle.atRight ? parent.right: undefined
+            }
+
+            atRight: false
+            currentWidth: target.width
+
+            visible: !VLCStyle.isScreenSmall
+
+            onRequestedWidthChanged: {
+                if (!_inhibitMainInterfaceUpdate)
+                    paneResizeHandle.panelObject.width = requestedWidth
+            }
+
+            Component.onCompleted:  _updateFromMainInterface()
+
+            function _updateFromMainInterface() {
+                if (requestedWidth === paneResizeHandle.panelObject.width)
+                    return
+
+                _inhibitMainInterfaceUpdate = true
+                requestedWidth = paneResizeHandle.panelObject.width
+                _inhibitMainInterfaceUpdate = false
+            }
+
+            Connections {
+                target: paneResizeHandle.panelObject
+
+                function onWidthChanged() {
+                    resizeHandle._updateFromMainInterface()
+                }
+            }
+        }
+    }
 }

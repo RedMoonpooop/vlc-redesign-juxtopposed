@@ -266,7 +266,7 @@ bool QuitWatchdog::testHangRequested()
 {
     /* test only (the smoke check of a quit that never finishes): the quit blocks the interface
      * thread after the watchdog is armed and the window hidden, so only the watchdog can end it */
-    return qEnvironmentVariableIsSet("CONE_TEST_HANG_QUIT");
+    return qEnvironmentVariableIsSet("SLOPCONE_TEST_HANG_QUIT");
 }
 
 void QuitWatchdog::setDiscardOnQuit(std::function<void()> discard)

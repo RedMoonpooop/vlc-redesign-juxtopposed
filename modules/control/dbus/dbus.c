@@ -73,7 +73,7 @@
 /* redesign (brand layer, public profile): SlopCone's own MPRIS name, apart from a running VLC's;
  * must be the same as MPRIS_BUS_NAME in src/posix/specific.c */
 #ifdef VLC_BRAND_PUBLIC
-# define DBUS_MPRIS_BUS_NAME "org.mpris.MediaPlayer2.cone"
+# define DBUS_MPRIS_BUS_NAME "org.mpris.MediaPlayer2.slopcone"
 #else
 # define DBUS_MPRIS_BUS_NAME "org.mpris.MediaPlayer2.vlc"
 #endif
